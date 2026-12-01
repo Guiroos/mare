@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from 'react'
 import { toast } from 'sonner'
+import { incomeCashAmount } from '@/lib/utils/historico-totals'
 import { toAmount } from '@/lib/utils/currency'
 import { SensitiveAmount, usePrivacyMode } from '@/components/providers/PrivacyMode'
 import { formatDayGroupLabel } from '@/lib/utils/date'
@@ -74,7 +75,9 @@ function groupByDate(items: FeedItem[]) {
 }
 
 function signedAmount(item: FeedItem) {
-  return item.kind === 'income' ? toAmount(item.income.amount) : -toAmount(item.tx.amount)
+  if (item.kind === 'tx') return -toAmount(item.tx.amount)
+  // Rolagem de resgate: o capital não é caixa novo (mesma regra de getDashboardData)
+  return incomeCashAmount(item.income.amount, item.income.investmentReturnCapital)
 }
 
 const rowCls =
