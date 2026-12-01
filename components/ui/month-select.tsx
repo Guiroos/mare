@@ -19,6 +19,7 @@ type Props = {
   forward?: number
   'aria-describedby'?: string
   'aria-invalid'?: boolean
+  'aria-required'?: boolean
 }
 
 export function MonthSelect({
@@ -30,6 +31,7 @@ export function MonthSelect({
   forward = 12,
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
 }: Props) {
   const initial = defaultValue ?? currentYearMonth()
   const [value, setValue] = useState(initial)
@@ -46,6 +48,7 @@ export function MonthSelect({
           className="bg-bg-input"
           aria-describedby={ariaDescribedBy}
           aria-invalid={ariaInvalid}
+          aria-required={ariaRequired}
         >
           <SelectValue />
         </SelectTrigger>
