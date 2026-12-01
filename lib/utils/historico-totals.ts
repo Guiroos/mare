@@ -10,6 +10,22 @@ export function incomeCashAmount(amount: string | null, investmentReturnCapital:
   return toAmount(amount) - toAmount(investmentReturnCapital)
 }
 
+type DayFeedItem =
+  | { kind: 'tx'; tx: { amount: string } }
+  | { kind: 'income'; income: { amount: string; investmentReturnCapital: string | null } }
+
+/** Total líquido de um dia no feed do dashboard (saída −, entrada = caixa novo). */
+export function dayNetAmount(items: DayFeedItem[]): number {
+  return items.reduce(
+    (sum, item) =>
+      sum +
+      (item.kind === 'tx'
+        ? -toAmount(item.tx.amount)
+        : incomeCashAmount(item.income.amount, item.income.investmentReturnCapital)),
+    0
+  )
+}
+
 /**
  * Quanto o lançamento move o caixa, com sinal — mesma definição de getDashboardData:
  * entrada desconta o capital de rolagem (`investmentReturnCapital`), aporte com

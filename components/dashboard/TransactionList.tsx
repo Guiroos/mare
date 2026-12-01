@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from 'react'
 import { toast } from 'sonner'
-import { incomeCashAmount } from '@/lib/utils/historico-totals'
+import { dayNetAmount } from '@/lib/utils/historico-totals'
 import { toAmount } from '@/lib/utils/currency'
 import { SensitiveAmount, usePrivacyMode } from '@/components/providers/PrivacyMode'
 import { formatDayGroupLabel } from '@/lib/utils/date'
@@ -72,12 +72,6 @@ function groupByDate(items: FeedItem[]) {
     else acc.push({ date: item.date, items: [item] })
     return acc
   }, [])
-}
-
-function signedAmount(item: FeedItem) {
-  if (item.kind === 'tx') return -toAmount(item.tx.amount)
-  // Rolagem de resgate: o capital não é caixa novo (mesma regra de getDashboardData)
-  return incomeCashAmount(item.income.amount, item.income.investmentReturnCapital)
 }
 
 const rowCls =
@@ -217,7 +211,7 @@ export function TransactionList({
   return (
     <TxList>
       {groupByDate(visible).map(({ date, items }) => {
-        const net = items.reduce((s, item) => s + signedAmount(item), 0)
+        const net = dayNetAmount(items)
         return (
           <Fragment key={date}>
             <TxGroupHeader

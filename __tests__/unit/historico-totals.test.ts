@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { incomeCashAmount, sumHistoricoItems } from '@/lib/utils/historico-totals'
+import { dayNetAmount, sumHistoricoItems } from '@/lib/utils/historico-totals'
 import type { HistoricoFeedItem } from '@/lib/queries/historico'
 
 function item(overrides: Partial<HistoricoFeedItem>): HistoricoFeedItem {
@@ -55,9 +55,20 @@ describe('rolagem de resgate', () => {
   })
 })
 
-describe('incomeCashAmount (net do dia 1º do dashboard)', () => {
+describe('dayNetAmount (net do dia 1º do dashboard)', () => {
   it('salário 5.000 + rolagem 10.000 (capital 10.000) = 5.000', () => {
-    const net = incomeCashAmount('5000', null) + incomeCashAmount('10000', '10000')
+    const net = dayNetAmount([
+      { kind: 'income', income: { amount: '5000', investmentReturnCapital: null } },
+      { kind: 'income', income: { amount: '10000', investmentReturnCapital: '10000' } },
+    ])
     expect(net).toBe(5000)
+  })
+
+  it('desconta saídas do dia', () => {
+    const net = dayNetAmount([
+      { kind: 'income', income: { amount: '5000', investmentReturnCapital: null } },
+      { kind: 'tx', tx: { amount: '200' } },
+    ])
+    expect(net).toBe(4800)
   })
 })
