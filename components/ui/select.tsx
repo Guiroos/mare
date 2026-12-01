@@ -55,7 +55,7 @@ const SelectTrigger = React.forwardRef<
     className={cn(
       'flex h-12 w-full items-center justify-between',
       'rounded-md border border-border bg-bg-input px-4',
-      'text-body text-text-primary placeholder:text-text-tertiary',
+      'text-field text-text-primary placeholder:text-text-tertiary',
       'outline-none transition-[border-color,box-shadow] duration-fast',
       'focus:border-accent focus:shadow-[0_0_0_3px_var(--ring-accent)]',
       'disabled:cursor-not-allowed disabled:opacity-50',
