@@ -6,7 +6,36 @@ import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { inputErrorCls } from './input'
 
-const Select = SelectPrimitive.Root
+interface ControlA11yProps {
+  id?: string
+  'aria-describedby'?: string
+  'aria-invalid'?: boolean
+  'aria-required'?: boolean
+}
+
+// O Root não renderiza DOM: o que o <Field> injeta nele (id/aria) é levado ao trigger
+const SelectControlContext = React.createContext<ControlA11yProps>({})
+
+function Select({
+  id,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Root> & ControlA11yProps) {
+  return (
+    <SelectControlContext.Provider
+      value={{
+        id,
+        'aria-describedby': ariaDescribedBy,
+        'aria-invalid': ariaInvalid,
+        'aria-required': ariaRequired,
+      }}
+    >
+      <SelectPrimitive.Root {...props} />
+    </SelectControlContext.Provider>
+  )
+}
 const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
@@ -21,6 +50,7 @@ const SelectTrigger = React.forwardRef<
   SelectTriggerProps
 >(({ className, children, error, ...props }, ref) => (
   <SelectPrimitive.Trigger
+    {...React.useContext(SelectControlContext)}
     ref={ref}
     className={cn(
       'flex h-12 w-full items-center justify-between',

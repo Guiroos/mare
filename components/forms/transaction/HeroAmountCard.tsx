@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { CurrencyInput } from '@/components/ui/currency-input'
 import { Chip } from '@/components/ui/chip'
 import { Separator } from '@/components/ui/separator'
@@ -61,6 +62,10 @@ export function HeroAmountCard({
   defaultYield,
   lockSubType = false,
 }: Props) {
+  const amountErrorId = useId()
+  const yieldErrorId = useId()
+  const amountError = errors.amount ?? errors.totalAmount
+
   if (primaryType === 'investimento') {
     return (
       <div className={cn('rounded-lg p-4', heroCard.investimento)}>
@@ -74,6 +79,8 @@ export function HeroAmountCard({
               name="amount"
               defaultValue={defaultAmount}
               error={!!errors.amount}
+              aria-invalid={!!errors.amount}
+              aria-describedby={errors.amount ? amountErrorId : undefined}
               autoFocus
               onValueChange={onValueChange}
               preserveExplicitZero
@@ -83,6 +90,7 @@ export function HeroAmountCard({
               )}
             />
           </div>
+          <AmountError id={amountErrorId} message={errors.amount} />
         </div>
         <Separator className="my-3" />
         <div>
@@ -96,6 +104,8 @@ export function HeroAmountCard({
               name="yieldAmount"
               defaultValue={defaultYield}
               error={!!errors.yieldAmount}
+              aria-invalid={!!errors.yieldAmount}
+              aria-describedby={errors.yieldAmount ? yieldErrorId : undefined}
               preserveExplicitZero
               className={cn(
                 'h-11 border-0 bg-transparent text-h2 tabular-nums shadow-none',
@@ -103,6 +113,7 @@ export function HeroAmountCard({
               )}
             />
           </div>
+          <AmountError id={yieldErrorId} message={errors.yieldAmount} />
         </div>
       </div>
     )
@@ -119,7 +130,9 @@ export function HeroAmountCard({
           currency={false}
           name={resolvedType === 'parcelado' ? 'totalAmount' : 'amount'}
           defaultValue={defaultAmount}
-          error={!!(errors.amount ?? errors.totalAmount)}
+          error={!!amountError}
+          aria-invalid={!!amountError}
+          aria-describedby={amountError ? amountErrorId : undefined}
           required
           autoFocus
           onValueChange={onValueChange}
@@ -129,6 +142,7 @@ export function HeroAmountCard({
           )}
         />
       </div>
+      <AmountError id={amountErrorId} message={amountError} />
       {primaryType === 'saida' && !lockSubType && (
         <div className="flex gap-1 pt-1">
           {SAIDA_SUBTYPES.map((st) => (
@@ -149,5 +163,15 @@ export function HeroAmountCard({
         </div>
       )}
     </div>
+  )
+}
+
+// O input do card não tem borda (o vermelho de erro do DS some), então o texto é o único sinal
+function AmountError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null
+  return (
+    <p id={id} className="text-caption font-medium text-negative">
+      {message}
+    </p>
   )
 }
