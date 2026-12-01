@@ -188,7 +188,7 @@ export function BottomNav({ userEmail }: BottomNavProps) {
       </nav>
 
       <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-        <DialogContent className="bottom-0 left-[50%] top-auto w-full max-w-full translate-x-[-50%] translate-y-0 rounded-b-none rounded-t-2xl data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:max-w-full">
+        <DialogContent className="bottom-0 left-[50%] top-auto w-full max-w-full translate-x-[-50%] translate-y-0 rounded-b-none rounded-t-2xl motion-safe:data-[state=closed]:slide-out-to-bottom motion-safe:data-[state=open]:slide-in-from-bottom motion-reduce:data-[state=closed]:slide-out-to-top-0 motion-reduce:data-[state=open]:slide-in-from-top-0 sm:max-w-full">
           <DialogHeader>
             <DialogTitle className="text-left">Menu</DialogTitle>
           </DialogHeader>

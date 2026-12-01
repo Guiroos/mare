@@ -220,3 +220,28 @@
     background-color: var(--bg-input);
   }
 }
+
+/* vaul 1.1.2 desliza o drawer com keyframes próprios e não trata a preferência.
+   Sob reduce troca o slide por fade, sem zerar: o fechamento espera o animationend.
+   Seletor com `body` para vencer os 4 atributos do CSS que o vaul injeta em runtime;
+   sem !important, para o `[data-vaul-animate=false]{animation:none!important}` dele seguir valendo. */
+@keyframes drawer-reduced-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drawer-reduced-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body
+    [data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction][data-state='open'] {
+    animation-name: drawer-reduced-in;
+  }
+  body
+    [data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction][data-state='closed'] {
+    animation-name: drawer-reduced-out;
+  }
+}

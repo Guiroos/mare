@@ -1,10 +1,9 @@
 'use client'
 
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { ChevronDown } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 
 export type MultiselectOption = {
   value: string
@@ -62,56 +61,81 @@ export function MultiselectDropdown({ label, options, selected, onChange, classN
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>
+        {/* Altura limitada ao espaço que o Radix mede até a borda da tela; a lista rola e o rodapé fica sempre visível */}
         <DropdownMenu.Content
-          className="z-50 min-w-48 rounded-lg border border-border bg-bg-surface p-2 shadow-lg"
+          className="z-50 flex max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-48 flex-col rounded-lg border border-border bg-bg-surface p-2 shadow-lg"
           sideOffset={6}
+          collisionPadding={8}
           align="start"
         >
-          {groups.map(({ group, items }, gi) => (
-            <div key={group ?? '__root'}>
-              {gi > 0 && <DropdownMenu.Separator className="my-1 h-px bg-border" />}
-              {group && (
-                <DropdownMenu.Label className="px-2 py-1 text-label text-text-tertiary">
-                  {group}
-                </DropdownMenu.Label>
-              )}
-              {items.map((opt) => {
-                const checked = selected.includes(opt.value)
-                return (
-                  <DropdownMenu.Item key={opt.value} asChild onSelect={(e) => e.preventDefault()}>
-                    <Label className="flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-text-primary outline-none transition duration-fast hover:bg-bg-subtle focus:bg-bg-subtle">
-                      <input
-                        type="checkbox"
-                        className="accent-accent"
-                        checked={checked}
-                        onChange={() => toggle(opt.value)}
-                      />
+          <div className="min-h-0 overflow-y-auto">
+            {groups.map(({ group, items }, gi) => (
+              <div key={group ?? '__root'}>
+                {gi > 0 && <DropdownMenu.Separator className="my-1 h-px bg-border" />}
+                {group && (
+                  <DropdownMenu.Label className="px-2 py-1 text-label text-text-tertiary">
+                    {group}
+                  </DropdownMenu.Label>
+                )}
+                {items.map((opt) => {
+                  const checked = selected.includes(opt.value)
+                  return (
+                    // CheckboxItem, não Label + checkbox nativo: controle focável dentro do item rouba o foco do menu (#243)
+                    <DropdownMenu.CheckboxItem
+                      key={opt.value}
+                      checked={checked}
+                      onCheckedChange={() => toggle(opt.value)}
+                      onSelect={(e) => e.preventDefault()}
+                      className="group flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-caption font-medium text-text-primary outline-none transition duration-fast hover:bg-bg-subtle focus:bg-bg-subtle"
+                    >
+                      <span
+                        aria-hidden
+                        className="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-sm border border-border-strong bg-bg-input text-text-inverse group-data-[state=checked]:border-accent group-data-[state=checked]:bg-accent"
+                      >
+                        <DropdownMenu.ItemIndicator>
+                          <Check className="h-3 w-3" strokeWidth={3} />
+                        </DropdownMenu.ItemIndicator>
+                      </span>
                       {opt.label}
-                    </Label>
-                  </DropdownMenu.Item>
-                )
-              })}
-            </div>
-          ))}
+                    </DropdownMenu.CheckboxItem>
+                  )
+                })}
+              </div>
+            ))}
+          </div>
 
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
           <div className="flex justify-between px-2 py-1">
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => onChange([])}
-              className="text-text-tertiary hover:bg-transparent hover:text-text-secondary"
+            <DropdownMenu.Item
+              asChild
+              onSelect={(e) => {
+                e.preventDefault()
+                onChange([])
+              }}
             >
-              Limpar
-            </Button>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => onChange(allValues)}
-              className="text-accent-text hover:bg-transparent hover:opacity-80"
+              <Button
+                variant="ghost"
+                size="xs"
+                className="text-text-tertiary hover:bg-transparent hover:text-text-secondary focus:bg-bg-subtle"
+              >
+                Limpar
+              </Button>
+            </DropdownMenu.Item>
+            <DropdownMenu.Item
+              asChild
+              onSelect={(e) => {
+                e.preventDefault()
+                onChange(allValues)
+              }}
             >
-              Todos
-            </Button>
+              <Button
+                variant="ghost"
+                size="xs"
+                className="text-accent-text hover:bg-transparent hover:opacity-80 focus:bg-bg-subtle"
+              >
+                Todos
+              </Button>
+            </DropdownMenu.Item>
           </div>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
