@@ -10,6 +10,7 @@ interface ControlA11yProps {
   id?: string
   'aria-describedby'?: string
   'aria-invalid'?: boolean
+  'aria-required'?: boolean
 }
 
 // O Root não renderiza DOM: o que o <Field> injeta nele (id/aria) é levado ao trigger
@@ -19,11 +20,17 @@ function Select({
   id,
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root> & ControlA11yProps) {
   return (
     <SelectControlContext.Provider
-      value={{ id, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid }}
+      value={{
+        id,
+        'aria-describedby': ariaDescribedBy,
+        'aria-invalid': ariaInvalid,
+        'aria-required': ariaRequired,
+      }}
     >
       <SelectPrimitive.Root {...props} />
     </SelectControlContext.Provider>

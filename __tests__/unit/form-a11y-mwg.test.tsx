@@ -13,7 +13,7 @@ import { HeroAmountCard } from '@/components/forms/transaction/HeroAmountCard'
 
 describe('Field + Select — label e erro chegam ao trigger (item 2)', () => {
   const html = renderToStaticMarkup(
-    <Field label="Conta / Cartão" error="Selecione a conta">
+    <Field label="Conta / Cartão" error="Selecione a conta" required>
       <Select>
         <SelectTrigger>
           <SelectValue placeholder="Selecione" />
@@ -31,6 +31,7 @@ describe('Field + Select — label e erro chegam ao trigger (item 2)', () => {
 
   it('o trigger expõe aria-invalid e aponta para a mensagem de erro', () => {
     expect(trigger).toContain('aria-invalid="true"')
+    expect(trigger).toContain('aria-required="true"')
     const describedBy = trigger.match(/aria-describedby="([^"]+)"/)?.[1]
     expect(describedBy).toBeDefined()
     expect(html).toMatch(new RegExp(`id="${describedBy}"[^>]*>Selecione a conta<`))

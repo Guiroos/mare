@@ -95,7 +95,7 @@ NextAuth v4, Google provider, Drizzle adapter, JWT. Padrões de action e ownersh
 - `incomes` não tem `categoryId` — não exibir `CategoryPicker` para tipos não-despesa
 - `app/(app)/layout.tsx` aplica padding global — páginas não adicionam wrapper próprio; usar `PageLayout` diretamente
 - Header de página com ações: `<div className="flex items-start justify-between gap-4">` envolvendo `<PageHeader>` + ações
-- Dialogs de mutação: fechar só no `try`, nunca no `catch`; botão "Cancelar" chama `handleOpenChange(false)`, não `setOpen(false)` (handleOpenChange faz cleanup de estado)
+- Dialogs de mutação com formulário: fechar só no `try`, nunca no `catch` (o usuário perderia o que digitou); botão "Cancelar" chama `handleOpenChange(false)`, não `setOpen(false)` (handleOpenChange faz cleanup de estado). Exceção: confirmação de exclusão sem campo (`DeleteButton`, `RowActions`, diálogos de exclusão de pagamento) fecha no `catch` **depois** de `console.error` + `toast.error` — forma da #35
 - Padrão responsivo: `<ResponsiveDialog>` (`components/ui/responsive-dialog.tsx`) — `<Dialog>` desktop (`lg+`) + `<Drawer>` mobile; não repetir `useMediaQuery` à mão (exceções com estrutura própria: `DeleteButton`, `RowActions`, `CobrancaDialog`, `RegistrationDialog`, diálogos de exclusão de pagamento)
 - `TransactionEditButton`, `IncomeEditButton`, `FixedExpenseEditButton`, `InvestmentEntryDialog`, `WithdrawalDialog` aceitam `open`/`onOpenChange` para controle externo
 - `CurrencyInput`: passar `preserveExplicitZero` quando zero é valor legítimo (orçamentos, aportes)
@@ -108,6 +108,7 @@ NextAuth v4, Google provider, Drizzle adapter, JWT. Padrões de action e ownersh
 - `formatDayGroupLabel(date)` em `lib/utils/date.ts` — cabeçalho de grupo por dia ("Hoje, 9 de outubro", "Terça, 7 de outubro"); usado pelo dashboard e pelo Histórico — não reimplementar com `date-fns` direto
 - Privacy mode: `SensitiveAmount` (mascara valor), `PrivacyToggle` (botão de olho) e `usePrivacyMode()` (hook com `mask(value)`) estão em `@/components/providers/PrivacyMode` — importar os três ao adicionar privacy a qualquer nova página
 - Componente baseado em `Select` cujo valor precisa ser submetido via `FormData` (form uncontrolled): espelhar o state num `<input type="hidden" name value={value}>` — o `Select` do Radix não popula `FormData` sozinho; `MonthSelect` é a referência do padrão
+- Resultado de ação que fica numa linha de texto (botão em `startTransition` + `message`/`error` ao lado): `<span role="status">` **sempre montado** com o texto dentro — `{msg && <span role="status">}` não anuncia de forma confiável — e `aria-disabled`+`aria-busy` com `if (isPending) return` no handler, nunca `disabled={isPending}` (o `disabled` joga o foco no `<body>`). Gate: `__tests__/unit/a11y-mensagem-de-status.test.ts` (#159); site novo entra na lista `CASOS`
 - Editar lançamento (saída avulsa/fixa, entrada) reusa `TransactionForm` com props aditivas `mode="edit"` + `editContext`, não forms próprios; `TransactionEditButton`/`FixedExpenseEditButton`/`IncomeEditButton` só carregam dados e delegam ao form, que trava o tipo e roteia o submit para as actions de update existentes — nunca recriar `EditForm` cru
 
 **Playwright MCP:**
@@ -131,9 +132,11 @@ Regras, tokens e inventário completo: **@.claude/ds-components.md**
 
 ## Auditoria automática (Routines)
 
-Critérios de julgamento (o que é bug aqui, o que não reportar), rotação de foco por dia da semana e exigências de todo achado: **@.claude/audit.md** — usado pela Routine `auditoria-diaria` e por revisões de código no repo. A Routine define só o processo (dedup, teto de issues, formato); o julgamento fica versionado.
+Quatro Routines agendadas (auditoria, implementação, review de PR, calibragem mensal) trabalham sobre a fila de issues `claude-audit`. Os prompts são versionados em `.claude/routines/` — a Routine só manda ler o arquivo — e mudam por PR. Nada ali é importado aqui de propósito: **sessão interativa não precisa ler esses arquivos**, salvo quando o trabalho for sobre as próprias Routines ou uma revisão de código seguindo o critério delas.
 
-Ciclo de vida das labels da fila (`claude-ready`, `claude-wip`, `claude-precisa-fatiar`, `claude-bloqueada`) e higiene de issues presas: **@.claude/routines.md** — usado pela Routine `implementacao-diaria`. Autoridade sobre o ESTADO DA FILA; o prompt da Routine é autoridade sobre o processo de implementar. Divergiu sobre qual label aplicar ou remover, o arquivo vence.
+- `.claude/audit.md` — julgamento: o que é bug aqui, o que não reportar, candidatos já falsificados, rotação por dia, exigências de todo achado. Ler ao fazer `/code-review` ou auditoria manual
+- `.claude/routines/fila.md` — estado da fila: labels (`claude-ready`, `claude-wip`, `claude-bloqueada`), higiene de issues presas, ciclo de review (webhook + comentário de marca no PR), cadência
+- `.claude/routines/{auditoria,implementacao,review,calibragem}.md` — o processo de cada Routine
 
 ## Acompanhamento de PR (check-ins automáticos)
 
