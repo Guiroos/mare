@@ -47,10 +47,12 @@ export function mergeAndSortFeedItems(arrays: HistoricoFeedItem[][]): HistoricoF
   })
 }
 
-// Computa a data de exibição de um gasto fixo: referenceMonth + (dueDay - 1) dias
+// Computa a data de exibição de um gasto fixo: dia `dueDay` do referenceMonth, preso ao
+// último dia do mês (fev + dueDay 30 → 28/02, não 02/03)
 export function fixedExpenseDate(referenceMonth: string, dueDay: number): string {
   const base = new Date(referenceMonth + 'T12:00:00')
-  base.setDate(base.getDate() + dueDay - 1)
+  const lastDay = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate()
+  base.setDate(Math.min(dueDay, lastDay))
   return base.toISOString().slice(0, 10)
 }
 
@@ -81,8 +83,8 @@ export async function collectHistoricoItems(
   const wantsResgate = tipos.includes('resgate')
 
   const refMonths = referenceMonthsInRange(de, ate)
-  // Gasto fixo do mês anterior a `de` pode exibir dentro do recorte: fixedExpenseDate
-  // transborda dueDay além do fim do mês (fev + dueDay 31 → 03/03)
+  // Com fixedExpenseDate preso ao mês, o mês anterior a `de` já não é alcançável; a busca
+  // dele fica por ora (rede de segurança do #182) até a integração confirmar a remoção
   const fxRefMonths = [yearMonthToReferenceMonth(prevMonth(de.slice(0, 7))), ...refMonths]
 
   // Build WHERE clauses for each table
