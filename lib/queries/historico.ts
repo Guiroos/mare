@@ -374,8 +374,8 @@ export async function getLatestActivityDate(userId: string): Promise<string | nu
       .where(eq(incomes.userId, userId)),
     // Candidato de gasto fixo é a DATA DE EXIBIÇÃO (referenceMonth + dueDay), não o
     // referenceMonth cru — senão o teto corta gasto fixo com vencimento ainda não
-    // chegado no mês mais recente. Os 2 referenceMonth mais recentes bastam: um
-    // dueDay=31 no mês anterior pode ultrapassar um dueDay=1 no mês seguinte.
+    // chegado no mês mais recente. Desde o clamp de fixedExpenseDate (#175) a data nunca
+    // sai do próprio mês, então o referenceMonth mais recente já basta; o 2º é folga.
     db
       .select({
         referenceMonth: fixedExpenses.referenceMonth,
