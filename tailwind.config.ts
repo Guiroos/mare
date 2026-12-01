@@ -111,6 +111,7 @@ const config: Config = {
         h3: ['17px', { lineHeight: '1.3', letterSpacing: '-0.01em', fontWeight: '600' }],
         'body-lg': ['16px', { lineHeight: '1.55' }],
         body: ['14px', { lineHeight: '1.55' }],
+        field: ['var(--text-field)', { lineHeight: '1.55' }],
         small: ['13px', { lineHeight: '1.4' }],
         caption: ['12px', { lineHeight: '1.4' }],
         label: ['11px', { lineHeight: '1.2', letterSpacing: '0.06em', fontWeight: '600' }],

@@ -103,6 +103,20 @@
     --radius: 10px;
   }
 
+  /* Fonte dos campos de texto (`text-field`): o Safari do iOS dá zoom no foco
+     de qualquer campo abaixo de 16px. 16px abaixo de `lg`; a partir de `lg`
+     volta aos 14px do `text-body`. Fora do bloco de tema para o `.theme-light`
+     herdar em vez de fixar 16px. */
+  :root {
+    --text-field: 16px;
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --text-field: 14px;
+    }
+  }
+
   .dark {
     /* Background */
     --bg-base: oklch(14% 0.018 230);
@@ -204,5 +218,30 @@
 @layer utilities {
   .bg-bg-input {
     background-color: var(--bg-input);
+  }
+}
+
+/* vaul 1.1.2 desliza o drawer com keyframes próprios e não trata a preferência.
+   Sob reduce troca o slide por fade, sem zerar: o fechamento espera o animationend.
+   Seletor com `body` para vencer os 4 atributos do CSS que o vaul injeta em runtime;
+   sem !important, para o `[data-vaul-animate=false]{animation:none!important}` dele seguir valendo. */
+@keyframes drawer-reduced-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drawer-reduced-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body
+    [data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction][data-state='open'] {
+    animation-name: drawer-reduced-in;
+  }
+  body
+    [data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction][data-state='closed'] {
+    animation-name: drawer-reduced-out;
   }
 }
