@@ -103,6 +103,20 @@
     --radius: 10px;
   }
 
+  /* Fonte dos campos de texto (`text-field`): o Safari do iOS dá zoom no foco
+     de qualquer campo abaixo de 16px. 16px abaixo de `lg`; a partir de `lg`
+     volta aos 14px do `text-body`. Fora do bloco de tema para o `.theme-light`
+     herdar em vez de fixar 16px. */
+  :root {
+    --text-field: 16px;
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --text-field: 14px;
+    }
+  }
+
   .dark {
     /* Background */
     --bg-base: oklch(14% 0.018 230);
