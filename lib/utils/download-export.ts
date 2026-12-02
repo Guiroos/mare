@@ -38,11 +38,22 @@ export async function downloadExport(href: string): Promise<ActionResult> {
   return { ok: true, data: undefined }
 }
 
-/** Dispara o download e mostra a falha, se houver, no canal padrão do app. */
+const emAndamento = new Set<string>()
+
+/**
+ * Dispara o download e mostra a falha, se houver, no canal padrão do app.
+ * Um segundo clique na mesma rota durante a espera é ignorado (sem isso baixaria dois arquivos).
+ */
 export async function runExport(
   href: string,
   notifyError: (message: string) => void
 ): Promise<void> {
-  const result = await downloadExport(href)
-  if (!result.ok) notifyError(result.message)
+  if (emAndamento.has(href)) return
+  emAndamento.add(href)
+  try {
+    const result = await downloadExport(href)
+    if (!result.ok) notifyError(result.message)
+  } finally {
+    emAndamento.delete(href)
+  }
 }
