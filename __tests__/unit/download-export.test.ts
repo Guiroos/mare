@@ -46,6 +46,17 @@ describe('downloadExport (#177)', () => {
     expect((await downloadExport('/x')).ok).toBe(false)
   })
 
+  it('queda durante a leitura do corpo devolve ActionResult, não rejeita', async () => {
+    const body = new ReadableStream({
+      start(c) {
+        c.enqueue(new Uint8Array([1]))
+        c.error(new TypeError('network error'))
+      },
+    })
+    stubFetch(new Response(body, { status: 200 }))
+    expect((await downloadExport('/api/export/completo')).ok).toBe(false)
+  })
+
   it('200 baixa o blob com o nome do Content-Disposition', async () => {
     stubFetch(
       new Response('abc', {

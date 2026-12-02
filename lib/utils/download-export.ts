@@ -24,7 +24,13 @@ export async function downloadExport(href: string): Promise<ActionResult> {
     return { ok: false, code: String(res.status), message }
   }
 
-  const blob = await res.blob()
+  let blob: Blob
+  try {
+    blob = await res.blob()
+  } catch {
+    // Conexão caiu durante a transferência do corpo (rota grande).
+    return { ok: false, code: 'network', message: FALLBACK_MESSAGE }
+  }
   const disposition = res.headers.get('Content-Disposition') ?? ''
   const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'exportacao'
   const url = URL.createObjectURL(blob)
