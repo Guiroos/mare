@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { toast } from 'sonner'
 import { Switch } from '@/components/ui/switch'
 import { updateAutoRollover } from '@/lib/actions/settings'
 
@@ -17,8 +18,10 @@ export function AutoRolloverSwitch({ initialEnabled }: Props) {
     startTransition(async () => {
       try {
         await updateAutoRollover(checked)
-      } catch {
+      } catch (err) {
+        console.error('[AutoRolloverSwitch] updateAutoRollover falhou', err)
         setEnabled(!checked)
+        toast.error('Não foi possível salvar a configuração. Tente novamente.')
       }
     })
   }
