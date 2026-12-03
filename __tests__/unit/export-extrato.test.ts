@@ -26,6 +26,8 @@ function makeItem(overrides: Partial<HistoricoFeedItem>): HistoricoFeedItem {
     totalInstallments: null,
     investmentTypeName: null,
     isFaturaPayment: false,
+    investmentReturnCapital: null,
+    excludeFromCashFlow: false,
     ...overrides,
   }
 }
@@ -41,9 +43,26 @@ describe('signedAmount', () => {
     expect(signedAmount(makeItem({ kind: 'investimento' }))).toBe(-100)
   })
 
-  it('mantém entradas e resgates positivos', () => {
+  it('mantém entradas positivas; resgate vale 0 (o caixa entra pela entrada que ele cria)', () => {
     expect(signedAmount(makeItem({ kind: 'entrada' }))).toBe(100)
-    expect(signedAmount(makeItem({ kind: 'resgate' }))).toBe(100)
+    expect(signedAmount(makeItem({ kind: 'resgate' }))).toBe(0)
+  })
+
+  it('rolagem de R$ 10.000 soma 0 na coluna', () => {
+    const sum = [
+      makeItem({ kind: 'entrada', amount: '10000.00', investmentReturnCapital: '10000.00' }),
+      makeItem({ kind: 'resgate', amount: '10000.00' }),
+      makeItem({ kind: 'investimento', amount: '10000.00', excludeFromCashFlow: true }),
+    ].reduce((acc, i) => acc + signedAmount(i), 0)
+    expect(sum).toBe(0)
+  })
+
+  it('resgate para o caixa soma 10.000, não 20.000', () => {
+    const sum = [
+      makeItem({ kind: 'entrada', amount: '10000.00' }),
+      makeItem({ kind: 'resgate', amount: '10000.00' }),
+    ].reduce((acc, i) => acc + signedAmount(i), 0)
+    expect(sum).toBe(10000)
   })
 
   it('somar a coluna reproduz o saldo do período', () => {

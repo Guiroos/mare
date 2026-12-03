@@ -12,20 +12,20 @@ Classificação: **A** = já alinhado · **B** = melhoria sem trocar biblioteca 
 
 ## Prioridade sugerida
 
-Itens 1–4 implementados na branch `fix/form-a11y-mwg` (gate: `__tests__/unit/form-a11y-mwg.test.tsx`).
+Estado em 2026-12-01: 9 dos 10 itens mergeados; o 7 está aberto na #255.
 
-| # | Item | Área | Custo |
-|---|------|------|-------|
-| 1 | Erro do valor no card principal é invisível | Forms | P |
-| 2 | `Select` do DS não recebe `id`/aria do `Field` (~14 sites sem label) | Forms/a11y | P/M |
-| 3 | Confirmação de exclusão foca "Excluir" primeiro | Overlays | P |
-| 4 | Esc no `Combobox` aberto fecha o dialog inteiro | Overlays | P |
-| 5 | `prefers-reduced-motion` ignorado no app logado | Motion | P/M |
-| 6 | Input 14px → zoom do iOS a cada foco | Forms | P |
-| 7 | Foco no 1º campo inválido + limpar erro no `onChange` + `aria-required` | Forms/a11y | M |
-| 8 | `theme-color` fixo azul no tema escuro | Tema/PWA | P |
-| 9 | `WithdrawalTable` corta a coluna de ações no mobile | Tabelas | P |
-| 10 | Menus/Select sem teto de altura do viewport | Overlays | P |
+| # | Item | Área | Custo | Estado |
+|---|------|------|-------|--------|
+| 1 | Erro do valor no card principal é invisível | Forms | P | #248 |
+| 2 | `Select` do DS não recebe `id`/aria do `Field` (~14 sites sem label) | Forms/a11y | P/M | #248 |
+| 3 | Confirmação de exclusão foca "Excluir" primeiro | Overlays | P | #248 |
+| 4 | Esc no `Combobox` aberto fecha o dialog inteiro | Overlays | P | #248 |
+| 5 | `prefers-reduced-motion` ignorado no app logado | Motion | P/M | #251 |
+| 6 | Input 14px → zoom do iOS a cada foco | Forms | P | #254 |
+| 7 | Foco no 1º campo inválido + limpar erro no `onChange` + `aria-required` | Forms/a11y | M | aberto (#255) |
+| 8 | `theme-color` fixo azul no tema escuro | Tema/PWA | P | #252 |
+| 9 | `WithdrawalTable` corta a coluna de ações no mobile | Tabelas | P | #253 |
+| 10 | Menus/Select sem teto de altura do viewport | Overlays | P | #250 |
 
 ## Formulários e acessibilidade
 
@@ -87,4 +87,4 @@ Já alinhados: `color-scheme` via next-themes (`enableColorScheme`), landing/off
 
 ## Próximo passo
 
-Decidir quais itens adotar. Os que mudam convenção do DS (itens 2, 6, 10, motion) devem entrar como regra em `.claude/ds-components.md` junto com a correção, para a próxima sessão seguir o DS atualizado.
+Os itens que mudam convenção do DS (2, 6, 10 e motion) já entraram como regra em `.claude/ds-components.md` nos próprios PRs. Falta o item 7 (#255). Os itens "Outros B" e "Menores" seguem sem dono: o de maior valor é o `preventDismiss` em formulário sujo. Fora da análise e também sem dono: `ComparisonTable` da landing no mobile e `DestinationBadge` do `WithdrawalTable`, que mostra "Transferência" para `'reinvest'`.
