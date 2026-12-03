@@ -10,7 +10,7 @@ import {
 import { and, desc, eq, between, inArray, sql } from 'drizzle-orm'
 import type { HistoricoParams, TipoKind } from '@/lib/utils/historico-params'
 import { getDekForUser } from '@/lib/crypto/keys'
-import { decryptField } from '@/lib/crypto/fields'
+import { decryptField, decryptOptional } from '@/lib/crypto/fields'
 import { prevMonth, yearMonthToReferenceMonth } from '@/lib/utils/date'
 
 export type HistoricoFeedItem = {
@@ -30,6 +30,10 @@ export type HistoricoFeedItem = {
   investmentTypeName: string | null
   /** Pagamento de fatura (regime fatura): não entra em totais de saída, o gasto já está nas compras. */
   isFaturaPayment: boolean
+  /** Entrada: parcela do valor que é capital de rolagem de resgate (não é caixa novo). Decifrado. */
+  investmentReturnCapital: string | null
+  /** Aporte: reinvestimento fora do fluxo de caixa (evita dupla contagem com o resgate). */
+  excludeFromCashFlow: boolean
 }
 
 const PAGE_SIZE = 50
@@ -47,10 +51,12 @@ export function mergeAndSortFeedItems(arrays: HistoricoFeedItem[][]): HistoricoF
   })
 }
 
-// Computa a data de exibição de um gasto fixo: referenceMonth + (dueDay - 1) dias
+// Computa a data de exibição de um gasto fixo: dia `dueDay` do referenceMonth, preso ao
+// último dia do mês (fev + dueDay 30 → 28/02, não 02/03)
 export function fixedExpenseDate(referenceMonth: string, dueDay: number): string {
   const base = new Date(referenceMonth + 'T12:00:00')
-  base.setDate(base.getDate() + dueDay - 1)
+  const lastDay = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate()
+  base.setDate(Math.min(dueDay, lastDay))
   return base.toISOString().slice(0, 10)
 }
 
@@ -81,8 +87,8 @@ export async function collectHistoricoItems(
   const wantsResgate = tipos.includes('resgate')
 
   const refMonths = referenceMonthsInRange(de, ate)
-  // Gasto fixo do mês anterior a `de` pode exibir dentro do recorte: fixedExpenseDate
-  // transborda dueDay além do fim do mês (fev + dueDay 31 → 03/03)
+  // Com fixedExpenseDate preso ao mês, o mês anterior a `de` já não é alcançável; a busca
+  // dele fica por ora (rede de segurança do #182) até a integração confirmar a remoção
   const fxRefMonths = [yearMonthToReferenceMonth(prevMonth(de.slice(0, 7))), ...refMonths]
 
   // Build WHERE clauses for each table
@@ -179,6 +185,8 @@ export async function collectHistoricoItems(
       totalInstallments: t.totalInstallments ?? null,
       investmentTypeName: null,
       isFaturaPayment: t.faturaAccountId != null,
+      investmentReturnCapital: null,
+      excludeFromCashFlow: false,
     }))
 
   const fxItems: HistoricoFeedItem[] = fxRows.map((f) => ({
@@ -197,6 +205,8 @@ export async function collectHistoricoItems(
     totalInstallments: null,
     investmentTypeName: null,
     isFaturaPayment: false,
+    investmentReturnCapital: null,
+    excludeFromCashFlow: false,
   }))
 
   const incomeItems: HistoricoFeedItem[] = incomeRows.map((i) => ({
@@ -215,6 +225,8 @@ export async function collectHistoricoItems(
     totalInstallments: null,
     investmentTypeName: null,
     isFaturaPayment: false,
+    investmentReturnCapital: decryptOptional(i.investmentReturnCapital, dek),
+    excludeFromCashFlow: false,
   }))
 
   const investItems: HistoricoFeedItem[] = investRows
@@ -237,6 +249,8 @@ export async function collectHistoricoItems(
         totalInstallments: null,
         investmentTypeName: typeName,
         isFaturaPayment: false,
+        investmentReturnCapital: null,
+        excludeFromCashFlow: inv.excludeFromCashFlow,
       }
     })
 
@@ -258,6 +272,8 @@ export async function collectHistoricoItems(
       totalInstallments: null,
       investmentTypeName: typeName,
       isFaturaPayment: false,
+      investmentReturnCapital: null,
+      excludeFromCashFlow: false,
     }
   })
 
@@ -372,8 +388,8 @@ export async function getLatestActivityDate(userId: string): Promise<string | nu
       .where(eq(incomes.userId, userId)),
     // Candidato de gasto fixo é a DATA DE EXIBIÇÃO (referenceMonth + dueDay), não o
     // referenceMonth cru — senão o teto corta gasto fixo com vencimento ainda não
-    // chegado no mês mais recente. Os 2 referenceMonth mais recentes bastam: um
-    // dueDay=31 no mês anterior pode ultrapassar um dueDay=1 no mês seguinte.
+    // chegado no mês mais recente. Desde o clamp de fixedExpenseDate (#175) a data nunca
+    // sai do próprio mês, então o referenceMonth mais recente já basta; o 2º é folga.
     db
       .select({
         referenceMonth: fixedExpenses.referenceMonth,
