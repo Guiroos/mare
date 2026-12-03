@@ -98,8 +98,18 @@ describe('fixedExpenseDate', () => {
     expect(fixedExpenseDate('2025-01-01', 31)).toBe('2025-01-31')
   })
 
-  it('dueDay=31 em fevereiro transborda para março (caso capturado pelo filtro JS)', () => {
-    expect(fixedExpenseDate('2025-02-01', 31)).toBe('2025-03-03')
+  it('dueDay=31 em fevereiro é preso ao último dia do mês (não transborda para março)', () => {
+    expect(fixedExpenseDate('2025-02-01', 31)).toBe('2025-02-28')
+    expect(fixedExpenseDate('2025-02-01', 30)).toBe('2025-02-28')
+    expect(fixedExpenseDate('2024-02-01', 31)).toBe('2024-02-29')
+  })
+
+  it('dueDay=30 em mês de 31 dias não é afetado (controle)', () => {
+    expect(fixedExpenseDate('2025-03-01', 30)).toBe('2025-03-30')
+  })
+
+  it('dueDay=31 em abril é preso ao dia 30', () => {
+    expect(fixedExpenseDate('2025-04-01', 31)).toBe('2025-04-30')
   })
 
   it('dueDay=28 em fevereiro retorna 28/fev', () => {
