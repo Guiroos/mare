@@ -6,15 +6,19 @@ Por que existe: entre 2026-08-25 e 2026-11-24 a #45 recebeu 52 balanços e nenhu
 
 ## PASSO 0 — Carregar
 
+0. **PR de calibragem aberto?** `gh api "repos/Guiroos/mare/pulls?state=open&per_page=50" --jq '.[] | select(.head.ref|startswith("claude/calibragem-")) | {number, head: .head.ref}'`. Se existir, não abra outro: faça checkout daquele branch, trate o `audit.md` dele como base, leia só os balanços posteriores ao "ratifica até" dele, e entregue como commit novo no mesmo PR (atualize o corpo e comente na #45 a nova data). Um segundo PR refaria o mesmo período e conflitaria com o primeiro.
 1. Leia `.claude/audit.md` inteiro (Read, sem `limit`) e `.claude/routines/auditoria.md`.
 2. Clone raso: `git rev-parse --is-shallow-repository`; se `true`, `git fetch --unshallow origin`.
-3. Ache a data da última entrada de "Histórico de calibragem" e leia **todos** os comentários da #45 desde então:
+3. Ache o **último balanço já ratificado**: é a data do comentário `Calibragem <AAAA-MM>: PR #<n> — ratifica até <data>` mais recente da #45 (não a data da entrada do Histórico — ela é o dia da calibragem, e o balanço desse mesmo dia já foi contado). Leia os comentários da #45 **posteriores** a esse comentário de ratificação:
 
    ```bash
-   gh api "repos/Guiroos/mare/issues/45/comments?since=<data>T00:00:00Z&per_page=100" --paginate --jq '.[] | .created_at + "\n" + .body'
+   gh api "repos/Guiroos/mare/issues/45/comments?since=<created_at do comentário de ratificação>&per_page=100" --paginate --jq '.[] | .created_at + "\n" + .body'
    ```
 
-4. Liste os PRs mergeados no período (`pulls?state=closed&sort=updated&direction=desc`, filtre `merged_at`) e leia títulos e mensagens de commit.
+   Descarte o próprio comentário de ratificação e qualquer balanço com data ≤ "ratifica até".
+4. Leia o corpo do PR da calibragem anterior (linkado na entrada do Histórico): a tabela "Acompanhando" de lá é a contagem de partida dos itens com 1–2 ocorrências.
+
+5. Liste os PRs mergeados no período (`pulls?state=closed&sort=updated&direction=desc`, filtre `merged_at`) e leia títulos e mensagens de commit.
 
 GitHub: GraphQL dá 403 no sandbox; use `gh api` (REST).
 
@@ -42,10 +46,10 @@ Não promova o que tem 1–2 ocorrências sem custo pago: registre no corpo do P
 ## PASSO 3 — Editar e abrir o PR
 
 - Branch: `claude/calibragem-<AAAA-MM>`.
-- Edite `.claude/audit.md`: critérios, tabela, Ferramental, rotação — e uma entrada nova em "Histórico de calibragem" com a data de hoje, dizendo o que mudou e por quê (com as datas dos balanços que sustentam cada mudança).
+- Edite `.claude/audit.md`: critérios, tabela, Ferramental, rotação — e uma entrada nova em "Histórico de calibragem" com a data de hoje, em **no máximo 3 linhas**: intervalo de balanços, número do PR, e o que mudou em uma frase por tipo. O detalhe (datas por item, contagens, "acompanhando") vai no corpo do PR, não no arquivo: todas as Routines leem o `audit.md` inteiro todo dia.
 - Se a mudança for de PROCESSO (o que a auditoria faz, não o que ela julga), edite `.claude/routines/auditoria.md` no mesmo PR.
 - `npm run format:check` verde.
-- PR com título `docs(audit): calibragem <AAAA-MM>` e corpo listando: o que subiu (com contagem e datas), o que saiu da tabela, o que fica "acompanhando". Termine o corpo com `refs #45` — a #45 nunca fecha.
+- PR com título `docs(audit): calibragem <AAAA-MM>` e corpo listando: o que subiu (com contagem e datas), o que saiu da tabela, o que fica "acompanhando". Abra o corpo com uma seção **"Para revisar"** contendo só as mudanças de critério (regra nova, regra reescrita, linha que sai da tabela) — separadas da manutenção (contadores, fatos de Ferramental). O review deste PR é **humano**: a Routine `review` pula PR só de `*.md`, e é aqui que o critério de todas as Routines muda. Termine o corpo com `refs #45` — a #45 nunca fecha.
 - Comente na #45: `Calibragem <AAAA-MM>: PR #<n> — ratifica até <data do último balanço lido>.`
 
 ## REGRAS
