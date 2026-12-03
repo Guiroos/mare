@@ -8,6 +8,7 @@ import {
   writeDevedoresXlsx,
 } from '@/lib/export/devedores-xlsx'
 import { signedDebtAmount } from '@/lib/queries/debtors'
+import { debtDisplayDelta } from '@/lib/utils/debt-sign'
 import type { DebtorEntryExportRow, PersonWithBalance } from '@/lib/queries/debtors'
 
 function makeEntry(overrides: Partial<DebtorEntryExportRow>): DebtorEntryExportRow {
@@ -156,5 +157,31 @@ describe('writeDevedoresXlsx', () => {
     const workbook = strFromU8(files['xl/workbook.xml'])
     expect(workbook).toContain('Saldos')
     expect(workbook).toContain('Lançamentos')
+  })
+})
+
+describe('debtDisplayDelta (#194)', () => {
+  it('abatimento de conciliação (ajuste negativo) reduz a dívida: sinal igual ao do pagamento', () => {
+    expect(debtDisplayDelta({ type: 'adjustment', amount: -10 })).toBe(10)
+    expect(debtDisplayDelta({ type: 'payment', amount: 100 })).toBe(100)
+  })
+
+  it('ajuste positivo aumenta a dívida, como a cobrança', () => {
+    expect(debtDisplayDelta({ type: 'adjustment', amount: 10 })).toBe(-10)
+    expect(debtDisplayDelta({ type: 'charge', amount: 10 })).toBe(-10)
+  })
+
+  it('linhas somam o total do mês: pagamento 100 + abatimento 10 = 110', () => {
+    const entries = [
+      { type: 'payment', amount: 100 },
+      { type: 'adjustment', amount: -10 },
+    ]
+    expect(entries.reduce((a, e) => a + debtDisplayDelta(e), 0)).toBe(110)
+  })
+
+  it('é -signedDebtAmount para os três tipos', () => {
+    for (const type of ['charge', 'payment', 'adjustment']) {
+      expect(debtDisplayDelta({ type, amount: 7 })).toBe(-signedDebtAmount({ type, amount: 7 }))
+    }
   })
 })

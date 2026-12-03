@@ -143,14 +143,8 @@ export function isZeroAdjustment(entry: { type: string; amount: number }): boole
   return entry.type === 'adjustment' && entry.amount === 0
 }
 
-/**
- * Sinal do lançamento no saldo (balance > 0 = a pessoa deve a você): pagamento
- * abate, cobrança e ajuste somam — o ajuste já vem com sinal próprio. Fonte
- * única da regra para a lista, o detalhe, o gráfico e o export de devedores.
- */
-export function signedDebtAmount(entry: { type: string; amount: number }): number {
-  return entry.type === 'payment' ? -entry.amount : entry.amount
-}
+export { signedDebtAmount } from '@/lib/utils/debt-sign'
+import { signedDebtAmount } from '@/lib/utils/debt-sign'
 
 /**
  * Soma lançamentos com sinal em centavos inteiros: em float, 19,90 + 29,90 + 9,90
