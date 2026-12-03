@@ -10,7 +10,7 @@ import {
 import { and, desc, eq, between, inArray, sql } from 'drizzle-orm'
 import type { HistoricoParams, TipoKind } from '@/lib/utils/historico-params'
 import { getDekForUser } from '@/lib/crypto/keys'
-import { decryptField } from '@/lib/crypto/fields'
+import { decryptField, decryptOptional } from '@/lib/crypto/fields'
 import { prevMonth, yearMonthToReferenceMonth } from '@/lib/utils/date'
 
 export type HistoricoFeedItem = {
@@ -30,6 +30,10 @@ export type HistoricoFeedItem = {
   investmentTypeName: string | null
   /** Pagamento de fatura (regime fatura): não entra em totais de saída, o gasto já está nas compras. */
   isFaturaPayment: boolean
+  /** Entrada: parcela do valor que é capital de rolagem de resgate (não é caixa novo). Decifrado. */
+  investmentReturnCapital: string | null
+  /** Aporte: reinvestimento fora do fluxo de caixa (evita dupla contagem com o resgate). */
+  excludeFromCashFlow: boolean
 }
 
 const PAGE_SIZE = 50
@@ -181,6 +185,8 @@ export async function collectHistoricoItems(
       totalInstallments: t.totalInstallments ?? null,
       investmentTypeName: null,
       isFaturaPayment: t.faturaAccountId != null,
+      investmentReturnCapital: null,
+      excludeFromCashFlow: false,
     }))
 
   const fxItems: HistoricoFeedItem[] = fxRows.map((f) => ({
@@ -199,6 +205,8 @@ export async function collectHistoricoItems(
     totalInstallments: null,
     investmentTypeName: null,
     isFaturaPayment: false,
+    investmentReturnCapital: null,
+    excludeFromCashFlow: false,
   }))
 
   const incomeItems: HistoricoFeedItem[] = incomeRows.map((i) => ({
@@ -217,6 +225,8 @@ export async function collectHistoricoItems(
     totalInstallments: null,
     investmentTypeName: null,
     isFaturaPayment: false,
+    investmentReturnCapital: decryptOptional(i.investmentReturnCapital, dek),
+    excludeFromCashFlow: false,
   }))
 
   const investItems: HistoricoFeedItem[] = investRows
@@ -239,6 +249,8 @@ export async function collectHistoricoItems(
         totalInstallments: null,
         investmentTypeName: typeName,
         isFaturaPayment: false,
+        investmentReturnCapital: null,
+        excludeFromCashFlow: inv.excludeFromCashFlow,
       }
     })
 
@@ -260,6 +272,8 @@ export async function collectHistoricoItems(
       totalInstallments: null,
       investmentTypeName: typeName,
       isFaturaPayment: false,
+      investmentReturnCapital: null,
+      excludeFromCashFlow: false,
     }
   })
 
