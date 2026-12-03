@@ -55,9 +55,17 @@ async function collectInstallmentGroups(userId: string) {
   return groups.map((group) => {
     const totalAmount = toAmount(decryptField(group.totalAmount, dek))
     const totalInstallments = group.totalInstallments
-    const installmentAmount =
-      splitIntoInstallmentCents(Math.round(totalAmount * 100), totalInstallments)[0] / 100
     const groupTxs = txByGroup.get(group.id) ?? []
+
+    // Valor de uma parcela real (a 1ª por mês de referência), não recalculado pelo
+    // total: grupos antigos foram gravados com toFixed(2), que arredonda para cima
+    const firstTx = groupTxs.reduce<(typeof groupTxs)[number] | undefined>(
+      (a, t) => (!a || t.referenceMonth < a.referenceMonth ? t : a),
+      undefined
+    )
+    const installmentAmount = firstTx
+      ? toAmount(decryptField(firstTx.amount, dek))
+      : splitIntoInstallmentCents(Math.round(totalAmount * 100), totalInstallments)[0] / 100
 
     const paidInstallments = groupTxs.filter((t) => t.referenceMonth < currentMonthStr).length
 

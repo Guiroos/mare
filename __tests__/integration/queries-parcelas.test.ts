@@ -128,6 +128,20 @@ describe('getActiveInstallmentGroups', () => {
     expect(group!.installmentAmount.toString()).not.toContain('333')
   })
 
+  it('installmentAmount lê a parcela gravada, não recalcula pelo total', async () => {
+    // seedGroup grava 66,67 × 3 (toFixed da regra antiga); floor(200/3) daria 66,66
+    const groupId = await seedGroup(
+      [CURRENT_MONTH, NEXT_MONTH, NEXT2_MONTH],
+      '200.00',
+      'Grupo antigo'
+    )
+
+    const groups = await getActiveInstallmentGroups(userId)
+    const group = groups.find((g) => g.id === groupId)
+
+    expect(group!.installmentAmount).toBe(66.67)
+  })
+
   it('remainingAmount reflete corretamente parcelas pendentes', async () => {
     // 3 parcelas de R$ 120 = R$ 40 cada; 2 restantes = R$ 80
     const groupId = await seedGroup([PREV_MONTH, CURRENT_MONTH, NEXT_MONTH], '120.00', 'Geladeira')
