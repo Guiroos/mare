@@ -73,6 +73,7 @@ Referenciado por `CLAUDE.md` via `@`. Para o domínio de fatura (regime de cart�
 
 - **activeMonths**: `overview.filter(m => m.month <= currentYearMonth())` — nunca `m.totalIncomes > 0`
 - Totais do Panorama vêm de `lib/utils/panorama-totals.ts` e têm **dois períodos**: `annualTotals` (12 meses — rodapé "Total" da tabela, soma a coluna que encabeça) e `annualTotalsToDate` (meses decorridos — cards "Acumulada", com `monthsElapsed`/`monthsWithInvestment` como divisores). Nunca passar um conjunto à superfície do outro (#125); saldo: `income - expenses - invested`
+- `getAnnualExpensesByGroup` devolve `{ groupNames, months }`: a ordem dos grupos (e a cor/empilhamento do gráfico) sai da query por `sortOrder` com desempate por nome decifrado (`compareGroupOrder`, `lib/utils/group-order.ts`) — a page não monta a ordem pela primeira aparição
 - Comparações YTD: filtrar `prevOverview` pelos meses ativos do ano atual (`.slice(5)` para extrair `MM` antes de montar o Set)
 - `getAnnualOverview` soma `transactions` **e** `fixedExpenses` para despesas mensais — toda action que revalida `/dashboard` por dado financeiro (incomes, transactions, fixedExpenses, investments, withdrawals) deve também chamar `revalidatePath('/panorama')`; exceção: budget overrides em `categories.ts`
 
@@ -80,10 +81,11 @@ Referenciado por `CLAUDE.md` via `@`. Para o domínio de fatura (regime de cart�
 
 - Feed multi-tabela: `getHistoricoFeed` agrega `transactions`, `fixedExpenses`, `incomes`, `investments`, `investmentWithdrawals` em memória, ordena por data e aplica cursor-based pagination (`PAGE_SIZE = 50`)
 - Cursor: string `"YYYY-MM-DD_uuid"` — retoma do último item; a ordem do feed é total `(date desc, id asc)` (`mergeAndSortFeedItems`) e `startIndexAfterCursor` busca o primeiro item depois do par, sem exigir que o item do cursor ainda exista; `fetchMoreHistorico` (action) executa no servidor
+- Valor em caixa de um item do feed vem de `cashAmount` (`lib/utils/historico-totals.ts`), usada pelo extrato `.xlsx` e por `sumHistoricoItems`: entrada desconta `investmentReturnCapital`, aporte com `excludeFromCashFlow` vale 0, `resgate` vale 0 (o caixa entra pela entrada que ele cria). O `net` do dia no dashboard usa `incomeCashAmount`, a mesma regra. Não reimplementar o sinal por `kind`
 - Filtro textual `q`: aplicado em JS após decrypt, não no SQL — não tentar mover para `WHERE`
 - `parseHistoricoParams`/`buildHistoricoUrl` em `lib/utils/historico-params.ts` — normaliza e serializa os 6 filtros (`de`, `ate`, `tipos`, `categorias`, `contas`, `q`); defaults: últimos 90 dias, todos os `TipoKind`
 - `referenceMonthsInRange(de, ate)` e `fixedExpenseDate(referenceMonth, dueDay)` em `lib/queries/historico.ts` — helpers para buscar e mapear gastos fixos no feed; necessários porque `fixedExpenses` não têm coluna `date`
-- `collectHistoricoItems` busca `incomes`/`investments`/`fixedExpenses` por **mês inteiro** (`refMonths`) e filtra pela data de exibição em JS, sobre os 5 tipos: entradas e aportes são datados no dia 1º do `referenceMonth` e vazariam em recorte que começa depois do dia 1º. Gasto fixo busca também o mês **anterior** a `de` (`fxRefMonths`), porque `fixedExpenseDate` transborda `dueDay` além do fim do mês (fev + `dueDay` 31 → 03/03) — sem isso o item some tanto do recorte de fevereiro (data fora) quanto do de março (mês não buscado). Não estreitar `referenceMonthsInRange`: o filtro de precisão é que decide
+- `collectHistoricoItems` busca `incomes`/`investments`/`fixedExpenses` por **mês inteiro** (`refMonths`) e filtra pela data de exibição em JS, sobre os 5 tipos: entradas e aportes são datados no dia 1º do `referenceMonth` e vazariam em recorte que começa depois do dia 1º. `fixedExpenseDate` prende `dueDay` ao último dia do mês do `referenceMonth` (fev + `dueDay` 31 → 28/02, #175), então o gasto fixo nunca é datado fora do próprio mês. A busca do mês **anterior** a `de` (`fxRefMonths`) nasceu do transbordo antigo e ficou como rede de segurança — redundante agora; remover só com o caso de integração verde. Não estreitar `referenceMonthsInRange`: o filtro de precisão é que decide
 
 ## Dashboard
 

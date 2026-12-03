@@ -3,6 +3,7 @@ import { transactions, fixedExpenses, incomes, investments, categoryGroups } fro
 import { eq, and, gte, lte, inArray, sql, lt, or, notInArray } from 'drizzle-orm'
 import { currentYear } from '@/lib/utils/date'
 import { toAmount } from '@/lib/utils/currency'
+import { compareGroupOrder } from '@/lib/utils/group-order'
 import { FaturaContext } from '@/lib/queries/fatura'
 import { getDekForUser } from '@/lib/crypto/keys'
 import { decryptField, decryptOptional } from '@/lib/crypto/fields'
@@ -232,9 +233,13 @@ export async function getAnnualExpensesByGroup(
 
   // Build a map: categoryId → { groupId, groupName }
   const categoryToGroup = new Map<string, { groupId: string; groupName: string }>()
+  const orderedGroups = groups
+    .map((g) => ({ id: g.id, sortOrder: g.sortOrder, name: decryptField(g.name, dek) }))
+    .sort(compareGroupOrder)
+  const groupNameById = new Map(orderedGroups.map((g) => [g.id, g.name]))
   for (const group of groups) {
     for (const cat of group.categories) {
-      categoryToGroup.set(cat.id, { groupId: group.id, groupName: decryptField(group.name, dek) })
+      categoryToGroup.set(cat.id, { groupId: group.id, groupName: groupNameById.get(group.id)! })
     }
   }
 
@@ -272,8 +277,7 @@ export async function getAnnualExpensesByGroup(
   }
 
   // Build output for all 12 months (include months with no transactions as empty)
-  const months = yearMonths(year)
-  return months.map((refMonth) => {
+  const months = yearMonths(year).map((refMonth) => {
     const month = refMonth.slice(0, 7)
     const groupMap = monthGroupMap.get(month) ?? new Map()
     const groupEntries = Array.from(groupMap.entries()).map(([groupId, data]) => ({
@@ -283,4 +287,13 @@ export async function getAnnualExpensesByGroup(
     }))
     return { month, groups: groupEntries }
   })
+
+  // Ordem dos grupos do ano vem daqui (sortOrder), não da primeira aparição ao longo dos
+  // meses: o gráfico usa o índice para cor e empilhamento.
+  const usedIds = new Set(months.flatMap((m) => m.groups.map((g) => g.groupId)))
+  const groupNames = Array.from(
+    new Set(orderedGroups.filter((g) => usedIds.has(g.id)).map((g) => g.name))
+  )
+
+  return { groupNames, months }
 }
