@@ -10,6 +10,7 @@ import { Section } from '@/components/ui/section'
 import { PageHeader } from '@/components/ui/page-header'
 import { PageLayout } from '@/components/ui/page-layout'
 import { formatCurrency } from '@/lib/utils/currency'
+import { committedThisMonth } from '@/lib/utils/parcelas-totals'
 import { currentYearMonth, formatMonthShort, installmentEndYearMonth } from '@/lib/utils/date'
 
 export default async function ParcelasPage() {
@@ -25,7 +26,7 @@ export default async function ParcelasPage() {
   ])
 
   const totalRestante = groups.reduce((sum, g) => sum + g.remainingAmount, 0)
-  const totalMensal = groups.reduce((sum, g) => sum + g.installmentAmount, 0)
+  const totalMensal = committedThisMonth(timeline, currentYM)
   const totalPago = groups.reduce((sum, g) => sum + g.paidInstallments * g.installmentAmount, 0)
   const totalAll = groups.reduce((sum, g) => sum + g.totalAmount, 0)
   const paidPct = totalAll > 0 ? Math.round((totalPago / totalAll) * 100) : 0
