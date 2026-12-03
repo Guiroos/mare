@@ -3,6 +3,7 @@ import { transactions, installmentGroups, paymentAccounts, categories } from '@/
 import { eq, and, isNotNull, gte, lte } from 'drizzle-orm'
 import { currentReferenceMonth, futureNMonths } from '@/lib/utils/date'
 import { toAmount } from '@/lib/utils/currency'
+import { splitIntoInstallmentCents } from '@/lib/utils/installments'
 import { getDekForUser } from '@/lib/crypto/keys'
 import { decryptField, decryptOptional } from '@/lib/crypto/fields'
 
@@ -35,6 +36,7 @@ async function collectInstallmentGroups(userId: string) {
         installmentGroupId: transactions.installmentGroupId,
         referenceMonth: transactions.referenceMonth,
         date: transactions.date,
+        amount: transactions.amount,
       })
       .from(transactions)
       .where(and(eq(transactions.userId, userId), isNotNull(transactions.installmentGroupId))),
@@ -53,13 +55,27 @@ async function collectInstallmentGroups(userId: string) {
   return groups.map((group) => {
     const totalAmount = toAmount(decryptField(group.totalAmount, dek))
     const totalInstallments = group.totalInstallments
-    const installmentAmount = parseFloat((totalAmount / totalInstallments).toFixed(2))
     const groupTxs = txByGroup.get(group.id) ?? []
+
+    // Valor de uma parcela real (a 1ª por mês de referência), não recalculado pelo
+    // total: grupos antigos foram gravados com toFixed(2), que arredonda para cima
+    const firstTx = groupTxs.reduce<(typeof groupTxs)[number] | undefined>(
+      (a, t) => (!a || t.referenceMonth < a.referenceMonth ? t : a),
+      undefined
+    )
+    const installmentAmount = firstTx
+      ? toAmount(decryptField(firstTx.amount, dek))
+      : splitIntoInstallmentCents(Math.round(totalAmount * 100), totalInstallments)[0] / 100
 
     const paidInstallments = groupTxs.filter((t) => t.referenceMonth < currentMonthStr).length
 
     const remainingInstallments = totalInstallments - paidInstallments
-    const remainingAmount = remainingInstallments * installmentAmount
+    // Soma das parcelas reais ainda não pagas — não recalcula pela divisão do total,
+    // que diverge depois de uma edição de valor (a última parcela absorve o resto)
+    const remainingAmount =
+      groupTxs
+        .filter((t) => t.referenceMonth >= currentMonthStr)
+        .reduce((sum, t) => sum + Math.round(toAmount(decryptField(t.amount, dek)) * 100), 0) / 100
 
     const nextTx = groupTxs
       .filter((t) => t.referenceMonth >= currentMonthStr)
