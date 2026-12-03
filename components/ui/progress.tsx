@@ -12,14 +12,21 @@ interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
 const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
   ({ className, value = 0, max = 100, indicatorClassName, ...props }, ref) => {
     const percentage = Math.min(Math.max((value / max) * 100, 0), 100)
+    // Widget só quando há nome: `progressbar` sem nome é ruído na árvore de a11y (#138).
+    const named = Boolean(props['aria-label'] || props['aria-labelledby'])
+    const widgetProps = named
+      ? {
+          role: 'progressbar' as const,
+          'aria-valuemin': 0,
+          'aria-valuemax': max,
+          'aria-valuenow': Math.min(Math.max(value, 0), max),
+        }
+      : { 'aria-hidden': true }
 
     return (
       <div
         ref={ref}
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={max}
-        aria-valuenow={value}
+        {...widgetProps}
         className={cn('relative h-2 w-full overflow-hidden rounded-full bg-bg-muted', className)}
         {...props}
       >

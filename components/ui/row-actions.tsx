@@ -61,15 +61,15 @@ export function RowActions({
     })
   }
 
-  const confirmBody = (
-    <>
-      <Button variant="danger" disabled={isPending} onClick={handleDelete}>
-        {isPending ? '...' : 'Excluir'}
-      </Button>
-      <Button variant="ghost" onClick={() => setConfirmOpen(false)}>
-        Cancelar
-      </Button>
-    </>
+  const deleteButton = (
+    <Button variant="danger" disabled={isPending} onClick={handleDelete}>
+      {isPending ? '...' : 'Excluir'}
+    </Button>
+  )
+  const cancelButton = (
+    <Button variant="ghost" onClick={() => setConfirmOpen(false)}>
+      Cancelar
+    </Button>
   )
 
   return (
@@ -146,7 +146,10 @@ export function RowActions({
               <DialogTitle>{deleteTitle}</DialogTitle>
               <DialogDescription>{deleteDescription}</DialogDescription>
             </DialogHeader>
-            <DialogFooter>{confirmBody}</DialogFooter>
+            <DialogFooter>
+              {cancelButton}
+              {deleteButton}
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       ) : (
@@ -156,7 +159,10 @@ export function RowActions({
               <DrawerTitle>{deleteTitle}</DrawerTitle>
               <p className="text-body text-text-secondary">{deleteDescription}</p>
             </DrawerHeader>
-            <div className="flex flex-col gap-2 p-4">{confirmBody}</div>
+            <div className="flex flex-col gap-2 p-4">
+              {deleteButton}
+              {cancelButton}
+            </div>
           </DrawerContent>
         </Drawer>
       )}

@@ -10,6 +10,11 @@ export default function manifest(): MetadataRoute.Manifest {
       'Controle financeiro pessoal com parcelas do cartão por fatura, metas e histórico que não zera na virada do ano.',
     start_url: '/dashboard',
     display: 'standalone',
+    /* O manifest aceita uma cor só (sem variante por tema): a splash e a barra
+       do PWA abrem com estas cores mesmo no escuro. Depois da hidratação o
+       `ThemeProvider` troca a `<meta name="theme-color">` pelo `--bg-base`
+       escuro. Manter `theme_color` igual ao `themeColor` do root layout —
+       `__tests__/unit/theme-color-meta.test.ts` cobra. */
     background_color: '#ffffff',
     theme_color: '#006fa3',
     orientation: 'portrait',

@@ -73,6 +73,7 @@ Referenciado por `CLAUDE.md` via `@`. Para o domínio de fatura (regime de cart�
 
 - **activeMonths**: `overview.filter(m => m.month <= currentYearMonth())` — nunca `m.totalIncomes > 0`
 - Totais do Panorama vêm de `lib/utils/panorama-totals.ts` e têm **dois períodos**: `annualTotals` (12 meses — rodapé "Total" da tabela, soma a coluna que encabeça) e `annualTotalsToDate` (meses decorridos — cards "Acumulada", com `monthsElapsed`/`monthsWithInvestment` como divisores). Nunca passar um conjunto à superfície do outro (#125); saldo: `income - expenses - invested`
+- `getAnnualExpensesByGroup` devolve `{ groupNames, months }`: a ordem dos grupos (e a cor/empilhamento do gráfico) sai da query por `sortOrder` com desempate por nome decifrado (`compareGroupOrder`, `lib/utils/group-order.ts`) — a page não monta a ordem pela primeira aparição
 - Comparações YTD: filtrar `prevOverview` pelos meses ativos do ano atual (`.slice(5)` para extrair `MM` antes de montar o Set)
 - `getAnnualOverview` soma `transactions` **e** `fixedExpenses` para despesas mensais — toda action que revalida `/dashboard` por dado financeiro (incomes, transactions, fixedExpenses, investments, withdrawals) deve também chamar `revalidatePath('/panorama')`; exceção: budget overrides em `categories.ts`
 
