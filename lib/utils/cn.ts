@@ -11,6 +11,7 @@ const twMerge = extendTailwindMerge({
         'text-h3',
         'text-body-lg',
         'text-body',
+        'text-field',
         'text-small',
         'text-caption',
         'text-label',

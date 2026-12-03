@@ -42,7 +42,9 @@ export function Segment<T extends string>({
               setInternal(opt.value)
               onChange?.(opt.value)
               e.currentTarget.scrollIntoView({
-                behavior: 'smooth',
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'auto'
+                  : 'smooth',
                 inline: 'nearest',
                 block: 'nearest',
               })
