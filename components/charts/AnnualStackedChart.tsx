@@ -50,7 +50,12 @@ export function AnnualStackedChart({ data, allGroupNames }: Props) {
 
   return (
     <ResponsiveContainer width="100%" height={240}>
-      <BarChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+      <BarChart
+        accessibilityLayer
+        title="Gastos por grupo, por mês"
+        data={chartData}
+        margin={{ top: 4, right: 8, left: 0, bottom: 0 }}
+      >
         <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
         <XAxis dataKey="month" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
         <YAxis
