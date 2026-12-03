@@ -25,6 +25,8 @@ function makeItem(overrides: Partial<HistoricoFeedItem>): HistoricoFeedItem {
     totalInstallments: null,
     investmentTypeName: null,
     isFaturaPayment: false,
+    investmentReturnCapital: null,
+    excludeFromCashFlow: false,
     ...overrides,
   }
 }
