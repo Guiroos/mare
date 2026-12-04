@@ -43,6 +43,8 @@ export function BalanceHero({ label, totalIncomes, totalOutflows, balance, daysL
       // parte do --accent do tema CLARO (50%), não de var(--accent). No escuro o token sobe
       // para 58% e branco por cima cai abaixo de 4,5:1; --text-inverse (quase preto no
       // escuro) também não serve, porque reprova contra a ponta de 45% do gradiente.
+      // O texto é branco opaco e o realce (≤ 0,08) entra no cálculo: com white/80 ou realce
+      // de 0,14 os rótulos pequenos caíam para 3,4–4,3:1. Gate em focus-ring-contrast.test.ts.
       style={{
         background: 'linear-gradient(135deg, oklch(50% 0.14 230) 0%, oklch(45% 0.12 210) 100%)',
       }}
@@ -51,23 +53,23 @@ export function BalanceHero({ label, totalIncomes, totalOutflows, balance, daysL
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
-          background: 'radial-gradient(ellipse at 12% 0%, oklch(100% 0 0 / 0.14), transparent 55%)',
+          background: 'radial-gradient(ellipse at 12% 0%, oklch(100% 0 0 / 0.08), transparent 55%)',
         }}
       />
 
       <div className="relative min-w-0 flex-1 basis-72">
-        <p className="text-label text-white/80">{label}</p>
+        <p className="text-label text-white">{label}</p>
         <p className="mt-2.5 text-display tabular-nums lg:text-hero">
           {balance < 0 && '− '}
           <SensitiveAmount value={Math.abs(balance)} />
         </p>
-        {line && <p className="mt-2.5 text-small text-white/85">{line}</p>}
+        {line && <p className="mt-2.5 text-small text-white">{line}</p>}
       </div>
 
       <div className="relative flex min-w-0 flex-1 basis-72 flex-col gap-3">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <span className="flex items-center gap-1.5 text-caption text-white/80">
+            <span className="flex items-center gap-1.5 text-caption text-white">
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
               Entradas
             </span>
@@ -76,7 +78,7 @@ export function BalanceHero({ label, totalIncomes, totalOutflows, balance, daysL
             </p>
           </div>
           <div>
-            <span className="flex items-center gap-1.5 text-caption text-white/80">
+            <span className="flex items-center gap-1.5 text-caption text-white">
               <ArrowDownLeft className="h-3.5 w-3.5" strokeWidth={2} />
               Saídas
             </span>
@@ -95,7 +97,7 @@ export function BalanceHero({ label, totalIncomes, totalOutflows, balance, daysL
             indicatorClassName="bg-white duration-base"
           />
           {totalIncomes > 0 && (
-            <p className="mt-1.5 text-caption tabular-nums text-white/85">
+            <p className="mt-1.5 text-caption tabular-nums text-white">
               {pct(totalOutflows, totalIncomes)}% das entradas já saiu
             </p>
           )}

@@ -283,3 +283,24 @@ describe('Combobox — papel e estado ARIA (WCAG 4.1.2)', () => {
     expect(combobox).toMatch(hook)
   })
 })
+
+describe('BalanceHero — texto sobre o painel fixo (WCAG 1.4.3)', () => {
+  const src = readFileSync(join(process.cwd(), 'components/dashboard/BalanceHero.tsx'), 'utf-8')
+  const linear = src.match(/linear-gradient\(([^)]*\)[^)]*\)[^)]*)\)/)?.[0] ?? ''
+  const stops = [...linear.matchAll(/oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)\)/g)].map((m) =>
+    oklchToSrgb255(Number(m[1]) / 100, Number(m[2]), Number(m[3]))
+  )
+  const glow = Number(src.match(/radial-gradient\([^']*oklch\(100% 0 0 \/ ([\d.]+)\)/)?.[1] ?? 0)
+  const textAlphas = [1, ...[...src.matchAll(/text-white\/(\d+)/g)].map((m) => Number(m[1]) / 100)]
+
+  it('lê as paradas do gradiente', () => {
+    expect(stops.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it.each([...new Set(textAlphas)])('branco @ alpha %s ≥ 4,5:1 no pior caso do painel', (alpha) => {
+    const lightest = stops.reduce((a, b) => (relativeLuminance(a) > relativeLuminance(b) ? a : b))
+    const bg = composite([255, 255, 255], glow, lightest)
+    const fg = composite([255, 255, 255], alpha, bg)
+    expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5)
+  })
+})
