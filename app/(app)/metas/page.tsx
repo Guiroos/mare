@@ -5,6 +5,7 @@ import { GoalDialog } from '@/components/metas/GoalDialog'
 import { MetasList } from '@/components/metas/MetasList'
 import { PageLayout } from '@/components/ui/page-layout'
 import { PageHeader } from '@/components/ui/page-header'
+import { Section } from '@/components/ui/section'
 
 export default async function MetasPage() {
   const session = await auth()
@@ -33,16 +34,16 @@ export default async function MetasPage() {
         </div>
       </div>
 
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-label font-semibold text-text-secondary">Suas metas</h2>
+      <Section
+        title="Suas metas"
+        action={
           <div className="lg:hidden">
             <GoalDialog mode="create" investmentTypes={investmentTypeOptions} />
           </div>
-        </div>
-
+        }
+      >
         <MetasList goals={goalsData} investmentTypeOptions={investmentTypeOptions} />
-      </div>
+      </Section>
     </PageLayout>
   )
 }
