@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm'
 import * as schema from '@/lib/db/schema'
 import { neonTestingSetup } from './setup'
 import { createTestDb, type TestDb } from './helpers/db'
-import { createUser, createPerson, createCharge } from './helpers/factories'
+import { createUser, createPerson, createCharge, createPayment } from './helpers/factories'
 import { generateShareToken, hashShareToken } from '@/lib/utils/share-token'
 
 neonTestingSetup()
@@ -74,5 +74,39 @@ describe('getSharedDebtStatement', () => {
 
     expect(result).not.toBeNull()
     expect(result!.charges).toEqual([])
+  })
+
+  async function personWithToken(name: string) {
+    const { id } = await createPerson(db, userId, name)
+    const token = generateShareToken()
+    await db
+      .update(schema.people)
+      .set({ shareTokenHash: hashShareToken(token) })
+      .where(eq(schema.people.id, id))
+    return { id, token }
+  }
+
+  it('balance desconta pagamento sem vínculo com cobrança (saldo zero, cobrança ainda aberta)', async () => {
+    const { id, token } = await personWithToken('Pagou sem vínculo')
+    await createCharge(db, userId, id, { amount: '100.00' })
+    await createPayment(db, userId, id, { amount: '100.00' })
+
+    const { getSharedDebtStatement } = await import('@/lib/queries/debtors')
+    const result = await getSharedDebtStatement(hashShareToken(token))
+
+    expect(result!.charges).toHaveLength(1)
+    expect(result!.balance).toBe(0)
+  })
+
+  it('balance mostra o restante quando as cobranças foram quitadas por pagamento menor', async () => {
+    const { id, token } = await personWithToken('Pagou a menos')
+    await createCharge(db, userId, id, { amount: '100.00', status: 'settled' })
+    await createPayment(db, userId, id, { amount: '60.00' })
+
+    const { getSharedDebtStatement } = await import('@/lib/queries/debtors')
+    const result = await getSharedDebtStatement(hashShareToken(token))
+
+    expect(result!.charges).toEqual([])
+    expect(result!.balance).toBe(40)
   })
 })
