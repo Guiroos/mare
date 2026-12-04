@@ -57,11 +57,13 @@ export default async function SharedStatementPage({
 
           {statement.pixKey && <CopyPixButton pixKey={statement.pixKey} />}
 
-          <SharedChargeList charges={statement.charges} />
+          {statement.charges.length > 0 && <SharedChargeList charges={statement.charges} />}
 
           {settledAmount !== 0 && (
             <p className="text-small tabular-nums text-text-secondary">
-              Pagamentos já recebidos: {formatCurrency(settledAmount)}
+              {settledAmount < 0
+                ? `Pagamentos já recebidos: ${formatCurrency(settledAmount)}`
+                : `Restante de cobranças já quitadas: ${formatCurrency(settledAmount)}`}
             </p>
           )}
         </>

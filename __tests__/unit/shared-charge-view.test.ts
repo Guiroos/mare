@@ -66,6 +66,9 @@ describe('statementSummary', () => {
     // "Subtrair pagamentos da lista de abertas" daria vazio aqui.
     const r = statementSummary(40, [])
     expect(r.isSettled).toBe(false)
+    // Positivo = restante de cobranças já quitadas, não pagamento: a página
+    // só rotula "Pagamentos já recebidos" quando for negativo.
+    expect(r.settledAmount).toBeGreaterThan(0)
     expect(r.settledAmount).toBe(40)
   })
 

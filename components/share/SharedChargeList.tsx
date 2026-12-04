@@ -32,8 +32,8 @@ export function chargesForMonth(
 }
 
 /* Saldo é a verdade; a lista de cobranças é o detalhe. Quando as duas somas
-   divergem, `settledAmount` (negativo) é o que explica a diferença e vira a
-   linha "Pagamentos já recebidos" — soma em centavos para não herdar resíduo
+   divergem, `settledAmount` explica a diferença: negativo = "Pagamentos já
+   recebidos"; positivo = restante de cobranças já quitadas (nunca "pagamento") — soma em centavos para não herdar resíduo
    de float. */
 export function statementSummary(
   balance: number,
