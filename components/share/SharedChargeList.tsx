@@ -31,6 +31,19 @@ export function chargesForMonth(
   return { visible, total: visible.reduce((sum, c) => sum + c.amount, 0) }
 }
 
+/* Saldo é a verdade; a lista de cobranças é o detalhe. Quando as duas somas
+   divergem, `settledAmount` (negativo) é o que explica a diferença e vira a
+   linha "Pagamentos já recebidos" — soma em centavos para não herdar resíduo
+   de float. */
+export function statementSummary(
+  balance: number,
+  charges: OpenChargeForLinking[]
+): { settledAmount: number; isSettled: boolean } {
+  const openCents = charges.reduce((sum, c) => sum + Math.round(c.amount * 100), 0)
+  const balanceCents = Math.round(balance * 100)
+  return { settledAmount: (balanceCents - openCents) / 100, isSettled: balanceCents <= 0 }
+}
+
 export function SharedChargeList({ charges }: { charges: OpenChargeForLinking[] }) {
   /* Deriva de `entryDate`, não de `referenceMonth` — o mesmo helper que
      `OpenChargesPicker` usa, para que o mês visto aqui seja o mesmo que o dono

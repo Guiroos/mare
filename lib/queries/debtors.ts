@@ -480,6 +480,8 @@ export type SharedDebtStatement = {
   ownerName: string | null
   personName: string
   charges: OpenChargeForLinking[]
+  /** Saldo real (cobranças − pagamentos ± ajustes), o mesmo de `getPersonDebtDetails`. */
+  balance: number
   pixKey: string | null
 }
 
@@ -508,16 +510,28 @@ export async function getSharedDebtStatement(
   const row = rows[0]
   if (!row) return null
 
-  const [charges, pixKey, dek] = await Promise.all([
+  const [charges, entryRows, pixKey, dek] = await Promise.all([
     getOpenChargesForPerson(row.userId, row.personId),
+    db
+      .select({ type: debtorEntries.type, amount: debtorEntries.amount })
+      .from(debtorEntries)
+      .where(and(eq(debtorEntries.userId, row.userId), eq(debtorEntries.personId, row.personId))),
     getUserPixKey(row.userId),
     getDekForUser(row.userId),
   ])
+
+  // O total do link é o saldo (signedDebtAmount), não a soma das cobranças
+  // abertas: pagamento sem vínculo e conciliação desligada deixam as duas
+  // definições divergirem (#200).
+  const balanceCents = sumSignedDebtCents(
+    entryRows.map((e) => ({ type: e.type, amount: toAmount(decryptField(e.amount, dek)) }))
+  )
 
   return {
     ownerName: row.ownerName,
     personName: decryptField(row.personName, dek),
     charges,
+    balance: balanceCents / 100,
     pixKey,
   }
 }

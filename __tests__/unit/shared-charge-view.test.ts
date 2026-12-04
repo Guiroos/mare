@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { chargesForMonth } from '@/components/share/SharedChargeList'
+import { chargesForMonth, statementSummary } from '@/components/share/SharedChargeList'
 import type { OpenChargeForLinking } from '@/lib/queries/debtors'
 
 const charge = (id: string, entryDate: string, amount: number): OpenChargeForLinking => ({
@@ -51,5 +51,26 @@ describe('chargesForMonth', () => {
     const cents = [charge('e', '2026-05-01', 0.1), charge('f', '2026-05-02', 0.2)]
 
     expect(chargesForMonth(cents, '2026-05').total).toBeCloseTo(0.3, 10)
+  })
+})
+
+describe('statementSummary', () => {
+  it('quita quando o saldo é zero mesmo com cobrança aberta (pagamento sem vínculo)', () => {
+    const r = statementSummary(0, [charge('a', '2026-03-12', 100)])
+    expect(r.isSettled).toBe(true)
+    expect(r.settledAmount).toBe(-100)
+  })
+
+  it('mostra o saldo restante, não vazio, quando a cobrança quitada deixou diferença', () => {
+    // Cobranças quitadas (lista vazia), pagamento menor, sem ajuste: saldo 40.
+    // "Subtrair pagamentos da lista de abertas" daria vazio aqui.
+    const r = statementSummary(40, [])
+    expect(r.isSettled).toBe(false)
+    expect(r.settledAmount).toBe(40)
+  })
+
+  it('sem divergência não há linha de reconciliação', () => {
+    const r = statementSummary(130, [charge('a', '2026-03-12', 100), charge('b', '2026-03-18', 30)])
+    expect(r).toEqual({ settledAmount: 0, isSettled: false })
   })
 })
