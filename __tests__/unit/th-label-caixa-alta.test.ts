@@ -18,13 +18,13 @@ describe('<th> com text-label', () => {
     const offenders: string[] = []
     for (const root of ['app', 'components']) {
       for (const file of walk(join(process.cwd(), root))) {
-        readFileSync(file, 'utf8')
-          .split('\n')
-          .forEach((line, i) => {
-            if (/<th\b/.test(line) && /\btext-label\b/.test(line) && !/\buppercase\b/.test(line)) {
-              offenders.push(`${file.replace(process.cwd() + '/', '')}:${i + 1}`)
-            }
-          })
+        const src = readFileSync(file, 'utf8')
+        for (const m of src.matchAll(/<th\b[^>]*>/g)) {
+          if (/\btext-label\b/.test(m[0]) && !/\buppercase\b/.test(m[0])) {
+            const line = src.slice(0, m.index).split('\n').length
+            offenders.push(`${file.replace(process.cwd() + '/', '')}:${line}`)
+          }
+        }
       }
     }
     expect(offenders).toEqual([])
