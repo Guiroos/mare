@@ -118,7 +118,7 @@ export function ParcelasToolbar({ groups }: { groups: Group[] }) {
       </div>
 
       <div className="flex items-baseline justify-between">
-        <p className="text-label text-text-tertiary">Parcelas ativas</p>
+        <p className="text-label uppercase text-text-tertiary">Parcelas ativas</p>
         <p className="text-caption text-text-tertiary">
           <span className="font-semibold tabular-nums text-text-primary">
             {formatCurrency(totalMensal)}/mês
