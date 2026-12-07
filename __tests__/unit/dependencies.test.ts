@@ -128,4 +128,23 @@ describe('package.json dependencies', () => {
 
     expect(mismatched).toEqual([])
   })
+
+  // `@serwist/next` fixa `serwist`, `@serwist/window` e `@serwist/build` em versão
+  // exata e declara `peerDependencies: { "@serwist/cli": "^<mesma versão>" }`. Um
+  // bump que mova só um lado (PR #191: `@serwist/next` 9.5.13 com os demais em
+  // 9.5.11) deixa `@serwist/cli` inválido e o lockfile com duas cópias de
+  // `serwist` — o SDK do `SerwistProvider` e o `app/sw.ts` em versões
+  // diferentes — ver issue #211. A família está dividida entre `dependencies` e
+  // `devDependencies`: unir os dois blocos, senão o teste vê só o `@serwist/cli`.
+  it('every direct serwist/@serwist/* package is pinned to the same version', () => {
+    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf-8'))
+    const all: Record<string, string> = { ...pkg.dependencies, ...pkg.devDependencies }
+
+    const family = Object.entries(all).filter(
+      ([name]) => name === 'serwist' || name.startsWith('@serwist/')
+    )
+    const versions = new Set(family.map(([, version]) => version))
+
+    expect(versions.size, family.map(([n, v]) => `${n}@${v}`).join(', ')).toBeLessThanOrEqual(1)
+  })
 })
