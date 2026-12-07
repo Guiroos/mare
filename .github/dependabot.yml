@@ -17,6 +17,15 @@ updates:
       # @vitest/* declara peer em vitest de versão exata (issue #164).
       vitest:
         patterns: ['vitest', '@vitest/*']
+      # Sem `applies-to`, grupo vale só para version updates; os PRs que
+      # motivaram a #211 (#162, #191) eram security updates. Identificador
+      # distinto: uma dependência entra no primeiro grupo que casa.
+      serwist-security:
+        applies-to: security-updates
+        patterns: ['serwist', '@serwist/*']
+      vitest-security:
+        applies-to: security-updates
+        patterns: ['vitest', '@vitest/*']
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
