@@ -4,10 +4,11 @@ import { projectGoalCompletion } from '@/lib/utils/goal-projection'
 const NOW = '2026-10'
 
 describe('projectGoalCompletion', () => {
-  it('soma várias contribuições do mesmo mês (A): 3.000/mês, não 1.000', () => {
-    const entries = [1, 2, 3].map(() => ({ referenceMonth: '2026-10-01', amount: 1000 }))
-    // média = 3.000 / 3 = 1.000 por mês → 12 meses
-    expect(projectGoalCompletion(12000, entries, NOW)).toBe('2027-10')
+  it('soma várias contribuições do mesmo mês (A): 4 linhas de 1.000 → 4.000 no mês', () => {
+    // 4 linhas (>3) no mês atual: quem só filtra a janela e pega 3 linhas daria 2027-10
+    const entries = [1, 2, 3, 4].map(() => ({ referenceMonth: '2026-10-01', amount: 1000 }))
+    // média = 4.000 / 3 ≈ 1.333,33 → ceil(12.000 / 1.333,33) = 9 meses
+    expect(projectGoalCompletion(12000, entries, NOW)).toBe('2027-07')
   })
 
   it('meta parada há 18 meses não projeta (B)', () => {
