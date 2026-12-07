@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    ignore:
+      # Tailwind 4 é migração de DS (@tailwindcss/postcss, @import "tailwindcss",
+      # fim do tailwind.config.ts JS), não patch de segurança — ver issue #211.
+      - dependency-name: 'tailwindcss'
+        update-types: ['version-update:semver-major']
+    groups:
+      # @serwist/next fixa serwist/@serwist/* em versão exata e tem
+      # @serwist/cli como peer: a família precisa mover junto.
+      serwist:
+        patterns: ['serwist', '@serwist/*']
+      # @vitest/* declara peer em vitest de versão exata (issue #164).
+      vitest:
+        patterns: ['vitest', '@vitest/*']
+      # Sem `applies-to`, grupo vale só para version updates; os PRs que
+      # motivaram a #211 (#162, #191) eram security updates. Identificador
+      # distinto: uma dependência entra no primeiro grupo que casa.
+      serwist-security:
+        applies-to: security-updates
+        patterns: ['serwist', '@serwist/*']
+      vitest-security:
+        applies-to: security-updates
+        patterns: ['vitest', '@vitest/*']
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
