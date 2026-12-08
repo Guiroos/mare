@@ -1,8 +1,9 @@
-import { ReactNode, HTMLAttributes } from 'react'
+import { ReactNode, HTMLAttributes, Ref } from 'react'
 
 /* TxList — container */
 interface TxListProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
+  ref?: Ref<HTMLDivElement>
 }
 export function TxList({ className = '', children, ...props }: TxListProps) {
   return (
