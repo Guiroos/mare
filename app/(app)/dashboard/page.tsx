@@ -16,6 +16,7 @@ import {
 import { ALL_TIPOS, buildHistoricoUrl, type TipoKind } from '@/lib/utils/historico-params'
 import { MonthSelector } from '@/components/dashboard/MonthSelector'
 import { BalanceHero } from '@/components/dashboard/BalanceHero'
+import { CycleHero } from '@/components/dashboard/CycleHero'
 import { TransactionList } from '@/components/dashboard/TransactionList'
 import { FixedExpenseList } from '@/components/dashboard/FixedExpenseList'
 import { PendencyBanner } from '@/components/dashboard/PendencyBanner'
@@ -111,7 +112,9 @@ export default async function DashboardPage({
 
   const { totalIncomes, totalExpenses, totalInvested, balance, totalBudget, totalSpent } =
     data.summary
-  const feedCount = data.transactions.length + data.incomes.length
+  // Entrada não pertence a cartão: no ciclo o feed lista só os gastos do cartão (#215).
+  const feedIncomes = isCycleView ? [] : data.incomes
+  const feedCount = data.transactions.length + feedIncomes.length
   const hasFaturas = openFaturas.length > 0 || unconfiguredCreditAccounts.length > 0
   const budgetPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : null
 
@@ -143,15 +146,23 @@ export default async function DashboardPage({
         }
       />
 
-      <BalanceHero
-        label={isCycleView ? 'Saldo do ciclo' : `Saldo de ${monthName}`}
-        totalIncomes={totalIncomes}
-        // Investido entra em "Saídas" para que entradas − saídas feche com o saldo,
-        // que já desconta o aporte do mês.
-        totalOutflows={totalExpenses + totalInvested}
-        balance={balance}
-        daysLeft={isCurrentMonth && !isCycleView ? Number(lastDay.slice(8)) - todayDay : null}
-      />
+      {activeAccount && cycleRange ? (
+        <CycleHero
+          accountName={activeAccount.name}
+          cycleLabel={cycleRange.label}
+          total={totalExpenses}
+        />
+      ) : (
+        <BalanceHero
+          label={`Saldo de ${monthName}`}
+          totalIncomes={totalIncomes}
+          // Investido entra em "Saídas" para que entradas − saídas feche com o saldo,
+          // que já desconta o aporte do mês.
+          totalOutflows={totalExpenses + totalInvested}
+          balance={balance}
+          daysLeft={isCurrentMonth ? Number(lastDay.slice(8)) - todayDay : null}
+        />
+      )}
 
       <PendencyBanner unpaidFixedCount={unpaidFixedCount} pendingYieldCount={pendingYieldCount} />
 
@@ -163,14 +174,14 @@ export default async function DashboardPage({
           badge={
             feedCount > 0 ? (
               <Badge variant="muted" size="sm" className="tabular-nums">
-                {feedCount} este mês
+                {feedCount} {isCycleView ? 'no ciclo' : 'este mês'}
               </Badge>
             ) : undefined
           }
         >
           <TransactionList
             transactions={data.transactions}
-            incomes={data.incomes}
+            incomes={feedIncomes}
             creditAccountIds={viaFaturaAccountIds}
             month={month}
             monthName={monthName}

@@ -411,6 +411,44 @@ describe('getDashboardData/getDashboardDataBillingCycle — orçamento e listas 
   })
 })
 
+describe('getDashboardDataBillingCycle — total do herói é a fatura do cartão (#215)', () => {
+  it('summary.totalExpenses é só o ciclo do cartão, sem depender de renda nem de gasto em outra conta', async () => {
+    const closingDay = 8
+    const yearMonth = '2024-03'
+    const cycleRange = billingCycleDateRange(yearMonth, closingDay)!
+    const { id: cardId } = await createAccount(db, userAId, { type: 'credit', closingDay })
+    const { id: debitId } = await createAccount(db, userAId, { type: 'debit' })
+    const { id: catId } = await createCategory(db, userAId, groupAId, { name: 'Herói Ciclo' })
+
+    await createIncome(db, userAId, { amount: '10000.00', referenceMonth: '2024-03-01' })
+    await createFixedExpense(db, userAId, debitId, catId, {
+      amount: '3000.00',
+      referenceMonth: '2024-03-01',
+      dueDay: 15,
+    })
+    await createTransaction(db, userAId, cardId, {
+      amount: '2000.00',
+      referenceMonth: '2024-03-01',
+      date: '2024-03-01',
+      categoryId: catId,
+    })
+
+    const { getDashboardDataBillingCycle } = await import('@/lib/queries/dashboard')
+    const data = await getDashboardDataBillingCycle(
+      userAId,
+      yearMonth,
+      closingDay,
+      cycleRange,
+      cardId
+    )
+
+    // 2.000 (fatura). Saldo "10.000 − 2.000" ou "10.000 − 5.000" seria o valor errado.
+    expect(data.summary.totalExpenses).toBeCloseTo(2000, 2)
+    expect(data.transactions.map((t) => t.accountId)).toEqual([cardId])
+    expect(data.fixedExpenses).toHaveLength(0)
+  })
+})
+
 // ─── getMonthIncomes — canLinkTrip segue o destino do resgate ─────────────────
 
 describe('getMonthIncomes — canLinkTrip', () => {
