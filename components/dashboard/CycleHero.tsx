@@ -30,15 +30,15 @@ export function CycleHero({ accountName, cycleLabel, total }: Props) {
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
-          background: 'radial-gradient(ellipse at 12% 0%, oklch(100% 0 0 / 0.14), transparent 55%)',
+          background: 'radial-gradient(ellipse at 12% 0%, oklch(100% 0 0 / 0.08), transparent 55%)',
         }}
       />
       <div className="relative min-w-0">
-        <p className="text-label text-white/80">Fatura {accountName}</p>
+        <p className="text-label text-white">Fatura {accountName}</p>
         <p className="mt-2.5 text-display tabular-nums lg:text-hero">
           <SensitiveAmount value={total} />
         </p>
-        <p className="mt-2.5 text-small text-white/85">Ciclo {cycleLabel}</p>
+        <p className="mt-2.5 text-small text-white">Ciclo {cycleLabel}</p>
       </div>
     </div>
   )
