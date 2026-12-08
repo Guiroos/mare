@@ -9,6 +9,11 @@ import { toAmount } from '@/lib/utils/currency'
 import { isDebitKind, sumHistoricoItems } from '@/lib/utils/historico-totals'
 import { formatDayGroupLabel } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
+import {
+  REVEAL_ITEM_FOCUS_CLASS,
+  revealItemProps,
+  useFocusFirstRevealed,
+} from '@/lib/hooks/use-focus-first-revealed'
 import { SensitiveAmount, usePrivacyMode } from '@/components/providers/PrivacyMode'
 import type { HistoricoFeedItem } from '@/lib/queries/historico'
 import type { HistoricoParams, TipoKind } from '@/lib/utils/historico-params'
@@ -71,12 +76,18 @@ function SummaryCards({ items }: { items: HistoricoFeedItem[] }) {
   )
 }
 
-function FeedRow({ item }: { item: HistoricoFeedItem }) {
+function FeedRow({ item, revealIndex }: { item: HistoricoFeedItem; revealIndex: number }) {
   const initial = item.name.slice(0, 1).toUpperCase()
   const debit = isDebitKind(item.kind)
 
   return (
-    <div className="group flex items-center gap-3 border-b border-border px-4 py-3 transition-colors duration-fast last:border-0 hover:bg-bg-subtle">
+    <div
+      {...revealItemProps(revealIndex)}
+      className={cn(
+        'group flex items-center gap-3 border-b border-border px-4 py-3 transition-colors duration-fast last:border-0 hover:bg-bg-subtle',
+        REVEAL_ITEM_FOCUS_CLASS
+      )}
+    >
       <div
         className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-bg-subtle text-small font-semibold text-text-secondary"
         style={
@@ -161,8 +172,11 @@ export function HistoricoClient({
   const [isPending, startTransition] = useTransition()
   const { mask } = usePrivacyMode()
 
+  const { containerRef, armFocus } = useFocusFirstRevealed<HTMLDivElement>(items.length)
+
   const loadMore = () => {
-    if (!cursor) return
+    if (!cursor || isPending) return
+    armFocus()
     startTransition(async () => {
       const result = await fetchMoreHistorico({ ...params, cursor })
       setItems((prev) => [...prev, ...result.items])
@@ -186,7 +200,7 @@ export function HistoricoClient({
     <div className="space-y-4">
       <SummaryCards items={items} />
 
-      <TxList>
+      <TxList ref={containerRef}>
         {groups.map(({ date, items: groupItems }) => (
           <Fragment key={date}>
             <TxGroupHeader
@@ -194,7 +208,7 @@ export function HistoricoClient({
               total={`${mask(sumHistoricoItems(groupItems).saidas)} saídas`}
             />
             {groupItems.map((item) => (
-              <FeedRow key={item.id} item={item} />
+              <FeedRow key={item.id} item={item} revealIndex={items.indexOf(item)} />
             ))}
           </Fragment>
         ))}
@@ -202,7 +216,12 @@ export function HistoricoClient({
 
       {hasMore && (
         <div className="text-center">
-          <Button variant="outline" onClick={loadMore} disabled={isPending}>
+          <Button
+            variant="outline"
+            onClick={loadMore}
+            aria-disabled={isPending}
+            aria-busy={isPending}
+          >
             {isPending ? 'Carregando...' : `Carregar mais`}
           </Button>
         </div>
