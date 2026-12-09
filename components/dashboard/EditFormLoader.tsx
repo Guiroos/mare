@@ -1,25 +1,23 @@
 'use client'
 
-import { useState, useEffect, type ReactNode } from 'react'
-import { getRegistrationFormData } from '@/lib/actions/form-data'
-
-type FormData = Awaited<ReturnType<typeof getRegistrationFormData>>
+import { type ReactNode } from 'react'
+import { FormLoadState } from '@/components/forms/FormLoadState'
+import {
+  useRegistrationFormData,
+  type RegistrationFormData,
+} from '@/components/forms/useRegistrationFormData'
 
 /** Carrega categorias/contas/viagens ao abrir o diálogo e delega o form ao render prop. */
-export function EditFormLoader({ children }: { children: (data: FormData) => ReactNode }) {
-  const [formData, setFormData] = useState<FormData | null>(null)
+export function EditFormLoader({
+  children,
+}: {
+  children: (data: RegistrationFormData) => ReactNode
+}) {
+  const { data, status, retry } = useRegistrationFormData()
 
-  useEffect(() => {
-    getRegistrationFormData().then(setFormData)
-  }, [])
-
-  if (!formData) {
-    return (
-      <div className="flex items-center justify-center py-10 text-small text-text-secondary">
-        Carregando...
-      </div>
-    )
+  if (!data) {
+    return <FormLoadState status={status === 'error' ? 'error' : 'loading'} onRetry={retry} />
   }
 
-  return <>{children(formData)}</>
+  return <>{children(data)}</>
 }
