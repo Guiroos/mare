@@ -11,8 +11,8 @@ export default function Loading() {
       <div className="h-11 animate-pulse rounded-lg bg-bg-subtle" />
       {/* Últimas transações + Faturas/Gastos fixos */}
       <div className="grid grid-cols-1 items-start gap-5 lg:gap-6 xl:grid-cols-5">
-        <div className="order-last h-96 animate-pulse rounded-lg bg-bg-subtle xl:order-none xl:col-span-3" />
-        <div className="h-64 animate-pulse rounded-lg bg-bg-subtle xl:col-span-2" />
+        <div className="h-64 animate-pulse rounded-lg bg-bg-subtle xl:col-span-2 xl:col-start-4 xl:row-start-1" />
+        <div className="h-96 animate-pulse rounded-lg bg-bg-subtle xl:col-span-3 xl:col-start-1 xl:row-start-1" />
       </div>
     </PageLayout>
   )
