@@ -90,18 +90,22 @@ export function RegistrationDialogProvider({ children }: { children: ReactNode }
   const [isOpen, setIsOpen] = useState(false)
   const [month, setMonth] = useState<string | undefined>()
   const [date, setDate] = useState<string | undefined>()
-  const isDesktop = useMediaQuery('(min-width: 1024px)')
-
-  const openDialog = useCallback((defaultMonth?: string, defaultDate?: string) => {
-    setMonth(defaultMonth)
-    setDate(defaultDate)
-    setIsOpen(true)
-  }, [])
-
   // Recarrega a cada abertura: o provider vive no layout e sobrevive à navegação, então
   // viagem/categoria/conta criada em outra página não apareceria. O dado anterior segue
   // na tela enquanto o novo chega, sem voltar ao "Carregando...".
   const { data: formData, status, retry } = useRegistrationFormData(isOpen)
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+
+  const openDialog = useCallback(
+    (defaultMonth?: string, defaultDate?: string) => {
+      setMonth(defaultMonth)
+      setDate(defaultDate)
+      setIsOpen(true)
+      // Descarta erro antigo: sem isto, reabrir mostra o alerta até o novo fetch responder.
+      retry()
+    },
+    [retry]
+  )
 
   return (
     <ctx.Provider value={{ open: openDialog }}>
