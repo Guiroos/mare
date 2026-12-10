@@ -26,11 +26,11 @@ export type PersonWithBalance = {
 }
 
 /**
- * includeArchived só é usado pela exportação completa, cujo contrato é "a conta
- * inteira" — e toda pessoa arquivada tem lançamentos por construção
- * (deletePersonIfEmpty só apaga quem não tem histórico), então omiti-la aqui
- * fazia a aba de saldos discordar da aba de lançamentos no mesmo arquivo.
- * A tela /devedores e /api/export/devedores ficam no default.
+ * includeArchived é usado pelas exportações (completa e /api/export/devedores),
+ * cujo contrato é "a conta inteira" — e toda pessoa arquivada tem lançamentos por
+ * construção (deletePersonIfEmpty só apaga quem não tem histórico), então omiti-la
+ * aqui fazia a aba de saldos discordar da aba de lançamentos no mesmo arquivo.
+ * Só a tela /devedores fica no default.
  */
 export async function getPeopleWithBalances(
   userId: string,
