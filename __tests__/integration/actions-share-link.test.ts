@@ -20,6 +20,13 @@ const FOREIGN_UUID = '00000000-0000-0000-0000-000000000000'
 
 neonTestingSetup()
 
+async function shareUrl(id: string): Promise<string> {
+  const { generateShareLink } = await import('@/lib/actions/debtors')
+  const result = await generateShareLink(id)
+  if (!result.ok) throw new Error(result.message)
+  return result.data.url
+}
+
 let db: TestDb
 let userId: string
 let personId: string
@@ -45,9 +52,21 @@ afterEach(async () => {
 })
 
 describe('generateShareLink', () => {
-  it('grava o hash e o token cifrado, e devolve a URL', async () => {
+  it('recusa pessoa arquivada sem gravar token', async () => {
+    const { id: arquivadaId } = await createPerson(db, userId, 'Arquivada antes do link')
+    await db.update(schema.people).set({ archived: true }).where(eq(schema.people.id, arquivadaId))
+
     const { generateShareLink } = await import('@/lib/actions/debtors')
-    const { url } = await generateShareLink(personId)
+    const result = await generateShareLink(arquivadaId)
+
+    expect(result).toMatchObject({ ok: false, code: 'person_archived' })
+    const row = await db.query.people.findFirst({ where: eq(schema.people.id, arquivadaId) })
+    expect(row!.shareTokenHash).toBeNull()
+    expect(row!.shareToken).toBeNull()
+  })
+
+  it('grava o hash e o token cifrado, e devolve a URL', async () => {
+    const url = await shareUrl(personId)
 
     const token = url.split('/e/')[1]
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/)
@@ -63,10 +82,9 @@ describe('generateShareLink', () => {
   })
 
   it('o token gravado resolve o extrato daquela pessoa', async () => {
-    const { generateShareLink } = await import('@/lib/actions/debtors')
     const { getSharedDebtStatement } = await import('@/lib/queries/debtors')
 
-    const { url } = await generateShareLink(personId)
+    const url = await shareUrl(personId)
     const token = url.split('/e/')[1]
 
     const statement = await getSharedDebtStatement(hashShareToken(token))
@@ -75,11 +93,10 @@ describe('generateShareLink', () => {
   })
 
   it('gerar de novo invalida o link anterior', async () => {
-    const { generateShareLink } = await import('@/lib/actions/debtors')
     const { getSharedDebtStatement } = await import('@/lib/queries/debtors')
 
-    const primeiro = (await generateShareLink(personId)).url.split('/e/')[1]
-    const segundo = (await generateShareLink(personId)).url.split('/e/')[1]
+    const primeiro = (await shareUrl(personId)).split('/e/')[1]
+    const segundo = (await shareUrl(personId)).split('/e/')[1]
 
     expect(segundo).not.toBe(primeiro)
     expect(await getSharedDebtStatement(hashShareToken(primeiro))).toBeNull()
@@ -126,10 +143,10 @@ describe('archivePerson', () => {
     const { id: outroId } = await createPerson(db, userId, 'Ex-colega')
     await createCharge(db, userId, outroId, { amount: '10.00', description: 'Almoço' })
 
-    const { generateShareLink, archivePerson } = await import('@/lib/actions/debtors')
+    const { archivePerson } = await import('@/lib/actions/debtors')
     const { getSharedDebtStatement } = await import('@/lib/queries/debtors')
 
-    const token = (await generateShareLink(outroId)).url.split('/e/')[1]
+    const token = (await shareUrl(outroId)).split('/e/')[1]
     expect(await getSharedDebtStatement(hashShareToken(token))).not.toBeNull()
 
     await archivePerson(outroId)
@@ -145,10 +162,9 @@ describe('archivePerson', () => {
     const { id: legadoId } = await createPerson(db, userId, 'Arquivado legado')
     await createCharge(db, userId, legadoId, { amount: '10.00', description: 'Café' })
 
-    const { generateShareLink } = await import('@/lib/actions/debtors')
     const { getSharedDebtStatement } = await import('@/lib/queries/debtors')
 
-    const token = (await generateShareLink(legadoId)).url.split('/e/')[1]
+    const token = (await shareUrl(legadoId)).split('/e/')[1]
     await db.update(schema.people).set({ archived: true }).where(eq(schema.people.id, legadoId))
 
     expect(await getSharedDebtStatement(hashShareToken(token))).toBeNull()
