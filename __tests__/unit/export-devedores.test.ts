@@ -89,6 +89,13 @@ describe('buildSaldosRows', () => {
     expect(rows[1][4]).toMatchObject({ type: Date })
   })
 
+  it('marca a situação: Ativo ou Arquivado', () => {
+    const rows = buildSaldosRows([makePerson({ archived: false }), makePerson({ archived: true })])
+    expect(rows[0][5]).toMatchObject({ value: 'Situação' })
+    expect(rows[1][5]).toMatchObject({ value: 'Ativo' })
+    expect(rows[2][5]).toMatchObject({ value: 'Arquivado' })
+  })
+
   it('deixa a célula de último movimento vazia quando não há movimentação', () => {
     const rows = buildSaldosRows([makePerson({ lastMovement: null })])
     expect(rows[1][4]).toMatchObject({ value: '' })
