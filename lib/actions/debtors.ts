@@ -85,6 +85,8 @@ export async function archivePerson(id: string) {
     .where(and(eq(people.id, id), eq(people.userId, userId)))
 
   revalidatePath('/devedores')
+  // O detalhe esconde "Compartilhar extrato" por `person.archived`; sem isto a página aberta fica velha
+  revalidatePath(`/devedores/${id}`)
 }
 
 export async function deletePersonIfEmpty(id: string): Promise<ActionResult> {
