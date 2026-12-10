@@ -339,3 +339,71 @@ describe('updateCreditMode — retorno tipado (ActionResult) em vez de throw', (
     }
   })
 })
+
+describe('syncFaturaPayment — ressincroniza o pagamento com o total atual do ciclo (#242)', () => {
+  it('regrava o valor do pagamento e o dashboard passa a refletir o total novo', async () => {
+    const uid = (await createUser(db, `fatura-sync-${Date.now()}`)).id
+    const { id: creditId } = await createAccount(db, uid, {
+      name: 'Cartão Sync',
+      type: 'credit',
+      closingDay: 10,
+    })
+    const { id: debitId } = await createAccount(db, uid, { name: 'Conta Sync', type: 'debit' })
+    const { id: groupId } = await createCategoryGroup(db, uid)
+    const { id: catId } = await createCategory(db, uid, groupId)
+    await db.insert(schema.userSettings).values({
+      userId: uid,
+      creditMode: 'fatura',
+      faturaActiveFrom: '2025-05-01',
+      updatedAt: new Date(),
+    })
+    // ciclo de 2025-06-01: 10/mai → 09/jun
+    await createTransaction(db, uid, creditId, {
+      amount: '100.00',
+      date: '2025-05-20',
+      referenceMonth: '2025-06-01',
+      categoryId: catId,
+    })
+    const { id: paymentId } = await createTransaction(db, uid, debitId, {
+      faturaAccountId: creditId,
+      faturaCycleMonth: '2025-06-01',
+      categoryId: null,
+      name: 'Pagamento fatura',
+      amount: '100.00',
+      date: '2025-06-15',
+      referenceMonth: '2025-06-01',
+    })
+    await createTransaction(db, uid, creditId, {
+      amount: '50.00',
+      date: '2025-05-25',
+      referenceMonth: '2025-06-01',
+      categoryId: catId,
+    })
+
+    const { requireUserId } = await import('@/lib/auth/require-user')
+    vi.mocked(requireUserId).mockResolvedValue(uid)
+    const { syncFaturaPayment } = await import('@/lib/actions/fatura')
+    const result = await syncFaturaPayment({
+      faturaAccountId: creditId,
+      faturaCycleMonth: '2025-06-01',
+    })
+    expect(result.ok).toBe(true)
+
+    const { getFaturaState } = await import('@/lib/queries/fatura')
+    const state = await getFaturaState(uid, creditId, '2025-06-01')
+    expect(state?.payment?.id).toBe(paymentId)
+    expect(state?.payment?.amount).toBeCloseTo(150, 2)
+  })
+
+  it('ciclo sem pagamento devolve payment_not_found', async () => {
+    const { requireUserId } = await import('@/lib/auth/require-user')
+    vi.mocked(requireUserId).mockResolvedValue(userId)
+    const { syncFaturaPayment } = await import('@/lib/actions/fatura')
+    const result = await syncFaturaPayment({
+      faturaAccountId: creditAccountId,
+      faturaCycleMonth: '2030-01-01',
+    })
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.code).toBe('payment_not_found')
+  })
+})

@@ -10,3 +10,8 @@ export const faturaPaymentActionSchema = z.object({
 })
 
 export type FaturaPaymentActionInput = z.infer<typeof faturaPaymentActionSchema>
+
+export const syncFaturaPaymentActionSchema = z.object({
+  faturaAccountId: uuidSchema,
+  faturaCycleMonth: referenceMonthSchema,
+})

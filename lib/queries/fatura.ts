@@ -54,6 +54,24 @@ export type HistoricalUnpaidCycle = {
   fixedExpenseTotal: number
 }
 
+/**
+ * Ciclo já pago cujo conteúdo mudou depois do pagamento (compra lançada, editada ou
+ * excluída). O invariante "pagamento == total do ciclo" só é imposto no momento do
+ * registro; este tipo expõe a divergência para a UI oferecer a ressincronização.
+ */
+export type PaymentMismatchCycle = {
+  cycleMonth: string
+  cycleStart: string
+  cycleEnd: string
+  total: number
+  paymentAmount: number
+}
+
+/** Comparação em centavos — mesma de `createFaturaPayment`; os totais são somas de float. */
+export function paymentMatchesTotal(total: number, paymentAmount: number): boolean {
+  return Math.round(total * 100) === Math.round(paymentAmount * 100)
+}
+
 export type FaturaState = {
   account: { id: string; name: string; closingDay: number }
   cycleStart: string
@@ -73,6 +91,7 @@ export type FaturaState = {
 export type OpenFatura = {
   account: { id: string; name: string; closingDay: number }
   overdueCycles: HistoricalUnpaidCycle[]
+  paymentMismatches: PaymentMismatchCycle[]
   openCycle: {
     cycleMonth: string
     cycleStart: string
@@ -399,9 +418,8 @@ export async function getOpenFaturas(
 
       // Find historical cycles that have activity but no payment
       const overdueCycles: HistoricalUnpaidCycle[] = []
+      const paymentMismatches: PaymentMismatchCycle[] = []
       for (const { refMonth, range } of historicalRanges) {
-        if (paidCycleMonthSet.has(refMonth)) continue
-
         const txTotal = allTx
           .filter((t) => t.accountId === account.id && t.date >= range.start && t.date <= range.end)
           .reduce((s, t) => s + toAmount(decryptField(t.amount, dek)), 0)
@@ -413,6 +431,23 @@ export async function getOpenFaturas(
               fixedExpenseCycleMonth(e.referenceMonth, e.dueDay, closingDay) === refMonth
           )
           .reduce((s, e) => s + toAmount(decryptField(e.amount, dek)), 0)
+
+        if (paidCycleMonthSet.has(refMonth)) {
+          const paid = allPayments.find(
+            (p) => p.faturaAccountId === account.id && p.faturaCycleMonth === refMonth
+          )
+          const paymentAmount = paid ? toAmount(decryptField(paid.amount, dek)) : 0
+          if (!paymentMatchesTotal(txTotal + fxTotal, paymentAmount)) {
+            paymentMismatches.push({
+              cycleMonth: refMonth,
+              cycleStart: range.start,
+              cycleEnd: range.end,
+              total: txTotal + fxTotal,
+              paymentAmount,
+            })
+          }
+          continue
+        }
 
         if (txTotal + fxTotal === 0) continue
 
@@ -426,9 +461,21 @@ export async function getOpenFaturas(
         })
       }
 
+      const closedPaymentAmount = rawPayment ? toAmount(decryptField(rawPayment.amount, dek)) : 0
+      if (rawPayment && !paymentMatchesTotal(closedTxTotal + closedFxTotal, closedPaymentAmount)) {
+        paymentMismatches.push({
+          cycleMonth: closedCycleMonth,
+          cycleStart: closedRange.start,
+          cycleEnd: closedRange.end,
+          total: closedTxTotal + closedFxTotal,
+          paymentAmount: closedPaymentAmount,
+        })
+      }
+
       return {
         account,
         overdueCycles,
+        paymentMismatches,
         openCycle: {
           cycleMonth: openCycleMonth,
           cycleStart: openRange.start,
