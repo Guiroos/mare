@@ -93,3 +93,41 @@ describe('getAnnualOverview — conta de crédito sem closingDay não é excluí
     expect(month!.totalExpenses).toBeCloseTo(630, 1)
   })
 })
+
+// ─── getAnnualExpensesByGroup — ordem dos grupos (#133) ──────────────────────
+// A ordem vem de `sortOrder`, não da primeira aparição ao longo dos meses.
+// Janeiro só tem gasto em Alimentação (sortOrder 1), fevereiro nos dois: ordenar
+// dentro de cada mês devolveria [Alimentação, Zebra]; a ordem certa é [Zebra, Alimentação].
+
+describe('getAnnualExpensesByGroup — ordem dos grupos segue sortOrder', () => {
+  it('groupNames sai [Zebra, Alimentação] mesmo com Zebra aparecendo só em fevereiro', async () => {
+    const { id: userId } = await createUser(db, `panorama-ordem-${Date.now()}`)
+    const { id: accountId } = await createAccount(db, userId, { type: 'debit' })
+    const { id: zebraId } = await createCategoryGroup(db, userId, 'Zebra', { sortOrder: 0 })
+    const { id: alimId } = await createCategoryGroup(db, userId, 'Alimentação', { sortOrder: 1 })
+    const { id: zebraCat } = await createCategory(db, userId, zebraId)
+    const { id: alimCat } = await createCategory(db, userId, alimId)
+
+    await createTransaction(db, userId, accountId, {
+      categoryId: alimCat,
+      referenceMonth: '2025-01-01',
+      date: '2025-01-10',
+    })
+    await createTransaction(db, userId, accountId, {
+      categoryId: alimCat,
+      referenceMonth: '2025-02-01',
+      date: '2025-02-10',
+    })
+    await createTransaction(db, userId, accountId, {
+      categoryId: zebraCat,
+      referenceMonth: '2025-02-01',
+      date: '2025-02-11',
+    })
+
+    const { getAnnualExpensesByGroup } = await import('@/lib/queries/panorama')
+    const result = await getAnnualExpensesByGroup(userId, 2025)
+
+    expect(result.groupNames).toEqual(['Zebra', 'Alimentação'])
+    expect(result.months).toHaveLength(12)
+  })
+})

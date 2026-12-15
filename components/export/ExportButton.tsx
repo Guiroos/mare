@@ -2,6 +2,8 @@
 
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { ChevronDown, Download } from 'lucide-react'
+import { toast } from 'sonner'
+import { runExport } from '@/lib/utils/download-export'
 import { cn } from '@/lib/utils/cn'
 import { Badge } from '@/components/ui/badge'
 import { Button, ButtonSize } from '@/components/ui/button'
@@ -61,10 +63,12 @@ export function ExportButton({ items, label = 'Exportar', size = 'sm' }: ExportB
             }
 
             return (
-              <DropdownMenu.Item key={item.label} asChild>
-                <a href={item.href} download className={itemCls}>
-                  {item.label}
-                </a>
+              <DropdownMenu.Item
+                key={item.label}
+                className={itemCls}
+                onSelect={() => void runExport(item.href!, (m) => toast.error(m))}
+              >
+                {item.label}
               </DropdownMenu.Item>
             )
           })}

@@ -255,13 +255,13 @@ describe('collectHistoricoItems — recorte de precisão', () => {
     expect(aluguel?.date).toBe('2025-08-25')
   })
 
-  it('inclui gasto fixo do mês anterior cujo dueDay transborda para dentro do recorte', async () => {
+  it('gasto fixo com dueDay além do fim do mês aparece preso ao próprio mês, não no seguinte', async () => {
     const { id: transborda } = await createUser(db, `transborda-${Date.now()}`)
     const { id: conta } = await createAccount(db, transborda)
     const grupo = await createCategoryGroup(db, transborda)
     const { id: categoria } = await createCategory(db, transborda, grupo.id)
 
-    // fev/2025 + dueDay 31 → exibe em 2025-03-03 (fixedExpenseDate transborda o mês).
+    // fev/2025 + dueDay 31 → exibe em 2025-02-28 (fixedExpenseDate prende ao fim do mês).
     await createFixedExpense(db, transborda, conta, categoria, {
       name: 'Condomínio',
       referenceMonth: '2025-02-01',
@@ -282,13 +282,13 @@ describe('collectHistoricoItems — recorte de precisão', () => {
       de: '2025-03-01',
       ate: '2025-03-31',
     })
-    expect(marco.find((i) => i.name === 'Condomínio')?.date).toBe('2025-03-03')
+    expect(marco.some((i) => i.name === 'Condomínio')).toBe(false)
 
     const fevereiro = await collectHistoricoItems(transborda, {
       ...params,
       de: '2025-02-01',
       ate: '2025-02-28',
     })
-    expect(fevereiro.some((i) => i.name === 'Condomínio')).toBe(false)
+    expect(fevereiro.find((i) => i.name === 'Condomínio')?.date).toBe('2025-02-28')
   })
 })

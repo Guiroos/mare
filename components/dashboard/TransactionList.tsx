@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from 'react'
 import { toast } from 'sonner'
+import { dayNetAmount } from '@/lib/utils/historico-totals'
 import { toAmount } from '@/lib/utils/currency'
 import { SensitiveAmount, usePrivacyMode } from '@/components/providers/PrivacyMode'
 import { formatDayGroupLabel } from '@/lib/utils/date'
@@ -71,10 +72,6 @@ function groupByDate(items: FeedItem[]) {
     else acc.push({ date: item.date, items: [item] })
     return acc
   }, [])
-}
-
-function signedAmount(item: FeedItem) {
-  return item.kind === 'income' ? toAmount(item.income.amount) : -toAmount(item.tx.amount)
 }
 
 const rowCls =
@@ -214,7 +211,7 @@ export function TransactionList({
   return (
     <TxList>
       {groupByDate(visible).map(({ date, items }) => {
-        const net = items.reduce((s, item) => s + signedAmount(item), 0)
+        const net = dayNetAmount(items)
         return (
           <Fragment key={date}>
             <TxGroupHeader

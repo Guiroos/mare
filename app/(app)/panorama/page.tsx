@@ -60,10 +60,6 @@ export default async function PanoramaPage({
   const tableTotals = annualTotals(overview)
   const ytdTotals = annualTotalsToDate(overview, currentYearMonth())
 
-  const allGroupNames = Array.from(
-    new Set(expensesByGroup.flatMap((m) => m.groups.map((g) => g.groupName)))
-  )
-
   const years = availableYears.includes(year)
     ? availableYears
     : [...availableYears, year].sort((a, b) => a - b)
@@ -114,7 +110,10 @@ export default async function PanoramaPage({
       {/* Section 2 — Expenses by group chart */}
       <Card padding="md">
         <h2 className="mb-5 text-body font-semibold text-text-primary">Gastos por grupo</h2>
-        <AnnualStackedChart data={expensesByGroup} allGroupNames={allGroupNames} />
+        <AnnualStackedChart
+          data={expensesByGroup.months}
+          allGroupNames={expensesByGroup.groupNames}
+        />
       </Card>
     </PageLayout>
   )

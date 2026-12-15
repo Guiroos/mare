@@ -3,7 +3,7 @@ import writeXlsxFile from 'write-excel-file/node'
 import type { Row, SheetData } from 'write-excel-file/node'
 import type { HistoricoFeedItem } from '@/lib/queries/historico'
 import type { TipoKind } from '@/lib/utils/historico-params'
-import { toAmount } from '@/lib/utils/currency'
+import { cashAmount } from '@/lib/utils/historico-totals'
 import { dateCell, headerRow, moneyCell, textCell } from './xlsx'
 
 const TIPO_LABELS: Record<TipoKind, string> = {
@@ -14,17 +14,6 @@ const TIPO_LABELS: Record<TipoKind, string> = {
   investimento: 'Investimento',
   resgate: 'Resgate',
 }
-
-/**
- * Tipos que saem do caixa. Aporte entra aqui por coerência com getDashboardData,
- * que subtrai o total investido do saldo.
- */
-const NEGATIVE_KINDS: readonly TipoKind[] = [
-  'saida_avulsa',
-  'saida_fixa',
-  'saida_parcelada',
-  'investimento',
-]
 
 export const EXTRATO_HEADERS = [
   'Data',
@@ -49,8 +38,7 @@ export const EXTRATO_WIDTHS = [
 ]
 
 export function signedAmount(item: HistoricoFeedItem): number {
-  const value = toAmount(item.amount)
-  return NEGATIVE_KINDS.includes(item.kind) ? -value : value
+  return cashAmount(item)
 }
 
 export function formatParcela(item: HistoricoFeedItem): string {

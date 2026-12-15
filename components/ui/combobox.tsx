@@ -28,6 +28,7 @@ type Props = {
   className?: string
   'aria-describedby'?: string
   'aria-invalid'?: boolean
+  'aria-required'?: boolean
 }
 
 export function Combobox({
@@ -41,6 +42,7 @@ export function Combobox({
   className,
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
 }: Props) {
   const [query, setQuery] = useState('')
   const [isOpen, setIsOpen] = useState(false)
@@ -171,6 +173,7 @@ export function Combobox({
           autoComplete="off"
           aria-describedby={ariaDescribedBy}
           aria-invalid={ariaInvalid}
+          aria-required={ariaRequired}
         />
         {value && (
           <Button

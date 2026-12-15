@@ -128,4 +128,14 @@ describe('package.json dependencies', () => {
 
     expect(mismatched).toEqual([])
   })
+
+  // `eslint-config-next` anda em lockstep com `next` (d3054ba, 5f89152). Um bump
+  // que mova só o `next` — o formato de PR do Dependabot — deixa as duas
+  // versões divergentes sem que nenhum gate acuse (#213).
+  it('eslint-config-next is pinned to the same version as next', () => {
+    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf-8'))
+    const all: Record<string, string> = { ...pkg.dependencies, ...pkg.devDependencies }
+
+    expect(all['eslint-config-next']).toBe(all.next)
+  })
 })

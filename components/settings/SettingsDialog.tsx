@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Segment, SegmentOption } from '@/components/ui/segment'
+import { runExport } from '@/lib/utils/download-export'
 import { resetAccount } from '@/lib/actions/reset-account'
 import { deleteAccount } from '@/lib/actions/delete-account'
 import { usePrivacyMode } from '@/components/providers/PrivacyMode'
@@ -124,17 +125,19 @@ function SettingsContent({
           investimentos, metas e devedores. Sem filtro de período.
         </p>
         <div className="flex gap-2">
-          <Button variant="outline" asChild>
-            <a href="/api/export/completo" download>
-              <Download className="h-4 w-4" />
-              Excel (.xlsx)
-            </a>
+          <Button
+            variant="outline"
+            onClick={() => void runExport('/api/export/completo', (m) => toast.error(m))}
+          >
+            <Download className="h-4 w-4" />
+            Excel (.xlsx)
           </Button>
-          <Button variant="outline" asChild>
-            <a href="/api/export/completo?format=csv" download>
-              <Download className="h-4 w-4" />
-              CSV (.zip)
-            </a>
+          <Button
+            variant="outline"
+            onClick={() => void runExport('/api/export/completo?format=csv', (m) => toast.error(m))}
+          >
+            <Download className="h-4 w-4" />
+            CSV (.zip)
           </Button>
         </div>
       </div>
