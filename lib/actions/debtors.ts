@@ -85,6 +85,8 @@ export async function archivePerson(id: string) {
     .where(and(eq(people.id, id), eq(people.userId, userId)))
 
   revalidatePath('/devedores')
+  // O detalhe esconde "Compartilhar extrato" por `person.archived`; sem isto a página aberta fica velha
+  revalidatePath(`/devedores/${id}`)
 }
 
 export async function deletePersonIfEmpty(id: string): Promise<ActionResult> {
@@ -640,7 +642,7 @@ export async function deleteDebtEntry(data: DeleteDebtEntryInput) {
  * Generates (or rotates) a person's public statement link.
  * There is no separate "revoke": writing a new hash already invalidates the previous link.
  */
-export async function generateShareLink(personId: string): Promise<{ url: string }> {
+export async function generateShareLink(personId: string): Promise<ActionResult<{ url: string }>> {
   const userId = await requireUserId()
   const id = uuidSchema.parse(personId)
   await assertOwnsPerson(userId, id)
@@ -648,16 +650,27 @@ export async function generateShareLink(personId: string): Promise<{ url: string
   const token = generateShareToken()
   const dek = await getDekForUser(userId)
 
-  await db
+  // `archived = false` no próprio UPDATE: o extrato público só resolve pessoa ativa
+  // (`getSharedDebtStatement`), então gravar token em arquivada entrega URL que dá 404.
+  const updated = await db
     .update(people)
     .set({
       shareTokenHash: hashShareToken(token),
       shareToken: encryptField(token, dek),
       updatedAt: new Date(),
     })
-    .where(and(eq(people.id, id), eq(people.userId, userId)))
+    .where(and(eq(people.id, id), eq(people.userId, userId), eq(people.archived, false)))
+    .returning({ id: people.id })
+
+  if (updated.length === 0) {
+    return {
+      ok: false,
+      code: 'person_archived',
+      message: 'Pessoa arquivada não tem extrato público.',
+    }
+  }
 
   revalidatePath(`/devedores/${id}`)
 
-  return { url: `${await getRequestOrigin()}/e/${token}` }
+  return { ok: true, data: { url: `${await getRequestOrigin()}/e/${token}` } }
 }
