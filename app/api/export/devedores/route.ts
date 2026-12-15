@@ -64,7 +64,7 @@ export async function GET(req: Request) {
   // pequeno sem que o usuário tenha filtro para reduzi-lo.
   if (isCsv) {
     if (searchParams.get('sheet') === 'saldos') {
-      const people = await getPeopleWithBalances(userId)
+      const people = await getPeopleWithBalances(userId, { includeArchived: true })
       if (people.length > EXPORT_ROW_LIMIT) return tooManyRowsResponse()
       return toCsvResponse(sheetToCsv(buildSaldosRows(people)), `mare-devedores-saldos-${hoje}.csv`)
     }
@@ -80,7 +80,7 @@ export async function GET(req: Request) {
   // XLSX traz as duas abas no mesmo arquivo: o teto vale sobre os lançamentos, que
   // são a aba que cresce.
   const [people, entries] = await Promise.all([
-    getPeopleWithBalances(userId),
+    getPeopleWithBalances(userId, { includeArchived: true }),
     getAllDebtorEntries(userId),
   ])
 

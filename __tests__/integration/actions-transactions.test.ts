@@ -553,6 +553,46 @@ describe('createInstallmentPurchase com splits', () => {
     }
   })
 
+  it('total que não divide exato: parcelas somam o total e cada cobrança iguala a parcela', async () => {
+    const { createInstallmentPurchase } = await import('@/lib/actions/transactions')
+
+    await createInstallmentPurchase({
+      name: 'Resto de centavos',
+      totalAmount: '100.00',
+      totalInstallments: 3,
+      startDate: '2025-09-01',
+      categoryId,
+      accountId,
+      splits: [{ personId, amount: '100.00' }],
+    })
+
+    const group = await db.query.installmentGroups.findFirst({
+      where: (g, { and, eq: eqFn }) =>
+        and(eqFn(g.userId, userId), eqFn(g.startDate, '2025-09-01'), eqFn(g.totalInstallments, 3)),
+    })
+    const txs = await db.query.transactions.findMany({
+      where: eq(schema.transactions.installmentGroupId, group!.id),
+      orderBy: (t, { asc }) => asc(t.installmentNumber),
+    })
+
+    const { getDekForUser } = await import('@/lib/crypto/keys')
+    const { decryptField } = await import('@/lib/crypto/fields')
+    const dek = await getDekForUser(userId)
+
+    // Regra antiga: 33,33 × 3 (soma 99,99)
+    expect(txs.map((t) => decryptField(t.amount, dek))).toEqual(['33.33', '33.33', '33.34'])
+
+    for (const tx of txs) {
+      const charges = await db.query.debtorEntries.findMany({
+        where: (e, { and, eq: eqFn }) =>
+          and(eqFn(e.sourceTransactionId, tx.id), eqFn(e.userId, userId)),
+      })
+      expect(charges).toHaveLength(1)
+      // Regra antiga: cobrança da 3ª = 33,34 contra transação de 33,33
+      expect(decryptField(charges[0].amount, dek)).toBe(decryptField(tx.amount, dek))
+    }
+  })
+
   it('modo integral: parcelas com o valor da parte do usuário e cobranças proporcionais', async () => {
     const { createInstallmentPurchase } = await import('@/lib/actions/transactions')
 

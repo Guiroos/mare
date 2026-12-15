@@ -16,7 +16,14 @@ const STATUS_LABELS: Record<string, string> = {
   settled: 'Quitada',
 }
 
-export const SALDOS_HEADERS = ['Pessoa', 'Email', 'Telefone', 'Saldo', 'Último movimento']
+export const SALDOS_HEADERS = [
+  'Pessoa',
+  'Email',
+  'Telefone',
+  'Saldo',
+  'Último movimento',
+  'Situação',
+]
 
 export const LANCAMENTOS_HEADERS = [
   'Pessoa',
@@ -35,6 +42,7 @@ export const SALDOS_WIDTHS = [
   { width: 16 },
   { width: 14 },
   { width: 16 },
+  { width: 12 },
 ]
 
 export const LANCAMENTOS_WIDTHS = [
@@ -55,6 +63,7 @@ function saldoRow(person: PersonWithBalance): Row {
     textCell(person.phone),
     moneyCell(person.balance),
     person.lastMovement ? dateCell(person.lastMovement) : textCell(null),
+    textCell(person.archived ? 'Arquivado' : 'Ativo'),
   ]
 }
 
