@@ -17,6 +17,10 @@ updates:
       # @vitest/* declara peer em vitest de versão exata (issue #164).
       vitest:
         patterns: ['vitest', '@vitest/*']
+      # eslint-config-next acompanha a versão do next (lockstep em
+      # __tests__/unit/dependencies.test.ts): PR que sobe só um fica vermelho.
+      next:
+        patterns: ['next', 'eslint-config-next']
       # Sem `applies-to`, grupo vale só para version updates; os PRs que
       # motivaram a #211 (#162, #191) eram security updates. Identificador
       # distinto: uma dependência entra no primeiro grupo que casa.
@@ -26,6 +30,9 @@ updates:
       vitest-security:
         applies-to: security-updates
         patterns: ['vitest', '@vitest/*']
+      next-security:
+        applies-to: security-updates
+        patterns: ['next', 'eslint-config-next']
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
