@@ -36,3 +36,27 @@ describe('RowActions trigger — foco de teclado (#54)', () => {
     )
   })
 })
+
+// ─── Retorno de foco ao fechar dialog (#212) ───────────────────────────────
+//
+// O Radix só devolve o foco ao <DialogTrigger> do próprio Root. Os dialogs do repo abrem por
+// estado, então o DialogContent do DS precisa lembrar o foco e devolvê-lo com `.focus(`
+// (um `preventDefault()` sozinho mantém o foco no body). O RowActions não pode abrir o
+// dialog no onSelect: o item de menu focado some em seguida.
+
+describe('retorno de foco (#212)', () => {
+  const dialog = readFileSync(join(process.cwd(), 'components/ui/dialog.tsx'), 'utf-8')
+
+  it('DialogContent devolve o foco com .focus( e testa isConnected', () => {
+    expect(dialog).toMatch(/onCloseAutoFocus/)
+    expect(dialog).toMatch(/\.focus\(/)
+    expect(dialog).toMatch(/isConnected/)
+  })
+
+  it('RowActions não abre dialog direto no onSelect', () => {
+    expect(source).not.toMatch(/onSelect=\{onEdit\}/)
+    expect(source).not.toMatch(/onSelect=\{action\.onClick\}/)
+    expect(source).not.toMatch(/onSelect=\{\(\) => setConfirmOpen\(true\)\}/)
+    expect(source).toMatch(/<DropdownMenu\.Content[^>]*onCloseAutoFocus/)
+  })
+})
