@@ -156,28 +156,9 @@ export default async function DashboardPage({
       <PendencyBanner unpaidFixedCount={unpaidFixedCount} pendingYieldCount={pendingYieldCount} />
 
       <div className="grid grid-cols-1 items-start gap-5 lg:gap-6 xl:grid-cols-5">
-        <Section
-          title="Últimas transações"
-          size="lg"
-          className="order-last min-w-0 xl:order-none xl:col-span-3"
-          badge={
-            feedCount > 0 ? (
-              <Badge variant="muted" size="sm" className="tabular-nums">
-                {feedCount} este mês
-              </Badge>
-            ) : undefined
-          }
-        >
-          <TransactionList
-            transactions={data.transactions}
-            incomes={data.incomes}
-            creditAccountIds={viaFaturaAccountIds}
-            month={month}
-            monthName={monthName}
-          />
-        </Section>
-
-        <div className="flex min-w-0 flex-col gap-5 lg:gap-6 xl:col-span-2">
+        {/* DOM na ordem visual do celular (faturas e gastos fixos antes do feed); no xl a grade
+            reposiciona o feed à esquerda sem `order`, que não muda a ordem do Tab (#225). */}
+        <div className="flex min-w-0 flex-col gap-5 lg:gap-6 xl:col-span-2 xl:col-start-4 xl:row-start-1">
           {hasFaturas && (
             <Section
               title="Faturas"
@@ -246,6 +227,27 @@ export default async function DashboardPage({
             />
           </Section>
         </div>
+
+        <Section
+          title="Últimas transações"
+          size="lg"
+          className="min-w-0 xl:col-span-3 xl:col-start-1 xl:row-start-1"
+          badge={
+            feedCount > 0 ? (
+              <Badge variant="muted" size="sm" className="tabular-nums">
+                {feedCount} este mês
+              </Badge>
+            ) : undefined
+          }
+        >
+          <TransactionList
+            transactions={data.transactions}
+            incomes={data.incomes}
+            creditAccountIds={viaFaturaAccountIds}
+            month={month}
+            monthName={monthName}
+          />
+        </Section>
       </div>
 
       <DashboardLinks

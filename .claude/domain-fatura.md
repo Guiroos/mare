@@ -43,6 +43,7 @@ Referenciado por `CLAUDE.md` via `@`. Cobre toda a lógica de cartão de crédit
 - `createFaturaPayment` valida que total do servidor == total do cliente em centavos (`Math.round(x * 100)`) — `stale_total` ("O valor da fatura mudou...") se divergir; cliente deve fechar e reabrir o dialog
 - `createFaturaPayment` recusa pagamento se `payment.date <= cycleState.cycleEnd` (`invalid_date`) — data deve ser posterior ao fechamento do ciclo
 - `createFaturaPayment` recusa se `total <= 0` (`empty_cycle`) — ciclo sem atividade
+- `syncFaturaPayment` regrava o valor do pagamento com o total atual do ciclo (`getFaturaState`). O invariante pagamento == total só é imposto na criação; `getOpenFaturas` expõe `paymentMismatches` (ciclo pago cujo total em centavos difere do pagamento, histórico ou fechado) e o dashboard mostra `PaymentMismatchCard` com "Atualizar pagamento". Ciclo zerado com pagamento: sem botão, o usuário exclui o pagamento (#242)
 - `createFaturaPayment` recusa duplicata (`duplicate_payment`) — só um pagamento por `(faturaAccountId, faturaCycleMonth)`
 - `updateCreditMode` para `'fatura'` exige pelo menos uma conta de crédito com `closingDay > 1`
 - `updateCreditMode` bloqueia se houver pagamentos de fatura existentes (`faturaAccountId IS NOT NULL`) — usuário deve deletar os pagamentos antes de trocar de regime
