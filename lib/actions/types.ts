@@ -7,5 +7,4 @@
  * usuário pode causar e precisa entender.
  */
 export type ActionResult<T = undefined> =
-  | { ok: true; data: T }
-  | { ok: false; code: string; message: string }
+  { ok: true; data: T } | { ok: false; code: string; message: string }

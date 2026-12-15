@@ -4,13 +4,7 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 
 export type ButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'outline'
-  | 'ghost'
-  | 'danger'
-  | 'positive'
-  | 'surface'
+  'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'positive' | 'surface'
 export type ButtonSize = 'lg' | 'md' | 'sm' | 'xs' | 'icon'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
