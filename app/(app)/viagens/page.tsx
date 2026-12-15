@@ -6,6 +6,7 @@ import { TripDialog } from '@/components/trips/TripDialog'
 import { TripsList } from '@/components/trips/TripsList'
 import { PageLayout } from '@/components/ui/page-layout'
 import { PageHeader } from '@/components/ui/page-header'
+import { Section } from '@/components/ui/section'
 
 export default async function ViagensPage() {
   const session = await auth()
@@ -29,16 +30,16 @@ export default async function ViagensPage() {
         </div>
       </div>
 
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-label font-semibold text-text-secondary">Suas viagens</h2>
+      <Section
+        title="Suas viagens"
+        action={
           <div className="lg:hidden">
             <TripDialog mode="create" goals={goalOptions} />
           </div>
-        </div>
-
+        }
+      >
         <TripsList trips={trips} goals={goalOptions} />
-      </div>
+      </Section>
     </PageLayout>
   )
 }
