@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition, useEffect, type FormEvent } from 'react'
+import { useState, useTransition, type FormEvent } from 'react'
 import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
@@ -17,7 +17,8 @@ import {
 } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { updateInstallmentGroup } from '@/lib/actions/transactions'
-import { getRegistrationFormData } from '@/lib/actions/form-data'
+import { FormLoadState } from '@/components/forms/FormLoadState'
+import { useRegistrationFormData } from '@/components/forms/useRegistrationFormData'
 import { installmentGroupSchema } from '@/lib/validations/transactions'
 import { formatZodErrors } from '@/lib/validations/utils'
 import { TripPicker, type TripOption } from '@/components/forms/transaction/TripPicker'
@@ -149,22 +150,10 @@ function EditForm({
 }
 
 function FormLoader({ group, onSuccess }: { group: InstallmentGroup; onSuccess: () => void }) {
-  const [formData, setFormData] = useState<{
-    categoryGroups: CategoryGroup[]
-    accounts: Account[]
-    trips: TripOption[]
-  } | null>(null)
-
-  useEffect(() => {
-    getRegistrationFormData().then(setFormData)
-  }, [])
+  const { data: formData, status, retry } = useRegistrationFormData()
 
   if (!formData) {
-    return (
-      <div className="flex items-center justify-center py-10 text-small text-text-secondary">
-        Carregando...
-      </div>
-    )
+    return <FormLoadState status={status === 'error' ? 'error' : 'loading'} onRetry={retry} />
   }
 
   return (

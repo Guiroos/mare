@@ -6,6 +6,7 @@ import { shareTokenSchema } from '@/lib/validations/utils'
 import { hashShareToken } from '@/lib/utils/share-token'
 import { formatCurrency } from '@/lib/utils/currency'
 import { SharedChargeList } from '@/components/share/SharedChargeList'
+import { statementSummary } from '@/lib/utils/statement-summary'
 import { CopyPixButton } from '@/components/share/CopyPixButton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { SummaryCard } from '@/components/ui/summary-card'
@@ -29,7 +30,7 @@ export default async function SharedStatementPage({
   const statement = await getSharedDebtStatement(hashShareToken(parsed.data))
   if (!statement) notFound()
 
-  const total = statement.charges.reduce((sum, c) => sum + c.amount, 0)
+  const { settledAmount, isSettled } = statementSummary(statement.balance, statement.charges)
 
   return (
     <div className="space-y-6">
@@ -40,7 +41,7 @@ export default async function SharedStatementPage({
         </h1>
       </header>
 
-      {statement.charges.length === 0 ? (
+      {isSettled ? (
         <EmptyState
           icon={<CheckCircle2 className="h-6 w-6" />}
           title="Nada em aberto"
@@ -49,11 +50,23 @@ export default async function SharedStatementPage({
         />
       ) : (
         <>
-          <SummaryCard variant="balance" label="Total em aberto" amount={formatCurrency(total)} />
+          <SummaryCard
+            variant="balance"
+            label="Total em aberto"
+            amount={formatCurrency(statement.balance)}
+          />
 
           {statement.pixKey && <CopyPixButton pixKey={statement.pixKey} />}
 
-          <SharedChargeList charges={statement.charges} />
+          {statement.charges.length > 0 && <SharedChargeList charges={statement.charges} />}
+
+          {settledAmount !== 0 && (
+            <p className="text-small tabular-nums text-text-secondary">
+              {settledAmount < 0
+                ? `Pagamentos já recebidos: ${formatCurrency(settledAmount)}`
+                : `Restante de cobranças já quitadas: ${formatCurrency(settledAmount)}`}
+            </p>
+          )}
         </>
       )}
     </div>

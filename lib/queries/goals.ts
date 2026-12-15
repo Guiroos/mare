@@ -1,7 +1,8 @@
 import { db } from '@/lib/db'
 import { goals, investmentTypes, investments, investmentWithdrawals } from '@/lib/db/schema'
 import { eq, and, inArray } from 'drizzle-orm'
-import { addMonths, format } from 'date-fns'
+import { currentYearMonth } from '@/lib/utils/date'
+import { projectGoalCompletion } from '@/lib/utils/goal-projection'
 import { toAmount } from '@/lib/utils/currency'
 import { getDekForUser } from '@/lib/crypto/keys'
 import { decryptField, decryptOptional } from '@/lib/crypto/fields'
@@ -62,11 +63,6 @@ export async function getGoalsWithProgress(userId: string): Promise<GoalWithProg
         ])
       : [[], []]
 
-  // Mais recente primeiro; (usuário, tipo, mês) é único, então não há empate dentro de um tipo
-  const bulkRecent = [...bulkInvestments].sort((a, b) =>
-    b.referenceMonth.localeCompare(a.referenceMonth)
-  )
-
   // Build per-type totals in JS after decryption
   const amountsByType = new Map<string, { totalAmount: number; totalYield: number }>()
   for (const inv of bulkInvestments) {
@@ -86,51 +82,49 @@ export async function getGoalsWithProgress(userId: string): Promise<GoalWithProg
     )
   }
 
-  const recentByType = new Map<string, typeof bulkRecent>()
-  for (const entry of bulkRecent) {
-    const list = recentByType.get(entry.investmentTypeId) ?? []
-    if (list.length < 3) list.push(entry)
-    recentByType.set(entry.investmentTypeId, list)
+  const entriesByType = new Map<string, Array<{ referenceMonth: string; amount: number }>>()
+  for (const inv of bulkInvestments) {
+    const list = entriesByType.get(inv.investmentTypeId) ?? []
+    list.push({
+      referenceMonth: inv.referenceMonth,
+      amount:
+        toAmount(decryptOptional(inv.amount, dek)) +
+        toAmount(decryptOptional(inv.yieldAmount, dek)),
+    })
+    entriesByType.set(inv.investmentTypeId, list)
   }
+  const thisMonth = currentYearMonth()
 
   return allGoals
     .map((goal) => {
       const targetAmount = toAmount(decryptField(goal.targetAmount, dek))
       let currentBalance = 0
-      let recentMonthlyAmounts: number[] = []
+      let recentEntries: Array<{ referenceMonth: string; amount: number }> = []
 
       if (goal.investmentTypeId) {
         const s = amountsByType.get(goal.investmentTypeId) ?? { totalAmount: 0, totalYield: 0 }
         const totalWithdrawn = withdrawnByType.get(goal.investmentTypeId) ?? 0
-        const last3 = recentByType.get(goal.investmentTypeId) ?? []
         currentBalance = s.totalAmount + s.totalYield - totalWithdrawn
-        recentMonthlyAmounts = last3.map(
-          (i) =>
-            toAmount(decryptOptional(i.amount, dek)) + toAmount(decryptOptional(i.yieldAmount, dek))
-        )
+        recentEntries = entriesByType.get(goal.investmentTypeId) ?? []
       } else {
         // contributions are already fetched — compute in JS, no extra queries
         currentBalance = goal.contributions.reduce(
           (sum, c) => sum + toAmount(decryptField(c.amount, dek)),
           0
         )
-        recentMonthlyAmounts = goal.contributions
-          .slice(0, 3)
-          .map((c) => toAmount(decryptField(c.amount, dek)))
+        recentEntries = goal.contributions.map((c) => ({
+          referenceMonth: c.referenceMonth,
+          amount: toAmount(decryptField(c.amount, dek)),
+        }))
       }
 
       const progress = targetAmount > 0 ? Math.min(100, (currentBalance / targetAmount) * 100) : 0
 
-      let projectedCompletionYearMonth: string | null = null
-      const remaining = targetAmount - currentBalance
-      if (remaining > 0 && recentMonthlyAmounts.length > 0) {
-        const avgMonthly =
-          recentMonthlyAmounts.reduce((a, b) => a + b, 0) / recentMonthlyAmounts.length
-        if (avgMonthly > 0) {
-          const monthsNeeded = Math.ceil(remaining / avgMonthly)
-          projectedCompletionYearMonth = format(addMonths(new Date(), monthsNeeded), 'yyyy-MM')
-        }
-      }
+      const projectedCompletionYearMonth = projectGoalCompletion(
+        targetAmount - currentBalance,
+        recentEntries,
+        thisMonth
+      )
 
       return {
         id: goal.id,

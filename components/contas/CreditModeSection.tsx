@@ -25,24 +25,29 @@ export function CreditModeSection({
     initialFaturaActiveFrom ? initialFaturaActiveFrom.slice(0, 7) : ''
   )
   const [error, setError] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
   function handleToggle(checked: boolean) {
     setIsFatura(checked)
     setError(null)
+    setStatus(null)
     if (!checked) setActiveFrom('')
   }
 
   function handleSave() {
-    if (isPending) return
+    if (isPending || !canSave) return
     setError(null)
+    setStatus(null)
     startTransition(async () => {
       try {
         const result = await updateCreditMode({
           creditMode: isFatura ? 'fatura' : 'accrual',
           faturaActiveFrom: isFatura ? activeFrom : undefined,
         })
-        if (!result.ok) {
+        if (result.ok) {
+          setStatus('Regime de fatura salvo.')
+        } else {
           setError(result.message)
         }
       } catch {
@@ -54,6 +59,7 @@ export function CreditModeSection({
   const isDirty =
     (isFatura ? 'fatura' : 'accrual') !== initialCreditMode ||
     (isFatura ? activeFrom : '') !== (initialFaturaActiveFrom?.slice(0, 7) ?? '')
+  const canSave = isDirty && !(isFatura && !activeFrom)
 
   return (
     <Section title="Regime de fatura">
@@ -92,17 +98,19 @@ export function CreditModeSection({
         )}
 
         <div className="flex items-center justify-end gap-3">
-          <p role="status" className="text-small text-negative">
-            {error}
+          <p
+            role="status"
+            className={error ? 'text-small text-negative' : 'text-small text-text-secondary'}
+          >
+            {error ?? status}
           </p>
           <Button
             variant="primary"
             size="md"
             className="aria-disabled:pointer-events-none aria-disabled:opacity-45"
             onClick={handleSave}
-            aria-disabled={isPending}
+            aria-disabled={isPending || !canSave}
             aria-busy={isPending}
-            disabled={!isDirty || (isFatura && !activeFrom)}
           >
             {isPending ? 'Salvando…' : 'Salvar'}
           </Button>

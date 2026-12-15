@@ -15,6 +15,7 @@ interface DevedorDetailActionsProps {
     email: string | null
     phone: string | null
     notes: string | null
+    archived: boolean
   }
   balance: number
   openCharges: OpenChargeForLinking[]
@@ -43,11 +44,16 @@ export function DevedorDetailActions({
             icon: MessageCircle,
             onClick: () => setCobrancaOpen(true),
           },
-          {
-            label: 'Compartilhar extrato',
-            icon: Link2,
-            onClick: () => setShareOpen(true),
-          },
+          // Pessoa arquivada não tem extrato público (a página responde 404)
+          ...(person.archived
+            ? []
+            : [
+                {
+                  label: 'Compartilhar extrato',
+                  icon: Link2,
+                  onClick: () => setShareOpen(true),
+                },
+              ]),
         ]}
       />
 
