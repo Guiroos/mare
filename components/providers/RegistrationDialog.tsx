@@ -1,10 +1,11 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react'
+import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { TransactionForm } from '@/components/forms/TransactionForm'
-import { getRegistrationFormData } from '@/lib/actions/form-data'
+import { FormLoadState } from '@/components/forms/FormLoadState'
+import { useRegistrationFormData } from '@/components/forms/useRegistrationFormData'
 import { useMediaQuery } from '@/hooks/use-media-query'
 
 type CategoryGroup = {
@@ -46,6 +47,8 @@ export function useRegistrationDialog() {
 
 function FormContent({
   formData,
+  status,
+  onRetry,
   month,
   date,
   onSuccess,
@@ -58,17 +61,15 @@ function FormContent({
     people: Person[]
     trips: Trip[]
   } | null
+  status: 'loading' | 'error' | 'ready'
+  onRetry: () => void
   month: string | undefined
   date: string | undefined
   onSuccess: () => void
   categoryVariant: 'grid' | 'select' | 'combobox'
 }) {
   if (!formData) {
-    return (
-      <div className="flex items-center justify-center py-10 text-body text-text-secondary">
-        Carregando...
-      </div>
-    )
+    return <FormLoadState status={status === 'error' ? 'error' : 'loading'} onRetry={onRetry} />
   }
   return (
     <TransactionForm
@@ -89,28 +90,22 @@ export function RegistrationDialogProvider({ children }: { children: ReactNode }
   const [isOpen, setIsOpen] = useState(false)
   const [month, setMonth] = useState<string | undefined>()
   const [date, setDate] = useState<string | undefined>()
-  const [formData, setFormData] = useState<{
-    categoryGroups: CategoryGroup[]
-    accounts: Account[]
-    investmentTypes: InvestmentType[]
-    people: Person[]
-    trips: Trip[]
-  } | null>(null)
-
-  const isDesktop = useMediaQuery('(min-width: 1024px)')
-
-  const openDialog = useCallback((defaultMonth?: string, defaultDate?: string) => {
-    setMonth(defaultMonth)
-    setDate(defaultDate)
-    setIsOpen(true)
-  }, [])
-
   // Recarrega a cada abertura: o provider vive no layout e sobrevive à navegação, então
   // viagem/categoria/conta criada em outra página não apareceria. O dado anterior segue
   // na tela enquanto o novo chega, sem voltar ao "Carregando...".
-  useEffect(() => {
-    if (isOpen) getRegistrationFormData().then(setFormData)
-  }, [isOpen])
+  const { data: formData, status, retry } = useRegistrationFormData(isOpen)
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+
+  const openDialog = useCallback(
+    (defaultMonth?: string, defaultDate?: string) => {
+      setMonth(defaultMonth)
+      setDate(defaultDate)
+      setIsOpen(true)
+      // Descarta erro antigo: sem isto, reabrir mostra o alerta até o novo fetch responder.
+      retry()
+    },
+    [retry]
+  )
 
   return (
     <ctx.Provider value={{ open: openDialog }}>
@@ -125,6 +120,8 @@ export function RegistrationDialogProvider({ children }: { children: ReactNode }
             <div className="flex-1 overflow-y-auto px-6 pb-6">
               <FormContent
                 formData={formData}
+                status={status}
+                onRetry={retry}
                 month={month}
                 date={date}
                 onSuccess={() => setIsOpen(false)}
@@ -142,6 +139,8 @@ export function RegistrationDialogProvider({ children }: { children: ReactNode }
             <div className="overflow-y-auto px-4 pb-6">
               <FormContent
                 formData={formData}
+                status={status}
+                onRetry={retry}
                 month={month}
                 date={date}
                 onSuccess={() => setIsOpen(false)}

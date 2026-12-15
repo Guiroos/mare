@@ -250,6 +250,91 @@ describe('getOpenFaturas — retroatividade: ciclo histórico pago não é overd
   })
 })
 
+// ─── Pagamento divergente: ciclo pago cujo conteúdo mudou depois (#242) ───────
+
+describe('getOpenFaturas — paymentMismatches', () => {
+  it('ciclo histórico pago com compra lançada depois aparece', async () => {
+    const { userId, creditId, debitId, catId } = await setupUser('fq-mismatch-hist')
+    await enableFatura(userId, '2025-05-01')
+    await createTransaction(db, userId, creditId, {
+      amount: '100.00',
+      date: '2025-04-20',
+      referenceMonth: '2025-04-01',
+      categoryId: catId,
+    })
+    await createTransaction(db, userId, debitId, {
+      faturaAccountId: creditId,
+      faturaCycleMonth: '2025-05-01',
+      categoryId: null,
+      name: 'Pagamento histórico mai',
+      amount: '100.00',
+      date: '2025-05-15',
+      referenceMonth: '2025-05-01',
+    })
+    await createTransaction(db, userId, creditId, {
+      amount: '50.00',
+      date: '2025-04-25',
+      referenceMonth: '2025-04-01',
+      categoryId: catId,
+    })
+    const { getOpenFaturas } = await import('@/lib/queries/fatura')
+    const [fatura] = await getOpenFaturas(userId, '2025-05-01')
+    expect(fatura.overdueCycles).toHaveLength(0)
+    expect(fatura.paymentMismatches).toHaveLength(1)
+    expect(fatura.paymentMismatches[0].cycleMonth).toBe('2025-05-01')
+    expect(fatura.paymentMismatches[0].total).toBeCloseTo(150, 2)
+    expect(fatura.paymentMismatches[0].paymentAmount).toBeCloseTo(100, 2)
+  })
+
+  it('ciclo fechado pago com valor divergente aparece', async () => {
+    const { userId, creditId, debitId, catId } = await setupUser('fq-mismatch-closed')
+    await enableFatura(userId, '2025-06-01')
+    await createTransaction(db, userId, creditId, {
+      amount: '400.00',
+      date: '2025-06-01',
+      referenceMonth: '2025-06-01',
+      categoryId: catId,
+    })
+    await createTransaction(db, userId, debitId, {
+      faturaAccountId: creditId,
+      faturaCycleMonth: '2025-06-01',
+      categoryId: null,
+      name: 'Pagamento fatura jun',
+      amount: '100.00',
+      date: '2025-06-20',
+      referenceMonth: '2025-06-01',
+    })
+    const { getOpenFaturas } = await import('@/lib/queries/fatura')
+    const [fatura] = await getOpenFaturas(userId, '2025-06-01')
+    expect(fatura.paymentMismatches.map((m) => m.cycleMonth)).toEqual(['2025-06-01'])
+  })
+
+  it('total em float não exato (0,10 + 0,20 vs 0,30) não acusa divergência', async () => {
+    const { userId, creditId, debitId, catId } = await setupUser('fq-mismatch-float')
+    await enableFatura(userId, '2025-06-01')
+    for (const amount of ['0.10', '0.20']) {
+      await createTransaction(db, userId, creditId, {
+        amount,
+        date: '2025-06-01',
+        referenceMonth: '2025-06-01',
+        categoryId: catId,
+      })
+    }
+    await createTransaction(db, userId, debitId, {
+      faturaAccountId: creditId,
+      faturaCycleMonth: '2025-06-01',
+      categoryId: null,
+      name: 'Pagamento fatura jun',
+      amount: '0.30',
+      date: '2025-06-20',
+      referenceMonth: '2025-06-01',
+    })
+    const { getOpenFaturas } = await import('@/lib/queries/fatura')
+    const [fatura] = await getOpenFaturas(userId, '2025-06-01')
+    expect(fatura.paymentMismatches).toHaveLength(0)
+  })
+})
+
 // ─── Gastos fixos: alocação por dueDay vs closingDay ─────────────────────────
 // closingDay=10, referenceMonth=jun:
 //   dueDay=5  (< 10)  → ciclo fechado  (10/mai→09/jun, refMonth=jun AND dueDay<10)

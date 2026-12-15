@@ -16,6 +16,12 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { RowActions } from '@/components/ui/row-actions'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  REVEAL_ITEM_FOCUS_CLASS,
+  revealItemProps,
+  useFocusFirstRevealed,
+} from '@/lib/hooks/use-focus-first-revealed'
+import { cn } from '@/lib/utils/cn'
 
 const INITIAL_LIMIT = 10
 
@@ -80,9 +86,11 @@ const rowCls =
 function TransactionRow({
   transaction: t,
   creditAccountIds,
+  revealIndex,
 }: {
   transaction: Transaction
   creditAccountIds: Set<string>
+  revealIndex: number
 }) {
   const [editOpen, setEditOpen] = useState(false)
   const col = t.category
@@ -93,7 +101,7 @@ function TransactionRow({
   const name = isInstallment ? t.name.replace(/ \(\d+\/\d+\)$/, '') : t.name
 
   return (
-    <div className={rowCls}>
+    <div className={cn(rowCls, REVEAL_ITEM_FOCUS_CLASS)} {...revealItemProps(revealIndex)}>
       <div
         // Cores de categoria são tons escuros sobre pastel, feitos para fundo claro:
         // no tema escuro o dot volta para o token (o `!` vence o style inline).
@@ -143,11 +151,11 @@ function TransactionRow({
   )
 }
 
-function IncomeRow({ income }: { income: Income }) {
+function IncomeRow({ income, revealIndex }: { income: Income; revealIndex: number }) {
   const [editOpen, setEditOpen] = useState(false)
 
   return (
-    <div className={rowCls}>
+    <div className={cn(rowCls, REVEAL_ITEM_FOCUS_CLASS)} {...revealItemProps(revealIndex)}>
       <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-positive-subtle text-small font-semibold text-positive-text">
         {income.source.slice(0, 1).toUpperCase()}
       </div>
@@ -192,6 +200,9 @@ export function TransactionList({
   const { mask } = usePrivacyMode()
 
   const feed = buildFeed(transactions, incomes, month)
+  const { containerRef, armFocus } = useFocusFirstRevealed<HTMLDivElement>(
+    showAll ? feed.length : Math.min(feed.length, INITIAL_LIMIT)
+  )
 
   if (feed.length === 0) {
     return (
@@ -209,7 +220,7 @@ export function TransactionList({
   const hiddenCount = feed.length - visible.length
 
   return (
-    <TxList>
+    <TxList ref={containerRef}>
       {groupByDate(visible).map(({ date, items }) => {
         const net = dayNetAmount(items)
         return (
@@ -224,9 +235,10 @@ export function TransactionList({
                   key={item.id}
                   transaction={item.tx}
                   creditAccountIds={creditAccountIds}
+                  revealIndex={visible.indexOf(item)}
                 />
               ) : (
-                <IncomeRow key={item.id} income={item.income} />
+                <IncomeRow key={item.id} income={item.income} revealIndex={visible.indexOf(item)} />
               )
             )}
           </Fragment>
@@ -236,7 +248,10 @@ export function TransactionList({
         <Button
           variant="ghost"
           size="md"
-          onClick={() => setShowAll(true)}
+          onClick={() => {
+            armFocus()
+            setShowAll(true)
+          }}
           className="w-full rounded-none text-small font-semibold text-accent-text"
         >
           Ver as {feed.length} transações de {monthName}
