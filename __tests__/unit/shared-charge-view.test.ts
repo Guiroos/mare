@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { chargesForMonth, statementSummary } from '@/components/share/SharedChargeList'
+import { chargesForMonth } from '@/components/share/SharedChargeList'
+import { statementSummary } from '@/lib/utils/statement-summary'
 import type { OpenChargeForLinking } from '@/lib/queries/debtors'
 
 const charge = (id: string, entryDate: string, amount: number): OpenChargeForLinking => ({
