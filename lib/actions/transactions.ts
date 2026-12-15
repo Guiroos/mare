@@ -35,6 +35,7 @@ import {
 import { referenceMonthSchema } from '@/lib/validations/utils'
 import { getDekForUser } from '@/lib/crypto/keys'
 import { encryptField } from '@/lib/crypto/fields'
+import { splitIntoInstallmentCents } from '@/lib/utils/installments'
 
 export type TransactionSplit = {
   personId: string
@@ -277,7 +278,10 @@ export async function createInstallmentPurchase(data: CreateInstallmentInput) {
   const closingDay = accountRow?.closingDay ?? null
   const purchaseDate = parseDate(data.startDate)
   const baseReferenceMonth = calcBaseReferenceMonth(purchaseDate, closingDay)
-  const installmentAmount = (parseFloat(data.totalAmount) / data.totalInstallments).toFixed(2)
+  const installmentCents = splitIntoInstallmentCents(
+    Math.round(parseFloat(data.totalAmount) * 100),
+    data.totalInstallments
+  )
 
   const dek = await getDekForUser(userId)
 
@@ -303,7 +307,7 @@ export async function createInstallmentPurchase(data: CreateInstallmentInput) {
       return {
         userId,
         name: encryptField(installmentName, dek),
-        amount: encryptField(installmentAmount, dek),
+        amount: encryptField((installmentCents[i] / 100).toFixed(2), dek),
         date: format(date, 'yyyy-MM-dd'),
         referenceMonth: format(refMonth, 'yyyy-MM-dd'),
         categoryId: data.categoryId,
@@ -321,27 +325,26 @@ export async function createInstallmentPurchase(data: CreateInstallmentInput) {
       .returning({ id: transactions.id, installmentNumber: transactions.installmentNumber })
 
     if (splits && splits.length > 0) {
-      // Pre-compute per-installment amounts with last-installment rounding compensation
-      const splitAmounts = splits.map((s) => {
-        const total = parseFloat(s.amount)
-        const perInstallment = parseFloat((total / data.totalInstallments).toFixed(2))
-        const last = parseFloat((total - perInstallment * (data.totalInstallments - 1)).toFixed(2))
-        return { s, perInstallment: perInstallment.toFixed(2), last: last.toFixed(2) }
-      })
-      const lastInstallmentNumber = data.totalInstallments
+      // Mesma regra das parcelas: centavos inteiros, a última absorve o resto
+      const splitAmounts = splits.map((s) => ({
+        s,
+        cents: splitIntoInstallmentCents(
+          Math.round(parseFloat(s.amount) * 100),
+          data.totalInstallments
+        ),
+      }))
       const chargeRows = txRows.flatMap((txRow) => {
         const offset = (txRow.installmentNumber ?? 1) - 1
         const refMonth = addMonths(baseReferenceMonth, offset)
         const date = offset === 0 ? purchaseDate : calcInstallmentDate(refMonth, closingDay)
         const entryDate = format(date, 'yyyy-MM-dd')
         const referenceMonth = format(refMonth, 'yyyy-MM-dd')
-        const isLast = txRow.installmentNumber === lastInstallmentNumber
-        return splitAmounts.map(({ s, perInstallment, last }) => ({
+        return splitAmounts.map(({ s, cents }) => ({
           userId,
           personId: s.personId,
           type: 'charge' as const,
           status: 'open' as const,
-          amount: encryptField(isLast ? last : perInstallment, dek),
+          amount: encryptField((cents[offset] / 100).toFixed(2), dek),
           description: encryptField(
             `${data.name} (${txRow.installmentNumber}/${data.totalInstallments})`,
             dek
@@ -490,13 +493,12 @@ export async function updateInstallmentGroup(data: UpdateInstallmentGroupInput) 
     // Recalculate amounts for all installments, last one absorbs rounding
     const amountUpdates: Record<string, string> = {}
     if (data.newTotalAmount) {
-      const totalCents = Math.round(parseFloat(data.newTotalAmount) * 100)
-      const n = childTransactions.length
-      const baseCents = Math.floor(totalCents / n)
-      const remainderCents = totalCents - baseCents * n
+      const cents = splitIntoInstallmentCents(
+        Math.round(parseFloat(data.newTotalAmount) * 100),
+        childTransactions.length
+      )
       childTransactions.forEach((t, i) => {
-        const cents = baseCents + (i === n - 1 ? remainderCents : 0)
-        amountUpdates[t.id] = (cents / 100).toFixed(2)
+        amountUpdates[t.id] = (cents[i] / 100).toFixed(2)
       })
     }
 
