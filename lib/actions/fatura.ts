@@ -1,13 +1,13 @@
 'use server'
 
-import { eq, isNotNull } from 'drizzle-orm'
+import { and, eq, isNotNull } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { transactions, userSettings } from '@/lib/db/schema'
 import { requireUserId } from '@/lib/auth/require-user'
 import { assertOwnsPaymentAccount } from '@/lib/auth/ownership'
 import { creditModeSchema } from '@/lib/validations/settings'
-import { faturaPaymentActionSchema } from '@/lib/validations/fatura'
+import { faturaPaymentActionSchema, syncFaturaPaymentActionSchema } from '@/lib/validations/fatura'
 import { dateToReferenceMonth, yearMonthToReferenceMonth } from '@/lib/utils/date'
 import { toAmount } from '@/lib/utils/currency'
 import { getFaturaState } from '@/lib/queries/fatura'
@@ -191,6 +191,51 @@ export async function createFaturaPayment(data: unknown): Promise<ActionResult> 
     date: parsed.date,
     referenceMonth,
   })
+
+  revalidatePath('/dashboard')
+  revalidatePath('/panorama')
+
+  return { ok: true, data: undefined }
+}
+
+/**
+ * Regrava o valor do pagamento de um ciclo com o total atual do ciclo. O invariante
+ * "pagamento == total" só é checado na criação; compra lançada/editada/excluída depois
+ * dele deixa o caixa com o valor antigo. Usa `getFaturaState` (mesma fronteira de ciclo
+ * da criação, `fixedExpenseCycleCutoff`) e não uma soma própria.
+ */
+export async function syncFaturaPayment(data: unknown): Promise<ActionResult> {
+  const userId = await requireUserId()
+  const parsed = syncFaturaPaymentActionSchema.parse(data)
+  await assertOwnsPaymentAccount(userId, parsed.faturaAccountId)
+
+  const cycleState = await getFaturaState(userId, parsed.faturaAccountId, parsed.faturaCycleMonth)
+  if (!cycleState || !cycleState.payment) {
+    return {
+      ok: false,
+      code: 'payment_not_found',
+      message: 'Não há pagamento registrado para este ciclo',
+    }
+  }
+  if (cycleState.total <= 0) {
+    return {
+      ok: false,
+      code: 'empty_cycle',
+      message: 'O ciclo não tem mais lançamentos. Exclua o pagamento da fatura.',
+    }
+  }
+
+  const dek = await getDekForUser(userId)
+  await db
+    .update(transactions)
+    .set({ amount: encryptField(cycleState.total.toFixed(2), dek) })
+    .where(
+      and(
+        eq(transactions.id, cycleState.payment.id),
+        eq(transactions.userId, userId),
+        eq(transactions.faturaAccountId, parsed.faturaAccountId)
+      )
+    )
 
   revalidatePath('/dashboard')
   revalidatePath('/panorama')
