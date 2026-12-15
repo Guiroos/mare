@@ -31,7 +31,11 @@ function ShareLinkContent({
     setLoading(true)
     try {
       const result = await generateShareLink(personId)
-      setUrl(result.url)
+      if (!result.ok) {
+        toast.error(result.message)
+        return
+      }
+      setUrl(result.data.url)
       toast.success(rotating ? 'Novo link gerado. O anterior deixou de funcionar.' : 'Link gerado.')
     } catch {
       toast.error('Não foi possível gerar o link. Tente novamente.')
