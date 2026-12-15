@@ -87,6 +87,20 @@ describe('GET /api/export/devedores', () => {
     expect(getAllDebtorEntries).not.toHaveBeenCalled()
   })
 
+  // getAllDebtorEntries não filtra arquivados; a aba/CSV de Saldos precisa listar as
+  // mesmas pessoas, senão a soma por pessoa dos lançamentos não fecha com os saldos.
+  it.each([
+    ['CSV de saldos', '?format=csv&sheet=saldos'],
+    ['XLSX', ''],
+  ])('%s inclui pessoas arquivadas', async (_nome, qs) => {
+    vi.mocked(getPeopleWithBalances).mockResolvedValue(people(1))
+    vi.mocked(getAllDebtorEntries).mockResolvedValue([])
+
+    await GET(new Request(`http://localhost/api/export/devedores${qs}`))
+
+    expect(getPeopleWithBalances).toHaveBeenCalledWith('user-1', { includeArchived: true })
+  })
+
   it('recusa o CSV de saldos quando são as próprias pessoas que passam do teto', async () => {
     vi.mocked(getPeopleWithBalances).mockResolvedValue(people(EXPORT_ROW_LIMIT + 1))
 
