@@ -5,6 +5,7 @@ import { AlertTriangle, CreditCard } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FaturaPaymentDialog } from './FaturaPaymentDialog'
 import { OverdueCycleCard } from './OverdueCycleCard'
+import { PaymentMismatchCard } from './PaymentMismatchCard'
 import { formatCurrency } from '@/lib/utils/currency'
 import { formatCycleRange, formatDate, formatMonthLabel } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
@@ -42,6 +43,10 @@ export function FaturaCard({ data, debitAccounts }: FaturaCardProps) {
           cycle={overdue}
           debitAccounts={debitAccounts}
         />
+      ))}
+
+      {data.paymentMismatches.map((mismatch) => (
+        <PaymentMismatchCard key={mismatch.cycleMonth} account={data.account} cycle={mismatch} />
       ))}
 
       <div

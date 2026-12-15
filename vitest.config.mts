@@ -31,8 +31,22 @@ export default defineConfig({
           functions: 95,
           lines: 95,
         },
+        // lib/utils/installments.ts — divisão de parcelas em centavos (#195); 100% atingido.
+        'lib/utils/installments.ts': {
+          statements: 95,
+          branches: 95,
+          functions: 95,
+          lines: 95,
+        },
         // lib/utils/panorama-totals.ts — totais do Panorama (tabela 12 meses vs. cards YTD); 100% atingido.
         'lib/utils/panorama-totals.ts': {
+          statements: 95,
+          branches: 95,
+          functions: 95,
+          lines: 95,
+        },
+        // lib/utils/goal-projection.ts — projeção de conclusão de metas; todos os ramos cobertos.
+        'lib/utils/goal-projection.ts': {
           statements: 95,
           branches: 95,
           functions: 95,
