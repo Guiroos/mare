@@ -56,7 +56,7 @@ Referenciado por `CLAUDE.md` via `@`. Para o domínio de fatura (regime de cart�
 ## Metas
 
 - `GoalWithProgress` tem dois modos de saldo: vinculado a `investmentType` (total aportes + rendimentos − resgates brutos) vs manual (soma de `goalContributions`)
-- `projectedCompletionYearMonth`: média dos últimos 3 meses de aporte/rendimento; `null` se sem histórico ou meta já atingida
+- `projectedCompletionYearMonth`: soma dos lançamentos dos 3 meses-calendário que terminam no mês atual, dividida por 3 fixo (mês sem lançamento vale 0; `projectGoalCompletion` em `lib/utils/goal-projection.ts`); `null` se a média é <= 0 (sem lançamento na janela) ou a meta já foi atingida
 - `goalContributions.source = 'manual'` — único valor atual; campo reservado para futuras integrações automáticas
 - Assimetria de FK: `investmentTypes.goalId` e `trips.goalId` são `ON DELETE SET NULL`; `goalContributions.goalId` é `ON DELETE CASCADE`
 
