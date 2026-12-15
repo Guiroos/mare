@@ -2,6 +2,11 @@
 
 import { useState, useTransition } from 'react'
 import { Archive, ArchiveRestore, ChevronDown } from 'lucide-react'
+import {
+  REVEAL_ITEM_FOCUS_CLASS,
+  revealItemProps,
+  useFocusFirstRevealed,
+} from '@/lib/hooks/use-focus-first-revealed'
 import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import {
   formatMonthAbbr,
@@ -56,6 +61,7 @@ function AccordionItem({ balance, totalPatrimony }: { balance: Balance; totalPat
     ? latestEntries
     : latestEntries.slice(0, INITIAL_MONTH_LIMIT)
   const hiddenMonthsCount = latestEntries.length - visibleEntries.length
+  const { containerRef, armFocus } = useFocusFirstRevealed<HTMLDivElement>(visibleEntries.length)
 
   const maturityDays = balance.maturityDate ? daysUntil(balance.maturityDate) : null
   const isExpired = maturityDays !== null && maturityDays < 0 && balance.currentBalance > 0
@@ -195,13 +201,14 @@ function AccordionItem({ balance, totalPatrimony }: { balance: Balance; totalPat
 
       {/* Months list */}
       {isOpen && balance.entries.length > 0 && (
-        <div className="border-t border-border bg-bg-subtle">
-          {visibleEntries.map((entry) => {
+        <div ref={containerRef} className="border-t border-border bg-bg-subtle">
+          {visibleEntries.map((entry, index) => {
             const isPending = entry.referenceMonth === balance.pendingReferenceMonth
             return (
               <div
                 key={entry.id}
-                className={`flex items-center gap-2.5 border-b border-border px-4 py-2.5 last:border-b-0 ${isPending ? 'bg-warning-subtle' : ''}`}
+                {...revealItemProps(index)}
+                className={`flex items-center gap-2.5 border-b border-border px-4 py-2.5 last:border-b-0 ${REVEAL_ITEM_FOCUS_CLASS} ${isPending ? 'bg-warning-subtle' : ''}`}
               >
                 {/* Month label */}
                 <span
@@ -253,7 +260,10 @@ function AccordionItem({ balance, totalPatrimony }: { balance: Balance; totalPat
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => setExpandedMonths(true)}
+              onClick={() => {
+                armFocus()
+                setExpandedMonths(true)
+              }}
               className="h-auto w-full rounded-none border-t border-border bg-accent-subtle px-4 py-2.5 text-accent-text hover:bg-accent-subtle hover:text-accent-text hover:opacity-90"
             >
               Ver mais {hiddenMonthsCount}{' '}

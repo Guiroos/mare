@@ -24,6 +24,11 @@ import {
 import { DEFAULT_INVESTMENT_TYPE_BG_COLOR, DEFAULT_INVESTMENT_TYPE_COLOR } from '@/lib/utils/color'
 import { toast } from 'sonner'
 import {
+  REVEAL_ITEM_FOCUS_CLASS,
+  revealItemProps,
+  useFocusFirstRevealed,
+} from '@/lib/hooks/use-focus-first-revealed'
+import {
   INITIAL_MONTH_LIMIT,
   MaturityBadge,
   typeInitials,
@@ -70,6 +75,7 @@ export function InvestmentTypeCard({ balance }: Props) {
   const latestEntries = entries.slice().reverse()
   const visibleEntries = showAllMonths ? latestEntries : latestEntries.slice(0, INITIAL_MONTH_LIMIT)
   const hiddenMonthsCount = latestEntries.length - visibleEntries.length
+  const { containerRef, armFocus } = useFocusFirstRevealed<HTMLTableElement>(visibleEntries.length)
 
   const handleArchive = () => {
     startTransition(async () => {
@@ -168,7 +174,7 @@ export function InvestmentTypeCard({ balance }: Props) {
 
         {/* Balance */}
         <div className="flex flex-col items-end gap-0.5">
-          <span className="text-label text-text-tertiary">Saldo atual</span>
+          <span className="text-label uppercase text-text-tertiary">Saldo atual</span>
           <span className="text-h2 tabular-nums">
             <SensitiveAmount value={balance.currentBalance} />
           </span>
@@ -198,7 +204,7 @@ export function InvestmentTypeCard({ balance }: Props) {
 
       {/* Months table */}
       {entries.length > 0 && (
-        <table className="w-full table-fixed border-collapse">
+        <table ref={containerRef} className="w-full table-fixed border-collapse">
           <colgroup>
             <col className="w-44" />
             <col className="w-40" />
@@ -208,24 +214,25 @@ export function InvestmentTypeCard({ balance }: Props) {
           </colgroup>
           <thead>
             <tr className="border-b border-border bg-bg-subtle">
-              <th className="px-5 py-2 text-left text-label text-text-tertiary">Mês</th>
-              <th className="whitespace-nowrap px-5 py-2 text-right text-label text-text-tertiary">
+              <th className="px-5 py-2 text-left text-label uppercase text-text-tertiary">Mês</th>
+              <th className="whitespace-nowrap px-5 py-2 text-right text-label uppercase text-text-tertiary">
                 Aporte
               </th>
-              <th className="whitespace-nowrap px-5 py-2 text-right text-label text-text-tertiary">
+              <th className="whitespace-nowrap px-5 py-2 text-right text-label uppercase text-text-tertiary">
                 Rendimento
               </th>
-              <th className="px-5 py-2 text-left text-label text-text-tertiary">Nota</th>
+              <th className="px-5 py-2 text-left text-label uppercase text-text-tertiary">Nota</th>
               <th className="px-5 py-2" />
             </tr>
           </thead>
           <tbody>
-            {visibleEntries.map((entry) => {
+            {visibleEntries.map((entry, index) => {
               const isPending = entry.referenceMonth === balance.pendingReferenceMonth
               return (
                 <tr
                   key={entry.id}
-                  className={`group border-t border-border ${
+                  {...revealItemProps(index)}
+                  className={`group border-t border-border ${REVEAL_ITEM_FOCUS_CLASS} ${
                     isPending ? 'bg-warning-subtle' : 'hover:bg-bg-subtle'
                   }`}
                 >
@@ -284,7 +291,10 @@ export function InvestmentTypeCard({ balance }: Props) {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => setShowAllMonths(true)}
+                    onClick={() => {
+                      armFocus()
+                      setShowAllMonths(true)
+                    }}
                     className="h-auto w-full rounded-none bg-accent-subtle px-5 py-2.5 text-accent-text hover:bg-accent-subtle hover:text-accent-text hover:opacity-90"
                   >
                     Ver mais {hiddenMonthsCount}{' '}

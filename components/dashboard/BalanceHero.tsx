@@ -58,7 +58,7 @@ export function BalanceHero({ label, totalIncomes, totalOutflows, balance, daysL
       />
 
       <div className="relative min-w-0 flex-1 basis-72">
-        <p className="text-label text-white">{label}</p>
+        <p className="text-label uppercase text-white">{label}</p>
         <p className="mt-2.5 text-display tabular-nums lg:text-hero">
           {balance < 0 && '− '}
           <SensitiveAmount value={Math.abs(balance)} />
