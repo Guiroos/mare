@@ -5,6 +5,7 @@ import { CheckCircle, Scale, TrendingDown, TrendingUp } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils/currency'
 import { formatDate, formatMonthName } from '@/lib/utils/date'
 import { DebtEntryDetail } from '@/lib/queries/debtors'
+import { debtDisplayDelta } from '@/lib/utils/debt-sign'
 import { deleteDebtEntry } from '@/lib/actions/debtors'
 import { Badge } from '@/components/ui/badge'
 import { Chip } from '@/components/ui/chip'
@@ -163,7 +164,7 @@ function EntryRow({
               : 'text-negative'
         )}
       >
-        {isAdjustment ? (entry.amount < 0 ? '−' : '+') : entry.type === 'payment' ? '+' : '-'}
+        {debtDisplayDelta(entry) < 0 ? '-' : '+'}
         {formatCurrency(Math.abs(entry.amount))}
       </span>
 
@@ -218,7 +219,7 @@ export function DebtEntryList({ entries, personId }: Props) {
       groups.push(group)
     }
     group.entries.push(entry)
-    group.netTotal += entry.type === 'payment' ? entry.amount : -entry.amount
+    group.netTotal += debtDisplayDelta(entry)
   }
 
   return (
