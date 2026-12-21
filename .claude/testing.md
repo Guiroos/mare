@@ -13,7 +13,7 @@ Referenciado por `CLAUDE.md` via `@`. Cobre a configuração de testes de integr
 
 ## Setup do neon-testing
 
-- **API atual**: `makeNeonTesting` importado de `neon-testing` (não `neonTestingSetup` de `neon-testing/vitest` — esse export não existe na versão ≥ 2.x)
+- **API atual (v3+)**: `makeNeonTesting` importado de `neon-testing/vitest` — a raiz do pacote não exporta nada desde a 3.0 (o pacote virou ESM-only com subpaths `./vitest`, `./bun`, `./core`); na 2.x era `neon-testing`
 - **`neon-testing/vite` é ESM-only**: importar o plugin no `vitest.integration.config.mts` falha com `[plugin: externalize-deps] Failed to resolve "neon-testing/vite"` porque o bundler do projeto é CJS; substituir por `setupFiles` com `dotenv.config({ path: '.env.local' })` em `__tests__/integration/env-setup.ts`
 - **`autoCloseWebSockets: true` obrigatório**: quando usando `Pool` de `@neondatabase/serverless`, omitir essa opção faz o cleanup do branch falhar silenciosamente com conexões WebSocket abertas
 - **`parentBranchId` obrigatório**: sem ele, neon-testing clona do branch default do projeto (prod); sempre passar `NEON_PARENT_BRANCH_ID` apontando para o branch dev — o ID fica em console.neon.tech → Branches
