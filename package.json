@@ -59,7 +59,10 @@
   },
   "overrides": {
     "form-data": "4.0.6",
-    "@auth/core": "0.41.3"
+    "@auth/core": "0.41.3",
+    "neon-testing": {
+      "@neondatabase/serverless": "$@neondatabase/serverless"
+    }
   },
   "devDependencies": {
     "@serwist/cli": "9.6.0",
