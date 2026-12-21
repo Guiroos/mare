@@ -46,15 +46,16 @@ export const nullishNonNegativeAmountSchema = z
   .nullish()
   .refine((v) => !v || (!isNaN(parseFloat(v)) && parseFloat(v) >= 0), 'Valor inválido')
 
+// ano >= 2000: <input type="date"> já emite 0001, 0020... enquanto o ano está sendo digitado
 export const dateSchema = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida')
+  .regex(/^[2-9]\d{3}-\d{2}-\d{2}$/, 'Data inválida')
   .refine((v) => !isNaN(Date.parse(v + 'T12:00:00')), 'Data inválida')
 
-export const yearMonthSchema = z.string().regex(/^\d{4}-\d{2}$/, 'Mês inválido')
+export const yearMonthSchema = z.string().regex(/^[2-9]\d{3}-\d{2}$/, 'Mês inválido')
 
 export const referenceMonthSchema = z
   .string()
-  .regex(/^\d{4}-\d{2}-01$/, 'Mês de referência inválido')
+  .regex(/^[2-9]\d{3}-\d{2}-01$/, 'Mês de referência inválido')
 
 export const shareTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'Link inválido')
