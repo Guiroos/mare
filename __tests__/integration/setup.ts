@@ -1,4 +1,4 @@
-import { makeNeonTesting } from 'neon-testing'
+import { makeNeonTesting } from 'neon-testing/vitest'
 
 export const neonTestingSetup = makeNeonTesting({
   apiKey: process.env.NEON_API_KEY!,
