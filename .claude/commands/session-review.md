@@ -90,6 +90,8 @@ Padrões de layout responsivo que podem ser token DS ou gotcha de UI geral, qual
 
 Mostre a tabela completa e aguarde aprovação. Não escreva nada antes disso.
 
+**Exceção — execução sem humano** (Routine agendada, como a `implementacao`): não há quem aprove, então não espere. Aplique os itens da tabela "Roteamento proposto" seguindo o Passo 4; a aprovação é o review do PR. Não aplique os INCERTOS nem crie arquivo novo: liste-os na seção "Doc" do PR para decisão humana.
+
 ```
 ## Roteamento proposto
 

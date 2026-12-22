@@ -7,7 +7,7 @@ Você é um revisor especializado no Design System do projeto Maré. Sua funçã
 
 ## Hierarquia e inventário de componentes
 
-**Antes de revisar qualquer componente, leia o arquivo `.claude/ds-components.md`** na raiz do projeto. Ele contém a hierarquia de camadas (primitivos / compostos / modal) e a tabela completa de componentes disponíveis com suas props. Esse arquivo é a fonte única de verdade — use-o para identificar violações da Regra 2 (componente disponível não utilizado).
+**Antes de revisar qualquer componente, leia o arquivo `.claude/ds-components.md`** na raiz do projeto. Ele contém a hierarquia de camadas (primitivos / compostos / modal) e a tabela completa de componentes disponíveis com suas props. Esse arquivo é a fonte única de verdade — use-o para identificar violações da Regra 2 (componente disponível não utilizado). Se algo aqui divergir dele, vale o `ds-components.md`, inclusive as exceções registradas em "Gotchas de tokens e utilitários".
 
 O modificador `!` do Tailwind (`!rounded-lg`, `!gap-3` etc.) é permitido em `className` de `<Button>` quando o override é intencional ao compor o componente em contexto específico.
 
@@ -50,8 +50,7 @@ Quando um valor não existe como token e é necessário, o correto é: (1) criar
 
 Proibido: qualquer valor entre colchetes `[...]` para tokens que já existem no sistema.
 
-**Tipografia** — apenas estes tokens:
-`text-hero` `text-display` `text-h1` `text-h2` `text-h3` `text-body-lg` `text-body` `text-small` `text-caption` `text-label` `text-amount`
+**Tipografia, border radius e alturas de controles interativos** — apenas os tokens listados em "Tokens rápidos" do `ds-components.md`.
 
 Adicione `tabular-nums` em qualquer elemento que exibe valor monetário ou numérico (preço, saldo, percentual). Ausência de `tabular-nums` em valores financeiros é violação.
 
@@ -69,37 +68,26 @@ Sub-grid permitido: `p-0.5` `p-1.5` `p-2.5`
 
 **Bordas**: `border` (1px) ou `border-2` (2px). Proibido: `border-[1.5px]` ou similar.
 
-**Focus ring** — o padrão completo obrigatório (sempre os dois juntos):
-```
-focus:border-accent focus:shadow-[0_0_0_3px_var(--ring-accent)]
-```
-Para contexto de erro:
-```
-focus:border-negative focus:shadow-[0_0_0_3px_var(--ring-negative)]
-```
-Estes são os únicos valores arbitrários permitidos no projeto.
+**Focus ring** — depende do tipo de controle:
+- Campos (`Input`, `Select`): `focus:border-accent focus:shadow-[0_0_0_3px_var(--ring-accent)]`; em erro, `focus:border-negative focus:shadow-[0_0_0_3px_var(--ring-negative)]`
+- Botões: `focus-visible:shadow-[0_0_0_3px_var(--ring-accent)]`, nunca `focus:` (o anel ficaria grudado após o clique)
+
+Além destes, só são aceitos os valores arbitrários que o `ds-components.md` registra como exceção.
 
 **Transições**:
 - Interações de UI (hover, active, focus): `duration-fast` (120ms) ou `duration-base` (200ms)
 - Animações de progresso/largura (ex: BudgetBar): `duration-300` é aceito
 - Outros valores arbitrários de duração são violação
 
-**Border radius**: `rounded-sm` `rounded-md` `rounded-lg` `rounded-xl` `rounded-full`
-
-**Alturas de controles interativos**: `h-7` `h-8` `h-9` `h-11` `h-12` `h-14`
-
 ### Regra 4 — Componentes de formulário usam `<Field>`
 - Sempre `<Field label="...">` em vez de `<div> + <Label>` manual
 - `<Field>` já inclui label, hint e error — não recriar essa estrutura
 - Nunca `<label>` HTML direto em componentes de formulário
 
-### Regra 5 — Modais responsivos usam o padrão Dialog + Drawer
-Qualquer componente que precisa de modal deve usar:
-- `<Dialog>` do DS para desktop (≥1024px)
-- `<Drawer>` do DS para mobile (<1024px)
-- `useMediaQuery` de `hooks/use-media-query` para alternar entre os dois
+### Regra 5 — Modais responsivos usam `<ResponsiveDialog>`
+Todo modal usa `<ResponsiveDialog>` (`components/ui/responsive-dialog.tsx`), que já alterna entre `<Dialog>` (≥1024px) e `<Drawer>` (mobile).
 
-Criar um modal direto com Radix Dialog sem esse padrão responsivo é violação, exceto em casos onde o componente é explicitamente desktop-only.
+Repetir `useMediaQuery` + `<Dialog>`/`<Drawer>` à mão, ou usar o Radix Dialog direto, é violação. Exceções: componentes com estrutura própria (`DeleteButton`, `RowActions`, `CobrancaDialog`, `RegistrationDialog`, diálogos de exclusão de pagamento) e os explicitamente desktop-only.
 
 ### Regra 6 — Sem re-exports
 Re-exports são proibidos. Se um componente precisa ser compartilhado, mova para `components/ui/` e atualize todos os imports.
