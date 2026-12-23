@@ -59,7 +59,7 @@ Radix UI + primitivos.
 
 | Arquivo              | Componente(s)                   | Props / Uso                                                                       |
 | -------------------- | ------------------------------- | --------------------------------------------------------------------------------- |
-| `button.tsx`         | `Button`                        | Variantes: `primary` `secondary` `outline` `ghost` `danger` `positive` `surface`; Tamanhos: `lg` `md` `sm` `xs` `icon` |
+| `button.tsx`         | `Button`                        | Variantes: `primary` `secondary` `outline` `ghost` `danger` `positive` `warning` `surface`; Tamanhos: `lg` `md` `sm` `xs` `icon` |
 | `badge.tsx`          | `Badge`                         | Variantes: `positive` `negative` `accent` `warning` `muted`                      |
 | `chip.tsx`           | `Chip`                          | Toggle com prop `active`                                                         |
 | `input.tsx`          | `Input`                         | Prop `error` disponível; exporta `inputBase` e `inputErrorCls`                   |
@@ -75,7 +75,7 @@ Radix UI + primitivos.
 | `progress.tsx`       | `Progress`                      | Props: `value` `max` `indicatorClassName`; `className` dimensiona o container (ex: `h-1.5`, `w-12 lg:w-20 flex-shrink-0`); sem `aria-label`/`aria-labelledby` a barra é decorativa (`aria-hidden`, sem `role`); com nome vira `progressbar` com `aria-valuenow` limitado a `[0, max]` |
 | `budget-bar.tsx`     | `BudgetBar`                     | Props: `current` `target` `label` `tone` (`ok`/`warn`/`over`/`accent`) `hint`    |
 | `segment.tsx`        | `Segment`                       | Props: `options` `value` `onChange`; cada opção aceita `activeClassName` para cor ativa por item |
-| `summary-card.tsx`   | `SummaryCard`                   | Props: `variant` (`balance`/`positive`/`negative`) `label` `amount` `footer` `icon` |
+| `summary-card.tsx`   | `SummaryCard`                   | Props: `variant` (`balance`/`positive`/`negative`) `label` `amount` `footer` `icon` — `amount`/`footer` são `ReactNode`: em tela autenticada passar `<SensitiveAmount>`; a página pública `/e/[token]` passa string |
 | `empty-state.tsx`    | `EmptyState`                    | Props: `icon` `title` `description` `action` `boxed`; `action?: ReactNode` — sempre passar `<Button>` diretamente (nunca objeto `{ label, onClick }`) |
 | `section.tsx`        | `Section`                       | Props: `title` `action` `badge` (colado ao título) `size` (`sm` label caixa-alta, default / `lg` `text-h3`, usado no dashboard) `id` (âncora) — renderiza `<section>` |
 | `page-header.tsx`    | `PageHeader`                    | Props: `title` `description` — cabeçalho de página                               |

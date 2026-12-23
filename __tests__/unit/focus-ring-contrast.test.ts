@@ -169,8 +169,7 @@ describe('cores semânticas sólidas — contraste WCAG 1.4.3', () => {
   })
 
   // --accent/--positive/--negative/--warning também são usados como FUNDO com
-  // texto claro por cima (Button primary/positive/danger:hover, botões
-  // !bg-warning !text-text-inverse) — o token sólido puxa os dois papéis em
+  // texto claro por cima (Button primary/positive/warning/danger:hover) — o token sólido puxa os dois papéis em
   // direções opostas, e textContrast() acima assume dois tokens de CSS, não
   // um par cor-fixa x token. Composto manualmente aqui.
   //
@@ -186,6 +185,7 @@ describe('cores semânticas sólidas — contraste WCAG 1.4.3', () => {
   it.each([
     ['escuro', 'accent', darkBlock],
     ['claro', 'warning', rootBlock],
+    ['escuro', 'warning', darkBlock],
     ['escuro', 'positive', darkBlock],
     ['claro', 'positive', rootBlock],
     ['escuro', 'negative', darkBlock],
@@ -194,6 +194,8 @@ describe('cores semânticas sólidas — contraste WCAG 1.4.3', () => {
     ['claro', 'accent-hover', rootBlock],
     ['escuro', 'positive-hover', darkBlock],
     ['claro', 'positive-hover', rootBlock],
+    ['escuro', 'warning-hover', darkBlock],
+    ['claro', 'warning-hover', rootBlock],
   ] as const)('%s: --text-inverse sobre --%s (fundo) atinge >= 4.5:1', (_theme, bgToken, block) => {
     const inverse = solidRgb(block, 'text-inverse')
     const bg = solidRgb(block, bgToken)

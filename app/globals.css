@@ -61,10 +61,11 @@
 
     /* Warning */
     /* --warning era oklch(72%): 2,50:1 como texto sobre --bg-surface, e
-       2,40:1 sob --text-inverse nos botões !bg-warning (issue #76). 55%
+       2,40:1 sob --text-inverse no Button warning (issue #76). 55%
        alcança 4,89:1 e 4,68:1 respectivamente — valor claro específico, não
        herdado pelo .dark (que mantém o 72% original, redefinido lá). */
     --warning: oklch(55% 0.14 75);
+    --warning-hover: oklch(49% 0.14 75);
     --warning-subtle: oklch(96% 0.04 75);
     --warning-text: oklch(42% 0.12 70);
 
@@ -187,6 +188,7 @@
        valor e cairia de 7,28:1 para 3,73:1. 72% é o valor claro original,
        agora redeclarado explicitamente em vez de herdado por acidente. */
     --warning: oklch(72% 0.14 75);
+    --warning-hover: oklch(78% 0.14 75);
     --warning-subtle: oklch(20% 0.07 75);
     --warning-text: oklch(76% 0.1 70);
 

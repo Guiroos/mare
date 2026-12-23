@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { FaturaPaymentDialog } from './FaturaPaymentDialog'
 import { OverdueCycleCard } from './OverdueCycleCard'
 import { PaymentMismatchCard } from './PaymentMismatchCard'
-import { formatCurrency } from '@/lib/utils/currency'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { formatCycleRange, formatDate, formatMonthLabel } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import type { OpenFatura } from '@/lib/queries/fatura'
@@ -80,7 +80,7 @@ export function FaturaCard({ data, debitAccounts }: FaturaCardProps) {
               isAlert ? 'text-warning' : 'text-text-primary'
             )}
           >
-            {formatCurrency(cycle.total)}
+            <SensitiveAmount value={cycle.total} />
           </span>
         </div>
 
@@ -96,12 +96,7 @@ export function FaturaCard({ data, debitAccounts }: FaturaCardProps) {
           </span>
 
           {isAlert && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="!bg-warning !text-text-inverse"
-              onClick={() => setDialogOpen(true)}
-            >
+            <Button size="sm" variant="warning" onClick={() => setDialogOpen(true)}>
               Registrar pagamento
             </Button>
           )}

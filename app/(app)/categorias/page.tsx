@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { auth } from '@/lib/auth'
 import { getCategoriesWithGroups } from '@/lib/queries/categories'
-import { formatCurrency } from '@/lib/utils/currency'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { GroupDialog } from '@/components/categorias/GroupDialog'
 import { CategoryDialog } from '@/components/categorias/CategoryDialog'
 import { DeleteButton } from '@/components/ui/delete-button'
@@ -64,7 +64,8 @@ export default async function CategoriasPage() {
                         <div className="flex items-center gap-2">
                           {totalBudget > 0 && (
                             <span className="text-caption tabular-nums text-text-secondary">
-                              {formatCurrency(totalBudget)}/mês
+                              <SensitiveAmount value={totalBudget} />
+                              /mês
                             </span>
                           )}
                           <GroupDialog mode="edit" group={{ id: group.id, name: group.name }} />
@@ -89,7 +90,7 @@ export default async function CategoriasPage() {
                           <div className="flex items-center gap-2">
                             {cat.defaultBudget ? (
                               <span className="text-caption tabular-nums text-text-secondary">
-                                {formatCurrency(Number(cat.defaultBudget))}
+                                <SensitiveAmount value={Number(cat.defaultBudget)} />
                               </span>
                             ) : (
                               <span className="text-caption text-text-secondary opacity-50">

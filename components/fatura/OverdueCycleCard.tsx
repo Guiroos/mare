@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FaturaPaymentDialog } from './FaturaPaymentDialog'
-import { formatCurrency } from '@/lib/utils/currency'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { formatCycleRange, formatMonthLabel } from '@/lib/utils/date'
 import type { HistoricalUnpaidCycle, OpenFatura } from '@/lib/queries/fatura'
 
@@ -35,18 +35,13 @@ export function OverdueCycleCard({ account, cycle, debitAccounts }: OverdueCycle
             {formatCycleRange(cycle.cycleStart, cycle.cycleEnd)}
           </span>
           <span className="text-amount tabular-nums leading-none text-warning">
-            {formatCurrency(cycle.total)}
+            <SensitiveAmount value={cycle.total} />
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
           <span className="text-caption text-text-tertiary">Fatura em atraso</span>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="!bg-warning !text-text-inverse"
-            onClick={() => setDialogOpen(true)}
-          >
+          <Button size="sm" variant="warning" onClick={() => setDialogOpen(true)}>
             Registrar pagamento
           </Button>
         </div>

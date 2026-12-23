@@ -83,6 +83,7 @@ const config: Config = {
         },
         warning: {
           DEFAULT: 'var(--warning)',
+          hover: 'var(--warning-hover)',
           subtle: 'var(--warning-subtle)',
           text: 'var(--warning-text)',
         },

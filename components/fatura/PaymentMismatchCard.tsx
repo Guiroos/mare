@@ -5,7 +5,7 @@ import { AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { syncFaturaPayment } from '@/lib/actions/fatura'
-import { formatCurrency } from '@/lib/utils/currency'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { formatCycleRange, formatMonthLabel } from '@/lib/utils/date'
 import type { OpenFatura, PaymentMismatchCycle } from '@/lib/queries/fatura'
 
@@ -53,21 +53,21 @@ export function PaymentMismatchCard({ account, cycle }: PaymentMismatchCardProps
           {formatCycleRange(cycle.cycleStart, cycle.cycleEnd)}
         </span>
         <span className="text-amount tabular-nums leading-none text-warning">
-          {formatCurrency(cycle.total)}
+          <SensitiveAmount value={cycle.total} />
         </span>
       </div>
 
       <div className="flex items-center justify-between gap-4">
         <span className="text-caption text-text-tertiary">
+          Pago <SensitiveAmount value={cycle.paymentAmount} />
           {isEmpty
-            ? `Pago ${formatCurrency(cycle.paymentAmount)}, mas o ciclo não tem mais lançamentos — exclua o pagamento`
-            : `Pago ${formatCurrency(cycle.paymentAmount)} · valor mudou depois do pagamento`}
+            ? ', mas o ciclo não tem mais lançamentos — exclua o pagamento'
+            : ' · valor mudou depois do pagamento'}
         </span>
         {!isEmpty && (
           <Button
             size="sm"
-            variant="ghost"
-            className="!bg-warning !text-text-inverse"
+            variant="warning"
             aria-disabled={isPending}
             aria-busy={isPending}
             onClick={handleSync}
