@@ -35,7 +35,14 @@ export function maskValue(value: number, isPrivate: boolean): string {
 
 export function usePrivacyMode() {
   const { isPrivate, toggle } = useContext(ctx)
-  return { isPrivate, toggle, mask: (value: number) => maskValue(value, isPrivate) }
+  return {
+    isPrivate,
+    toggle,
+    mask: (value: number) => maskValue(value, isPrivate),
+    /** Versão mascarada de um formatador compacto (eixo de gráfico, valor abreviado). */
+    maskFormat: (format: (value: number) => string) => (value: number) =>
+      isPrivate ? '••••' : format(value),
+  }
 }
 
 export function PrivacyModeProvider({ children }: { children: ReactNode }) {

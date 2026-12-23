@@ -11,11 +11,14 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { formatMonthShort } from '@/lib/utils/date'
-import { formatAxisCurrency, formatCurrency } from '@/lib/utils/currency'
+import { usePrivacyMode } from '@/components/providers/PrivacyMode'
+import { formatAxisCurrency } from '@/lib/utils/currency'
+import { AXIS_TICK, TOOLTIP_THEME } from './chart-theme'
 
 type DataPoint = { month: string; total: number; aporte?: number }
 
 export function PatrimonyChart({ data }: { data: DataPoint[] }) {
+  const { mask, maskFormat } = usePrivacyMode()
   if (data.length === 0) {
     return (
       <div className="flex h-40 items-center justify-center text-small text-text-secondary">
@@ -41,22 +44,20 @@ export function PatrimonyChart({ data }: { data: DataPoint[] }) {
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-        <XAxis dataKey="month" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+        <XAxis dataKey="month" tick={AXIS_TICK} tickLine={false} axisLine={false} />
         <YAxis
-          tickFormatter={formatAxisCurrency}
-          tick={{ fontSize: 12 }}
+          tickFormatter={maskFormat(formatAxisCurrency)}
+          tick={AXIS_TICK}
           tickLine={false}
           axisLine={false}
-          width={56}
+          width={64}
         />
         <Tooltip
-          formatter={(value: number, name: string) => {
-            if (name === '__fill__') return ['', '']
-            return [
-              formatCurrency(value),
-              name === 'total' ? 'Patrimônio total' : 'Capital alocado',
-            ]
-          }}
+          {...TOOLTIP_THEME}
+          formatter={(value: number, name: string) => [
+            mask(value),
+            name === 'total' ? 'Patrimônio total' : 'Capital alocado',
+          ]}
           labelFormatter={(label) => `Mês: ${label}`}
         />
         {hasAporte && (
@@ -67,13 +68,13 @@ export function PatrimonyChart({ data }: { data: DataPoint[] }) {
             strokeDasharray="4 4"
             dot={false}
             activeDot={{ r: 3 }}
-            className="stroke-text-tertiary"
+            stroke="var(--text-tertiary)"
           />
         )}
         <Area
           type="monotone"
           dataKey="total"
-          name="__fill__"
+          tooltipType="none"
           stroke="none"
           fill="url(#patrimonyAreaFill)"
           isAnimationActive={false}
@@ -84,7 +85,7 @@ export function PatrimonyChart({ data }: { data: DataPoint[] }) {
           strokeWidth={2.2}
           dot={false}
           activeDot={{ r: 4 }}
-          className="stroke-accent"
+          stroke="var(--accent)"
         />
       </ComposedChart>
     </ResponsiveContainer>

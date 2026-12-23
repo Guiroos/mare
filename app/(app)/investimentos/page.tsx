@@ -21,6 +21,7 @@ import { WithdrawalTable } from '@/components/investimentos/WithdrawalTable'
 import { PageHeader } from '@/components/ui/page-header'
 import { PageLayout } from '@/components/ui/page-layout'
 import { ArchivedFilterChip } from '@/components/investimentos/ArchivedFilterChip'
+import { Card } from '@/components/ui/card'
 
 export default async function InvestimentosPage({
   searchParams,
@@ -170,7 +171,7 @@ export default async function InvestimentosPage({
 
       {/* ── Evolução do patrimônio ─────────────────────────────────────────── */}
       {!showArchived && timeline.length > 1 && (
-        <section className="overflow-hidden rounded-lg border border-border bg-bg-surface shadow-sm">
+        <Card as="section" className="overflow-hidden">
           <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:gap-0">
             <div>
               <span className="text-label uppercase text-text-tertiary">
@@ -192,11 +193,11 @@ export default async function InvestimentosPage({
           <div className="px-5 py-4">
             <PatrimonyChart data={timeline} />
           </div>
-        </section>
+        </Card>
       )}
 
       {/* ── Resgates ───────────────────────────────────────────────────────── */}
-      <section className="overflow-hidden rounded-lg border border-border bg-bg-surface shadow-sm">
+      <Card as="section" className="overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4">
           <span className="whitespace-nowrap text-label uppercase text-text-tertiary">
             Resgates<span className="hidden sm:inline"> · últimos 6 meses</span>
@@ -212,7 +213,7 @@ export default async function InvestimentosPage({
             investmentTypeOptions={investmentTypeOptions}
           />
         )}
-      </section>
+      </Card>
     </PageLayout>
   )
 }

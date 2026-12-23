@@ -10,6 +10,7 @@ import { ContributionDialog } from '@/components/metas/ContributionDialog'
 import { DeleteButton } from '@/components/ui/delete-button'
 import { deleteGoal, deleteGoalContribution } from '@/lib/actions/goals'
 import { formatMonthName, referenceMonthToYearMonth } from '@/lib/utils/date'
+import { Card } from '@/components/ui/card'
 
 type Contribution = {
   id: string
@@ -48,7 +49,7 @@ export function MetasList({
       {goals.map((goal) => {
         const isComplete = goal.progress >= 100
         return (
-          <div key={goal.id} className="rounded-xl border bg-bg-surface">
+          <Card key={goal.id}>
             {/* Header */}
             <div className="px-4 pb-3 pt-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -152,7 +153,7 @@ export function MetasList({
                 </div>
               </>
             )}
-          </div>
+          </Card>
         )
       })}
     </div>

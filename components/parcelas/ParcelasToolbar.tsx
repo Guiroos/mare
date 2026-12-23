@@ -10,7 +10,7 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 import { InstallmentGroupCard } from './InstallmentGroupCard'
-import { formatCurrency } from '@/lib/utils/currency'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 
 type Group = {
   id: string
@@ -121,7 +121,8 @@ export function ParcelasToolbar({ groups }: { groups: Group[] }) {
         <p className="text-label uppercase text-text-tertiary">Parcelas ativas</p>
         <p className="text-caption text-text-tertiary">
           <span className="font-semibold tabular-nums text-text-primary">
-            {formatCurrency(totalMensal)}/mês
+            <SensitiveAmount value={totalMensal} />
+            /mês
           </span>
           {' · '}
           <span className="tabular-nums">{filtered.length}</span>{' '}

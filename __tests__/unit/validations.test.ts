@@ -182,6 +182,21 @@ describe('referenceMonthSchema', () => {
   })
 })
 
+describe('ano mínimo nas validações de data', () => {
+  // <input type="date"> emite 0001, 0020, 0202 enquanto o ano está sendo digitado
+  it.each(['0001', '0020', '0202', '1999'])('rejeita o ano %s', (year) => {
+    expect(dateSchema.safeParse(`${year}-11-01`).success).toBe(false)
+    expect(yearMonthSchema.safeParse(`${year}-11`).success).toBe(false)
+    expect(referenceMonthSchema.safeParse(`${year}-11-01`).success).toBe(false)
+  })
+
+  it('aceita a partir de 2000', () => {
+    expect(dateSchema.safeParse('2000-01-01').success).toBe(true)
+    expect(yearMonthSchema.safeParse('2000-01').success).toBe(true)
+    expect(referenceMonthSchema.safeParse('2000-01-01').success).toBe(true)
+  })
+})
+
 // ─── formatZodErrors ──────────────────────────────────────────────────────────
 
 describe('formatZodErrors', () => {

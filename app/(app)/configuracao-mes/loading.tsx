@@ -7,8 +7,8 @@ export default function Loading() {
         <div className="h-8 w-48 animate-pulse rounded-md bg-bg-subtle" />
         <div className="h-5 w-64 animate-pulse rounded-md bg-bg-subtle" />
       </div>
-      <div className="h-40 animate-pulse rounded-xl bg-bg-subtle" />
-      <div className="h-40 animate-pulse rounded-xl bg-bg-subtle" />
+      <div className="h-40 animate-pulse rounded-lg bg-bg-subtle" />
+      <div className="h-40 animate-pulse rounded-lg bg-bg-subtle" />
     </PageLayout>
   )
 }

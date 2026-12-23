@@ -13,6 +13,9 @@ interface SegmentProps<T extends string = string> {
   value?: T
   onChange?: (v: T) => void
   className?: string
+  /** Injetado pelo `<Field>`, que dá ao rótulo o id `${id}-label` */
+  id?: string
+  'aria-describedby'?: string
 }
 
 export function Segment<T extends string>({
@@ -20,12 +23,19 @@ export function Segment<T extends string>({
   value,
   onChange,
   className = '',
+  id,
+  'aria-describedby': ariaDescribedBy,
 }: SegmentProps<T>) {
   const [internal, setInternal] = useState<T>(options[0]?.value)
   const active = value ?? internal
 
   return (
     <div
+      id={id}
+      role={id && 'group'}
+      // <label for> não nomeia <div>: o grupo aponta de volta para o rótulo
+      aria-labelledby={id && `${id}-label`}
+      aria-describedby={ariaDescribedBy}
       className={cn(
         'inline-flex gap-0.5 rounded-md border border-border bg-bg-subtle p-1',
         className

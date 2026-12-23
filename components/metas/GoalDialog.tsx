@@ -60,7 +60,7 @@ export function GoalDialog(props: Props) {
     const targetAmount = (fd.get('targetAmount') as string).trim()
     const targetDate = (fd.get('targetDate') as string).trim() || null
 
-    const result = goalSchema.safeParse({ name, targetAmount })
+    const result = goalSchema.safeParse({ name, targetAmount, targetDate })
     if (!result.success) {
       setErrors(formatZodErrors(result.error))
       return
@@ -72,7 +72,7 @@ export function GoalDialog(props: Props) {
         await upsertGoal({
           name: result.data.name,
           targetAmount: result.data.targetAmount,
-          targetDate,
+          targetDate: result.data.targetDate,
           investmentTypeId: investmentTypeId === 'none' ? null : investmentTypeId || null,
           existingId: props.mode === 'edit' ? props.goal.id : undefined,
         })
@@ -104,11 +104,12 @@ export function GoalDialog(props: Props) {
           required
         />
       </Field>
-      <Field label="Prazo">
+      <Field label="Prazo" error={errors.targetDate}>
         <Input
           name="targetDate"
           type="date"
           defaultValue={props.mode === 'edit' && props.goal.targetDate ? props.goal.targetDate : ''}
+          error={!!errors.targetDate}
         />
       </Field>
       {props.investmentTypes.length > 0 && (

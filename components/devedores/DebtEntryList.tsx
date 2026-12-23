@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { CheckCircle, Scale, TrendingDown, TrendingUp } from 'lucide-react'
-import { formatCurrency } from '@/lib/utils/currency'
+import { SensitiveAmount, usePrivacyMode } from '@/components/providers/PrivacyMode'
 import { formatDate, formatMonthName } from '@/lib/utils/date'
 import { DebtEntryDetail } from '@/lib/queries/debtors'
 import { debtDisplayDelta } from '@/lib/utils/debt-sign'
@@ -16,6 +16,7 @@ import { SettleChargeDialog } from './SettleChargeDialog'
 import { EditEntryDialog } from './EditEntryDialog'
 import { cn } from '@/lib/utils/cn'
 import { toast } from 'sonner'
+import { Card } from '@/components/ui/card'
 
 type FilterType = 'all' | 'charge' | 'payment'
 
@@ -25,11 +26,12 @@ type Props = {
 }
 
 function formatSettledChargesSummary(
-  charges: Array<{ id: string; description: string; amount: number }>
+  charges: Array<{ id: string; description: string; amount: number }>,
+  mask: (value: number) => string
 ): string {
   const shown = charges.slice(0, 2)
   const rest = charges.length - shown.length
-  const parts = shown.map((c) => `${c.description} (${formatCurrency(c.amount)})`)
+  const parts = shown.map((c) => `${c.description} (${mask(c.amount)})`)
   if (rest > 0) parts.push(`+${rest}`)
   return parts.join(', ')
 }
@@ -47,6 +49,7 @@ function EntryRow({
   onSettle: (entry: DebtEntryDetail) => void
   onEdit: (entry: DebtEntryDetail) => void
 }) {
+  const { mask } = usePrivacyMode()
   const isSettled = entry.status === 'settled'
   const isOpenCharge = entry.type === 'charge' && (entry.status === 'open' || entry.status === null)
   const isPaymentWithSettled = entry.type === 'payment' && entry.settledCharges.length > 0
@@ -144,7 +147,7 @@ function EntryRow({
             <>
               <span className="shrink-0 text-caption text-text-tertiary">·</span>
               <span className="truncate text-caption text-text-tertiary">
-                Quitou: {formatSettledChargesSummary(entry.settledCharges)}
+                Quitou: {formatSettledChargesSummary(entry.settledCharges, mask)}
               </span>
             </>
           )}
@@ -165,7 +168,7 @@ function EntryRow({
         )}
       >
         {debtDisplayDelta(entry) < 0 ? '-' : '+'}
-        {formatCurrency(Math.abs(entry.amount))}
+        <SensitiveAmount value={Math.abs(entry.amount)} />
       </span>
 
       <RowActions
@@ -260,10 +263,10 @@ export function DebtEntryList({ entries, personId }: Props) {
                   )}
                 >
                   {group.netTotal > 0 ? '+' : group.netTotal < 0 ? '-' : ''}
-                  {formatCurrency(Math.abs(group.netTotal))}
+                  <SensitiveAmount value={Math.abs(group.netTotal)} />
                 </span>
               </div>
-              <div className="divide-y divide-border overflow-hidden rounded-xl border bg-bg-surface">
+              <Card className="divide-y divide-border overflow-hidden">
                 {group.entries.map((entry) => (
                   <EntryRow
                     key={entry.id}
@@ -274,7 +277,7 @@ export function DebtEntryList({ entries, personId }: Props) {
                     onEdit={setEditEntry}
                   />
                 ))}
-              </div>
+              </Card>
             </div>
           ))}
         </div>

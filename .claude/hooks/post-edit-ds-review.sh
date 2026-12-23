@@ -16,5 +16,5 @@ if echo "$file_path" | grep -qE '(components/marketing/|app/\(marketing\)/)'; th
 fi
 
 rel=$(echo "$file_path" | sed "s|$(pwd)/||")
-echo "Componente modificado: $rel — execute o agente ds-reviewer para verificar conformidade com o DS Maré."
+echo "Componente modificado: $rel — ao terminar todas as edições, execute o agente ds-reviewer uma única vez, com todos os componentes alterados (não a cada arquivo)."
 exit 2

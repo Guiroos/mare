@@ -1,9 +1,11 @@
 'use client'
 
-import { formatCurrency } from '@/lib/utils/currency'
+import type { ReactNode } from 'react'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { formatDate } from '@/lib/utils/date'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils/cn'
+import { Card } from '@/components/ui/card'
 
 type Summary = {
   balance: number
@@ -19,7 +21,7 @@ type Props = {
   hasEntries: boolean
 }
 
-function MetricCard({ label, value }: { label: string; value: string }) {
+function MetricCard({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
       <span className="text-caption text-text-secondary">{label}</span>
@@ -44,12 +46,12 @@ export function DebtorDetailSummary({ summary, hasEntries }: Props) {
     balance > 0 ? 'text-negative' : balance < 0 ? 'text-positive' : 'text-text-tertiary'
 
   return (
-    <div className="rounded-xl border bg-bg-surface shadow-sm">
+    <Card>
       <div className="flex items-start justify-between gap-4 px-4 pb-3 pt-4">
         <div>
           <p className="text-caption text-text-secondary">Saldo atual</p>
           <p className={cn('text-h2 font-semibold tabular-nums', balanceColor)}>
-            {formatCurrency(Math.abs(balance))}
+            <SensitiveAmount value={Math.abs(balance)} />
           </p>
         </div>
         {badgeLabel && <Badge variant={badgeVariant}>{badgeLabel}</Badge>}
@@ -57,14 +59,14 @@ export function DebtorDetailSummary({ summary, hasEntries }: Props) {
 
       {hasEntries && (
         <div className="grid grid-cols-3 gap-2 border-t px-4 py-3">
-          <MetricCard label="Total cobrado" value={formatCurrency(totalCharged)} />
-          <MetricCard label="Total recebido" value={formatCurrency(totalPaid)} />
+          <MetricCard label="Total cobrado" value={<SensitiveAmount value={totalCharged} />} />
+          <MetricCard label="Total recebido" value={<SensitiveAmount value={totalPaid} />} />
           <MetricCard
             label="Último movimento"
             value={lastMovement ? formatDate(lastMovement) : '—'}
           />
         </div>
       )}
-    </div>
+    </Card>
   )
 }

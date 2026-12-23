@@ -4,7 +4,7 @@ import { getCategoriesWithBudgets, getCreditAccounts } from '@/lib/queries/categ
 import { getMonthFixedExpenses, getMonthTransactions } from '@/lib/queries/dashboard'
 import { getUserCreditMode, isFaturaMonth } from '@/lib/queries/fatura'
 import { getUserAutoRollover } from '@/lib/queries/settings'
-import { formatCurrency, toAmount } from '@/lib/utils/currency'
+import { toAmount } from '@/lib/utils/currency'
 import {
   currentYearMonth,
   normalizeYearMonthParam,
@@ -12,6 +12,7 @@ import {
   prevMonth,
   todayParts,
 } from '@/lib/utils/date'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { MonthSelector } from '@/components/dashboard/MonthSelector'
 import { FixedExpenseList } from '@/components/dashboard/FixedExpenseList'
 import { BudgetOverrideDialog } from '@/components/configuracao-mes/BudgetOverrideDialog'
@@ -24,6 +25,7 @@ import { Section } from '@/components/ui/section'
 import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
 import { cn } from '@/lib/utils/cn'
+import { Card } from '@/components/ui/card'
 
 export default async function ConfiguracaoMesPage({
   searchParams,
@@ -94,7 +96,7 @@ export default async function ConfiguracaoMesPage({
         ) : (
           <div className="space-y-3">
             {categoriesWithBudgets.map((group) => (
-              <div key={group.id} className="rounded-xl border bg-bg-surface">
+              <Card key={group.id}>
                 <div className="border-b px-4 py-2.5">
                   <span className="text-body font-semibold">{group.name}</span>
                 </div>
@@ -116,7 +118,7 @@ export default async function ConfiguracaoMesPage({
                                 hasOverride ? 'text-accent' : 'text-text-secondary'
                               )}
                             >
-                              {formatCurrency(effective)}
+                              <SensitiveAmount value={effective} />
                             </span>
                           ) : (
                             <span className="text-caption text-text-secondary opacity-50">
@@ -140,7 +142,7 @@ export default async function ConfiguracaoMesPage({
                     )
                   })}
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         )}
@@ -166,9 +168,9 @@ export default async function ConfiguracaoMesPage({
 
       {/* ─── Automação ──────────────────────────────────────────────────── */}
       <Section title="Automação">
-        <div className="rounded-xl border bg-bg-surface px-4 py-4">
+        <Card padding="sm">
           <AutoRolloverSwitch initialEnabled={autoRollover} />
-        </div>
+        </Card>
       </Section>
 
       {/* ─── Parcelas neste mês ─────────────────────────────────────────── */}
@@ -176,7 +178,7 @@ export default async function ConfiguracaoMesPage({
         {installments.length === 0 ? (
           <EmptyState title="Nenhuma parcela neste mês." />
         ) : (
-          <div className="divide-y rounded-xl border bg-bg-surface">
+          <Card className="divide-y">
             {installments.map((t) => (
               <div key={t.id} className="flex items-center justify-between px-4 py-3">
                 <div className="min-w-0 flex-1">
@@ -193,11 +195,11 @@ export default async function ConfiguracaoMesPage({
                   </div>
                 </div>
                 <span className="shrink-0 text-body font-semibold text-negative">
-                  {formatCurrency(toAmount(t.amount))}
+                  <SensitiveAmount value={toAmount(t.amount)} />
                 </span>
               </div>
             ))}
-          </div>
+          </Card>
         )}
       </Section>
     </PageLayout>
@@ -212,23 +214,27 @@ function CommittedSummary({
   totalInstallments: number
 }) {
   return (
-    <div className="rounded-xl border bg-bg-surface px-5 py-4">
+    <Card className="px-5 py-4">
       <div className="flex flex-wrap gap-x-8 gap-y-3">
         <div>
           <p className="text-caption text-text-secondary">Gastos fixos</p>
-          <p className="text-h3 font-semibold tabular-nums">{formatCurrency(totalFixed)}</p>
+          <p className="text-h3 font-semibold tabular-nums">
+            <SensitiveAmount value={totalFixed} />
+          </p>
         </div>
         <div>
           <p className="text-caption text-text-secondary">Parcelas</p>
-          <p className="text-h3 font-semibold tabular-nums">{formatCurrency(totalInstallments)}</p>
+          <p className="text-h3 font-semibold tabular-nums">
+            <SensitiveAmount value={totalInstallments} />
+          </p>
         </div>
         <div>
           <p className="text-caption text-text-secondary">Total comprometido</p>
           <p className="text-h2 font-bold tabular-nums text-negative">
-            {formatCurrency(totalFixed + totalInstallments)}
+            <SensitiveAmount value={totalFixed + totalInstallments} />
           </p>
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

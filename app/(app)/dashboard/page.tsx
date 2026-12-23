@@ -29,6 +29,7 @@ import { Button } from '@/components/ui/button'
 import { DashboardFAB } from '@/components/dashboard/DashboardFAB'
 import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { ExportButton } from '@/components/export/ExportButton'
+import { Card } from '@/components/ui/card'
 
 const sectionLinkCls = 'text-small font-semibold text-accent-text hover:underline'
 
@@ -185,10 +186,7 @@ export default async function DashboardPage({
                   <FaturaCard key={fatura.account.id} data={fatura} debitAccounts={debitAccounts} />
                 ))}
                 {unconfiguredCreditAccounts.map((account) => (
-                  <div
-                    key={account.id}
-                    className="relative flex flex-col gap-3 overflow-hidden rounded-lg border border-border bg-bg-surface p-5 shadow-sm before:absolute before:left-0 before:right-0 before:top-0 before:h-1 before:rounded-t-lg before:bg-warning before:content-['']"
-                  >
+                  <Card key={account.id} padding="md" bar="warning" className="flex flex-col gap-3">
                     <span className="text-caption font-medium text-text-secondary">
                       {account.name}
                     </span>
@@ -199,7 +197,7 @@ export default async function DashboardPage({
                       </Link>{' '}
                       para incluí-lo no regime de fatura.
                     </p>
-                  </div>
+                  </Card>
                 ))}
               </div>
             </Section>

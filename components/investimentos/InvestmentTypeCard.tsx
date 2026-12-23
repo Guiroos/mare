@@ -34,6 +34,7 @@ import {
   typeInitials,
   type Balance,
 } from '@/components/investimentos/shared'
+import { Card } from '@/components/ui/card'
 
 type Props = {
   balance: Balance
@@ -117,12 +118,12 @@ export function InvestmentTypeCard({ balance }: Props) {
       : undefined
 
   return (
-    <article className="overflow-hidden rounded-lg border border-border bg-bg-surface shadow-sm">
+    <Card as="article" className="overflow-hidden">
       {/* Header */}
       <header className="group flex items-center gap-4 border-b border-border px-5 py-4">
-        {/* Avatar */}
+        {/* Avatar — a cor do tipo é tom escuro sobre pastel; no tema escuro volta ao token */}
         <div
-          className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md text-small font-semibold ${balance.archived ? 'opacity-50' : ''}`}
+          className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md text-small font-semibold dark:!bg-accent-subtle dark:!text-accent-text ${balance.archived ? 'opacity-50' : ''}`}
           style={{ background: color.bg, color: color.fg }}
         >
           {initials}
@@ -358,6 +359,6 @@ export function InvestmentTypeCard({ balance }: Props) {
           )}
         </div>
       </div>
-    </article>
+    </Card>
   )
 }

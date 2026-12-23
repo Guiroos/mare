@@ -1,5 +1,6 @@
 import { ReactNode } from 'react'
 import { cn } from '@/lib/utils/cn'
+import { Card } from '@/components/ui/card'
 
 interface EmptyStateProps {
   icon?: ReactNode
@@ -39,7 +40,7 @@ export function EmptyState({
   )
 
   if (boxed) {
-    return <div className="rounded-lg border border-border bg-bg-surface shadow-sm">{body}</div>
+    return <Card>{body}</Card>
   }
 
   return body

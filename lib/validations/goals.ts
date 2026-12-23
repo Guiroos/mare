@@ -10,6 +10,7 @@ import {
 export const goalSchema = z.object({
   name: z.string().min(1, 'Nome é obrigatório').max(200),
   targetAmount: positiveAmountSchema,
+  targetDate: dateSchema.optional().nullable(),
 })
 
 // client forms send YYYY-MM from <input type="month">
