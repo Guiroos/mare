@@ -292,3 +292,58 @@ describe('collectHistoricoItems — recorte de precisão', () => {
     expect(fevereiro.find((i) => i.name === 'Condomínio')?.date).toBe('2025-02-28')
   })
 })
+
+describe('collectHistoricoItems — recorte do ciclo do cartão (#152)', () => {
+  it('com contas + 3 tipos de saída, só o gasto do cartão volta; débito, entrada, aporte e resgate ficam fora', async () => {
+    const { id: u } = await createUser(db, `ciclo-${Date.now()}`)
+    const { id: cartao } = await createAccount(db, u, { type: 'credit', closingDay: 8 })
+    const { id: debito } = await createAccount(db, u, { name: 'Débito' })
+    const grupo = await createCategoryGroup(db, u)
+    const { id: cat } = await createCategory(db, u, grupo.id)
+
+    await createTransaction(db, u, cartao, {
+      categoryId: cat,
+      date: '2026-10-20',
+      referenceMonth: '2026-11-01',
+    })
+    await createTransaction(db, u, debito, {
+      categoryId: cat,
+      date: '2026-10-21',
+      referenceMonth: '2026-10-01',
+    })
+    await createIncome(db, u, { source: 'Salário', referenceMonth: '2026-11-01' })
+    const { id: tipo } = await createInvestmentType(db, u, { name: 'Tesouro' })
+    await db.insert(schema.investments).values({
+      userId: u,
+      investmentTypeId: tipo,
+      amount: '500.00',
+      referenceMonth: '2026-11-01',
+    })
+    await db.insert(schema.investmentWithdrawals).values({
+      userId: u,
+      investmentTypeId: tipo,
+      amount: '100.00',
+      date: '2026-10-25',
+      destination: 'income',
+    })
+
+    const { collectHistoricoItems } = await import('@/lib/queries/historico')
+    const base = { de: '2026-10-08', ate: '2026-11-07', categorias: [], q: '', cursor: null }
+
+    // Só `contas` não basta: entrada/aporte/resgate não olham a conta.
+    const soConta = await collectHistoricoItems(u, {
+      ...base,
+      tipos: [...ALL_TIPOS],
+      contas: [cartao],
+    })
+    expect(soConta.some((i) => i.kind === 'entrada' || i.kind === 'investimento')).toBe(true)
+
+    const ciclo = await collectHistoricoItems(u, {
+      ...base,
+      tipos: ['saida_avulsa', 'saida_fixa', 'saida_parcelada'],
+      contas: [cartao],
+    })
+    expect(ciclo).toHaveLength(1)
+    expect(ciclo[0].kind).toBe('saida_avulsa')
+  })
+})

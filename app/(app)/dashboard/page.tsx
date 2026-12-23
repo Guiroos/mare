@@ -13,7 +13,12 @@ import {
   lastDayOfYearMonth,
   formatMonthName,
 } from '@/lib/utils/date'
-import { ALL_TIPOS, buildHistoricoUrl, type TipoKind } from '@/lib/utils/historico-params'
+import type { TipoKind } from '@/lib/utils/historico-params'
+import {
+  dashboardExportHref,
+  dashboardHistoricoHref,
+  dashboardRecorte,
+} from '@/lib/utils/dashboard-recorte'
 import { MonthSelector } from '@/components/dashboard/MonthSelector'
 import { BalanceHero } from '@/components/dashboard/BalanceHero'
 import { CycleHero } from '@/components/dashboard/CycleHero'
@@ -89,13 +94,17 @@ export default async function DashboardPage({
   // "outubro de 2026" → "outubro": o ano já está no seletor logo acima.
   const monthName = formatMonthName(month).split(' de ')[0]
 
-  // Em visão de ciclo de fatura a tela mostra o ciclo, não o mês de calendário —
+  // Em visão de ciclo de fatura a tela mostra o ciclo do cartão, não o mês de calendário —
   // o recorte exportado (e os links para o Histórico) têm de seguir a tela.
-  const range = cycleRange
-    ? { de: cycleRange.start, ate: cycleRange.end }
-    : { de: `${month}-01`, ate: lastDay }
-  const historicoUrl = (tipos: TipoKind[] = [...ALL_TIPOS]) =>
-    buildHistoricoUrl({ ...range, tipos, categorias: [], contas: [], q: '', cursor: null })
+  const recorte = dashboardRecorte({
+    month,
+    lastDay,
+    cycle: cycleRange,
+    accountId: activeAccount?.id ?? null,
+  })
+  // "Entradas" é sempre do mês: o dia 1º do mês cai dentro do ciclo e o link mostra as entradas
+  // do mês por decisão registrada em domain.md § Dashboard.
+  const entradasUrl = (tipos: TipoKind[]) => dashboardHistoricoHref(recorte, tipos)
 
   // Contas "via fatura" neste mês — derivado do predicado que getDashboardData já
   // aplicou (mês >= faturaActiveFrom), nunca de isFaturaMode (modo do usuário).
@@ -133,11 +142,11 @@ export default async function DashboardPage({
               items={[
                 {
                   label: 'Excel (.xlsx)',
-                  href: `/api/export/extrato?de=${range.de}&ate=${range.ate}`,
+                  href: dashboardExportHref(recorte),
                 },
                 {
                   label: 'CSV',
-                  href: `/api/export/extrato?de=${range.de}&ate=${range.ate}&format=csv`,
+                  href: dashboardExportHref(recorte, 'csv'),
                 },
                 { label: 'PDF', soon: true },
               ]}
@@ -276,7 +285,7 @@ export default async function DashboardPage({
           {
             label: 'Entradas',
             value: <SensitiveAmount value={totalIncomes} />,
-            href: historicoUrl(['entrada']),
+            href: entradasUrl(['entrada']),
           },
           {
             label: 'Investimentos',
@@ -287,8 +296,8 @@ export default async function DashboardPage({
             label: 'Histórico',
             // Sem contagem: o Histórico filtra pela data da compra e o dashboard pelo mês de
             // referência — parcela de cartão com fechamento cai em meses diferentes (#203).
-            value: 'Todas as movimentações',
-            href: historicoUrl(),
+            value: isCycleView ? 'Gastos do cartão no ciclo' : 'Todas as movimentações',
+            href: dashboardHistoricoHref(recorte),
           },
         ]}
       />
