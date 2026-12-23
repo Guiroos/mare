@@ -269,8 +269,10 @@ export async function getDashboardData(
     groupProgress,
     transactions: monthTransactions,
     fixedExpenses: fixedExpenseList,
-    // Diz se o crédito ficou fora do saldo e do orçamento deste mês — o mesmo predicado
-    // usado acima, exposto para a page derivar as contas "via fatura" sem reexpressá-lo.
+    // Predicado por MÊS (isFaturaMonth + ao menos uma conta de crédito), exposto para a page
+    // derivar as contas "via fatura" sem reexpressá-lo. Os totais acima filtram por linha
+    // (piso do primeiro ciclo, #98): no mês anterior à ativação excluem mais do que este
+    // campo marca, e o selo/pendência dessas linhas não o acompanha.
     // transactions/fixedExpenses continuam com os itens de crédito (selo "via fatura").
     creditFilteredFromBudget: shouldFilterCredit,
     incomes: incomeList,

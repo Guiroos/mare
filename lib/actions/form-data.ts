@@ -48,8 +48,10 @@ export async function getRegistrationFormData() {
   // Total aportado por tipo — base do capital de um resgate por rolagem
   const investmentCapitals = Object.fromEntries(balances.map((b) => [b.id, b.totalAmount]))
 
-  // Cartões cuja compra não move o saldo do mês: mesmo predicado de getDashboardData
-  // (mês sob fatura e ao menos uma conta de crédito). Vazio fora do regime.
+  // Cartões cuja compra não move o saldo do mês: predicado por mês de getDashboardData
+  // (`creditFilteredFromBudget`: mês sob fatura e ao menos uma conta de crédito). No mês
+  // anterior à ativação os totais excluem mais linhas do que isto marca (#98). Vazio fora
+  // do regime.
   const viaFaturaAccountIds = isFaturaMonth(month, faturaCtx)
     ? (faturaCtx?.creditAccountIds ?? [])
     : []
