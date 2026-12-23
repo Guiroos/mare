@@ -125,7 +125,10 @@ export function DebtChargeDialog({ personId, transactions, open: openProp, onOpe
         />
       </Field>
       {transactions && (
-        <Field label="Transação de origem">
+        <Field
+          label="Transação de origem"
+          hint="Exibindo transações dos últimos 6 meses. Para transações mais antigas, registre a cobrança sem vínculo."
+        >
           <Select
             value={sourceTxId ?? NO_TX}
             onValueChange={(v) => setSourceTxId(v === NO_TX ? null : v)}
@@ -142,10 +145,6 @@ export function DebtChargeDialog({ personId, transactions, open: openProp, onOpe
               ))}
             </SelectContent>
           </Select>
-          <p className="mt-1 text-caption text-text-tertiary">
-            Exibindo transações dos últimos 6 meses. Para transações mais antigas, registre a
-            cobrança sem vínculo.
-          </p>
         </Field>
       )}
       <Field label="Observações" error={errors.notes}>
