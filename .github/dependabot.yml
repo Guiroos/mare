@@ -9,6 +9,13 @@ updates:
       # fim do tailwind.config.ts JS), não patch de segurança — ver issue #211.
       - dependency-name: 'tailwindcss'
         update-types: ['version-update:semver-major']
+      # neon-testing 3.0.2 declara peer `vitest: ^3 || ^4`: com o 5 o `npm ci`
+      # passa, mas o `npm install` estoura ERESOLVE (PR #284). Remover os dois
+      # quando o neon-testing aceitar vitest 5.
+      - dependency-name: 'vitest'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitest/*'
+        update-types: ['version-update:semver-major']
     groups:
       # @serwist/next fixa serwist/@serwist/* em versão exata e tem
       # @serwist/cli como peer: a família precisa mover junto.
