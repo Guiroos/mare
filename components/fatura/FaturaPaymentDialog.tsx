@@ -77,18 +77,23 @@ export function FaturaPaymentDialog({
     if (!valid) return
 
     startTransition(async () => {
-      const result = await createFaturaPayment({
-        faturaAccountId: accountId,
-        faturaCycleMonth: cycle.cycleMonth,
-        sourceAccountId,
-        amount: cycle.total.toString(),
-        date,
-      })
-      if (result.ok) {
-        handleOpenChange(false)
-        toast.success('Pagamento registrado')
-      } else {
-        toast.error(result.message)
+      try {
+        const result = await createFaturaPayment({
+          faturaAccountId: accountId,
+          faturaCycleMonth: cycle.cycleMonth,
+          sourceAccountId,
+          amount: cycle.total.toString(),
+          date,
+        })
+        if (result.ok) {
+          handleOpenChange(false)
+          toast.success('Pagamento registrado')
+        } else {
+          toast.error(result.message)
+        }
+      } catch (err) {
+        console.error(err)
+        toast.error('Não foi possível registrar o pagamento. Tente novamente.')
       }
     })
   }

@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils/cn'
 import { updateFeedbackStatus } from '@/lib/actions/admin'
 
@@ -26,7 +27,12 @@ export function FeedbackStatusSelect({ id, currentStatus }: { id: string; curren
       value={currentStatus}
       onValueChange={(value) => {
         startTransition(async () => {
-          await updateFeedbackStatus(id, value)
+          try {
+            await updateFeedbackStatus(id, value)
+          } catch (err) {
+            console.error(err)
+            toast.error('Não foi possível atualizar. Tente novamente.')
+          }
         })
       }}
     >

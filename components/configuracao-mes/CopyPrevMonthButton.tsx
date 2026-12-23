@@ -18,11 +18,16 @@ export function CopyPrevMonthButton({ referenceMonth, prevReferenceMonth }: Prop
     if (isPending) return
     setMessage('')
     startTransition(async () => {
-      const result = await copyBudgetOverridesFromPrevMonth(referenceMonth, prevReferenceMonth)
-      if (result.copied === 0) {
-        setMessage('Nenhum override no mês anterior.')
-      } else {
-        setMessage(`${result.copied} orçamento(s) copiado(s).`)
+      try {
+        const result = await copyBudgetOverridesFromPrevMonth(referenceMonth, prevReferenceMonth)
+        if (result.copied === 0) {
+          setMessage('Nenhum override no mês anterior.')
+        } else {
+          setMessage(`${result.copied} orçamento(s) copiado(s).`)
+        }
+      } catch (err) {
+        console.error(err)
+        setMessage('Não foi possível copiar. Tente novamente.')
       }
     })
   }
