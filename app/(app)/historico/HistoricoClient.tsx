@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition, Fragment } from 'react'
+import { toast } from 'sonner'
 import { fetchMoreHistorico } from '@/lib/actions/historico'
 import { TxList, TxGroupHeader } from '@/components/ui/tx-list'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -180,10 +181,15 @@ export function HistoricoClient({
     if (!cursor || isPending) return
     armFocus()
     startTransition(async () => {
-      const result = await fetchMoreHistorico({ ...params, cursor })
-      setItems((prev) => [...prev, ...result.items])
-      setHasMore(result.hasMore)
-      setCursor(result.nextCursor)
+      try {
+        const result = await fetchMoreHistorico({ ...params, cursor })
+        setItems((prev) => [...prev, ...result.items])
+        setHasMore(result.hasMore)
+        setCursor(result.nextCursor)
+      } catch (err) {
+        console.error(err)
+        toast.error('Não foi possível carregar mais. Tente novamente.')
+      }
     })
   }
 

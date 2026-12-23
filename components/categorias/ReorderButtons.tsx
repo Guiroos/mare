@@ -2,6 +2,7 @@
 
 import { useTransition } from 'react'
 import { ChevronUp, ChevronDown } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { reorderCategoryGroups } from '@/lib/actions/categories'
 
@@ -20,7 +21,14 @@ export function ReorderButtons({ groupId, allGroupIds }: Props) {
     const newOrder = [...allGroupIds]
     const swapIndex = direction === 'up' ? index - 1 : index + 1
     ;[newOrder[index], newOrder[swapIndex]] = [newOrder[swapIndex], newOrder[index]]
-    startTransition(() => reorderCategoryGroups(newOrder))
+    startTransition(async () => {
+      try {
+        await reorderCategoryGroups(newOrder)
+      } catch (err) {
+        console.error(err)
+        toast.error('Não foi possível reordenar. Tente novamente.')
+      }
+    })
   }
 
   return (

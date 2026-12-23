@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { RowActions } from '@/components/ui/row-actions'
 import { cn } from '@/lib/utils/cn'
 import { Check } from 'lucide-react'
+import { toast } from 'sonner'
 
 type FixedExpense = {
   id: string
@@ -64,7 +65,12 @@ function FixedExpenseRow({
 
   const toggle = () => {
     startTransition(async () => {
-      await toggleFixedExpensePaid(e.id, !e.paid)
+      try {
+        await toggleFixedExpensePaid(e.id, !e.paid)
+      } catch (err) {
+        console.error(err)
+        toast.error('Não foi possível atualizar. Tente novamente.')
+      }
     })
   }
 
