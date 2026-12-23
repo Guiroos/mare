@@ -16,6 +16,7 @@ import { SettleChargeDialog } from './SettleChargeDialog'
 import { EditEntryDialog } from './EditEntryDialog'
 import { cn } from '@/lib/utils/cn'
 import { toast } from 'sonner'
+import { Card } from '@/components/ui/card'
 
 type FilterType = 'all' | 'charge' | 'payment'
 
@@ -265,7 +266,7 @@ export function DebtEntryList({ entries, personId }: Props) {
                   <SensitiveAmount value={Math.abs(group.netTotal)} />
                 </span>
               </div>
-              <div className="divide-y divide-border overflow-hidden rounded-xl border bg-bg-surface">
+              <Card className="divide-y divide-border overflow-hidden">
                 {group.entries.map((entry) => (
                   <EntryRow
                     key={entry.id}
@@ -276,7 +277,7 @@ export function DebtEntryList({ entries, personId }: Props) {
                     onEdit={setEditEntry}
                   />
                 ))}
-              </div>
+              </Card>
             </div>
           ))}
         </div>

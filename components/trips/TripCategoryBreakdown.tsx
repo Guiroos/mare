@@ -1,4 +1,5 @@
 import { SensitiveAmount } from '@/components/providers/PrivacyMode'
+import { Card } from '@/components/ui/card'
 
 type CategoryAmount = {
   categoryId: string
@@ -12,7 +13,7 @@ export function TripCategoryBreakdown({ categories }: { categories: CategoryAmou
   const total = categories.reduce((s, c) => s + c.amount, 0)
 
   return (
-    <div className="space-y-2 rounded-lg border border-border bg-bg-surface p-5 shadow-sm">
+    <Card padding="md" className="space-y-2">
       {categories.map((c) => {
         const pct = total > 0 ? (c.amount / total) * 100 : 0
         return (
@@ -29,6 +30,6 @@ export function TripCategoryBreakdown({ categories }: { categories: CategoryAmou
           </div>
         )
       })}
-    </div>
+    </Card>
   )
 }

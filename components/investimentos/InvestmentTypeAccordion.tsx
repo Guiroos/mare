@@ -33,6 +33,7 @@ import {
   typeInitials,
   type Balance,
 } from '@/components/investimentos/shared'
+import { Card } from '@/components/ui/card'
 
 type Props = {
   balances: Balance[]
@@ -101,7 +102,7 @@ function AccordionItem({ balance, totalPatrimony }: { balance: Balance; totalPat
       : undefined
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-bg-surface">
+    <Card className="overflow-hidden">
       {/* Accordion header — tap to toggle */}
       <button
         type="button"
@@ -324,7 +325,7 @@ function AccordionItem({ balance, totalPatrimony }: { balance: Balance; totalPat
           </div>
         </div>
       )}
-    </div>
+    </Card>
   )
 }
 

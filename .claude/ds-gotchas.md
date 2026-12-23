@@ -15,7 +15,7 @@
 
 - `Dialog` (`max-h-[calc(100dvh-2rem)]`) e menus flutuantes (`max-h-[var(--radix-…-content-available-height)]`): ver "Dialog e Drawer" e "Select, menus e listas"
 - Seletores de filho `[&>svg]:h-N [&>svg]:w-N [&>svg]:text-*` para estilizar SVGs filhos sem exigir que callers os estilizem — aceitos como funcionais (mesmo padrão de `[&>span]:line-clamp-1`); não são violação da Regra 3
-- Painel decorativo com texto branco nos **dois** temas (ex: `BalanceHero`): o gradiente parte do accent do tema **claro** fixo (`oklch(50% 0.14 230)`), não de `var(--accent)` — no escuro o token sobe para 58% e o branco por cima cai abaixo de 4,5:1; `--text-inverse` também não serve (quase preto no escuro, reprova contra a ponta de 45% do gradiente). O texto é branco **opaco** (`white/80`/`white/85` reprovavam nos rótulos de 11–13px) e o realce radial claro entra no cálculo (pior caso: parada mais clara ⊕ realce ≤ 0,08 ≥ 4,5:1); gate em `focus-ring-contrast.test.ts`. É a exceção `style={{}}` + `oklch` da Regra 3
+- `HeroPanel` (painel com texto branco nos **dois** temas): o gradiente azul parte do accent do tema **claro** fixo (`oklch(50% 0.14 230)`), não de `var(--accent)` — no escuro o token sobe para 58% e o branco por cima cai abaixo de 4,5:1; `--text-inverse` também não serve (quase preto no escuro, reprova contra a ponta de 45% do gradiente). A decoração clara entra no cálculo (parada mais clara ⊕ decoração ≥ 4,5:1), então em `blue` o texto é branco **opaco** (`white/80`/`white/85` reprovavam nos rótulos de 11–13px) e em `navy` a opacidade mínima é 90%. Paradas sempre entre 0% e 100%, senão o gate mede uma cor que não aparece. Gate em `focus-ring-contrast.test.ts`; tela nova com hero entra na lista de lá. É a exceção `style={{}}` + `oklch` da Regra 3; nenhuma tela escreve gradiente de hero próprio
 
 ## Layout e composição
 
@@ -24,7 +24,7 @@
 - Accordion header com badge + valor à direita: nome deve usar `<span className="block truncate">` para não quebrar linha; badge de status vai na linha do subtítulo (substituindo barra de progresso) — não inline com o nome
 - Labels de seção em `flex justify-between`: adicionar `whitespace-nowrap` no label esquerdo; texto secundário verboso (ex: "· ordenados por valor") em `<span className="hidden md:inline">` para sumir em mobile
 - `select-none` em componentes de navegação (`BottomNav`, `Sidebar`) previne seleção de texto acidental ao clicar em itens de nav
-- Barra colorida 1px no topo de cards customizados: adicionar `relative overflow-hidden` ao container e `before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-{color}` — replica o accent visual do `SummaryCard` sem precisar estender o componente DS
+- Barra colorida no topo do card: `<Card bar="accent|positive|negative|warning">`; rótulo + valor + rodapé é `SummaryCard`, que já a usa. Card em estado de alerta: `<Card bar="warning" className="border-warning bg-warning-subtle">`. `SummaryCard` pinta o valor com a cor da variante; para valor neutro (panorama, viagens), passar `<SensitiveAmount className="text-text-primary">` em `amount`
 - Badges de comparação com ícone direcional (`<ChevronUp className={cn('h-3 w-3', pct < 0 && 'rotate-180')} strokeWidth={3} />`): usar `Math.abs(Math.round(pct))%` no texto — o ícone já carrega a direção; `fmtPct` (que adiciona `+`/`-`) é redundante e visualmente poluído quando há ícone
 
 ## Formulários e controles

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { updatePixKey } from '@/lib/actions/settings'
 import { cn } from '@/lib/utils/cn'
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog'
+import { Card } from '@/components/ui/card'
 
 interface PixKeyCardProps {
   pixKey: string | null
@@ -65,10 +66,10 @@ export function PixKeyCard({ pixKey }: PixKeyCardProps) {
 
   return (
     <>
-      <div
+      <Card
         className={cn(
-          'flex items-center justify-between gap-3 rounded-lg border p-3',
-          pixKey ? 'bg-bg-surface' : 'border-dashed bg-bg-subtle'
+          'flex items-center justify-between gap-3 p-3',
+          !pixKey && 'border-dashed bg-bg-subtle shadow-none'
         )}
       >
         <div className="min-w-0">
@@ -85,7 +86,7 @@ export function PixKeyCard({ pixKey }: PixKeyCardProps) {
         <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="shrink-0">
           {pixKey ? 'Editar' : '+ Cadastrar'}
         </Button>
-      </div>
+      </Card>
 
       <ResponsiveDialog open={open} onOpenChange={setOpen} title={title}>
         {form}

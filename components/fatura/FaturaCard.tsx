@@ -10,6 +10,7 @@ import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { formatCycleRange, formatDate, formatMonthLabel } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import type { OpenFatura } from '@/lib/queries/fatura'
+import { Card } from '@/components/ui/card'
 
 type DebitAccount = { id: string; name: string; type: string }
 
@@ -49,14 +50,10 @@ export function FaturaCard({ data, debitAccounts }: FaturaCardProps) {
         <PaymentMismatchCard key={mismatch.cycleMonth} account={data.account} cycle={mismatch} />
       ))}
 
-      <div
-        className={cn(
-          'relative flex flex-col gap-3 overflow-hidden rounded-lg border p-5 shadow-sm',
-          "before:absolute before:left-0 before:right-0 before:top-0 before:h-1 before:rounded-t-lg before:content-['']",
-          isAlert
-            ? 'border-warning bg-warning-subtle before:bg-warning'
-            : 'border-border bg-bg-surface before:bg-accent'
-        )}
+      <Card
+        padding="md"
+        bar={isAlert ? 'warning' : 'accent'}
+        className={cn('flex flex-col gap-3', isAlert && 'border-warning bg-warning-subtle')}
       >
         {/* Header */}
         <div className="flex items-center gap-2">
@@ -101,7 +98,7 @@ export function FaturaCard({ data, debitAccounts }: FaturaCardProps) {
             </Button>
           )}
         </div>
-      </div>
+      </Card>
 
       {isAlert && (
         <FaturaPaymentDialog

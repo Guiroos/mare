@@ -8,6 +8,7 @@ import { syncFaturaPayment } from '@/lib/actions/fatura'
 import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { formatCycleRange, formatMonthLabel } from '@/lib/utils/date'
 import type { OpenFatura, PaymentMismatchCycle } from '@/lib/queries/fatura'
+import { Card } from '@/components/ui/card'
 
 interface PaymentMismatchCardProps {
   account: OpenFatura['account']
@@ -39,7 +40,11 @@ export function PaymentMismatchCard({ account, cycle }: PaymentMismatchCardProps
   }
 
   return (
-    <div className="relative flex flex-col gap-3 overflow-hidden rounded-lg border border-warning bg-warning-subtle p-5 shadow-sm before:absolute before:left-0 before:right-0 before:top-0 before:h-1 before:rounded-t-lg before:bg-warning before:content-['']">
+    <Card
+      padding="md"
+      bar="warning"
+      className="flex flex-col gap-3 border-warning bg-warning-subtle"
+    >
       <div className="flex items-center gap-2">
         <AlertTriangle className="h-4 w-4 flex-shrink-0 text-warning" />
         <span className="text-caption font-medium text-text-secondary">{account.name}</span>
@@ -76,6 +81,6 @@ export function PaymentMismatchCard({ account, cycle }: PaymentMismatchCardProps
           </Button>
         )}
       </div>
-    </div>
+    </Card>
   )
 }

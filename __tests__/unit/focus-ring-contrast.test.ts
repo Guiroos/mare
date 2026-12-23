@@ -286,43 +286,57 @@ describe('Combobox — papel e estado ARIA (WCAG 4.1.2)', () => {
   })
 })
 
-describe('BalanceHero — texto sobre o painel fixo (WCAG 1.4.3)', () => {
-  const src = readFileSync(join(process.cwd(), 'components/dashboard/BalanceHero.tsx'), 'utf-8')
-  const linear = src.match(/linear-gradient\(([^)]*\)[^)]*\)[^)]*)\)/)?.[0] ?? ''
-  const stops = [...linear.matchAll(/oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)\)/g)].map((m) =>
-    oklchToSrgb255(Number(m[1]) / 100, Number(m[2]), Number(m[3]))
-  )
-  const glow = Number(src.match(/radial-gradient\([^']*oklch\(100% 0 0 \/ ([\d.]+)\)/)?.[1] ?? 0)
-  const textAlphas = [1, ...[...src.matchAll(/text-white\/(\d+)/g)].map((m) => Number(m[1]) / 100)]
+// O casco dos heros é um só (`HeroPanel`): cor e decoração são medidas nele, e cada
+// tela responde só pela opacidade do próprio texto, medida contra a variante que usa.
+describe('HeroPanel — texto branco sobre o painel fixo (WCAG 1.4.3)', () => {
+  const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf-8')
+  const panel = read('components/ui/hero-panel.tsx')
+  const WHITE: Rgb = [255, 255, 255]
 
-  it('lê as paradas do gradiente', () => {
-    expect(stops.length).toBeGreaterThanOrEqual(2)
-  })
-
-  it.each([...new Set(textAlphas)])('branco @ alpha %s ≥ 4,5:1 no pior caso do painel', (alpha) => {
-    const lightest = stops.reduce((a, b) => (relativeLuminance(a) > relativeLuminance(b) ? a : b))
-    const bg = composite([255, 255, 255], glow, lightest)
-    const fg = composite([255, 255, 255], alpha, bg)
-    expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5)
-  })
-})
-
-describe('hero mobile de /parcelas — texto sobre o painel fixo (WCAG 1.4.3)', () => {
-  const src = readFileSync(join(process.cwd(), 'app/(app)/parcelas/page.tsx'), 'utf-8')
-  const hero = src.slice(src.indexOf('Mobile hero card'), src.indexOf('Toolbar + cards'))
-
-  it('gradiente fixo e texto branco opaco ≥ 4,5:1, inclusive sob a onda decorativa', () => {
-    const stops = [...hero.matchAll(/oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)\)/g)].map((m) =>
+  const gradient = (variant: string) =>
+    panel.match(new RegExp(`${variant}:\\s*'(linear-gradient\\([^']*)'`))?.[1] ?? ''
+  const stopsOf = (variant: string) =>
+    [...gradient(variant).matchAll(/oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)\)/g)].map((m) =>
       oklchToSrgb255(Number(m[1]) / 100, Number(m[2]), Number(m[3]))
     )
-    expect(stops.length).toBe(2)
-    expect(hero).not.toMatch(/linear-gradient\([^']*var\(--accent\)/)
-    expect(hero).not.toMatch(/<p className="[^"]*opacity-/)
+  const decorationAlpha: Record<string, number> = {
+    blue: Number(panel.match(/radial-gradient\([^']*oklch\(100% 0 0 \/ ([\d.]+)\)/)?.[1]),
+    navy: Number(panel.match(/<svg\s+className="[^"]*opacity-(\d+)/)?.[1]) / 100,
+  }
 
-    const wave = Number(hero.match(/pointer-events-none[^"]*opacity-(\d+)/)?.[1]) / 100
-    for (const stop of stops) {
-      const bg = composite([255, 255, 255], wave, stop)
-      expect(contrastRatio([255, 255, 255], bg)).toBeGreaterThanOrEqual(4.5)
+  const worstContrast = (variant: string, textAlpha: number) =>
+    Math.min(
+      ...stopsOf(variant).map((stop) => {
+        const bg = composite(WHITE, decorationAlpha[variant], stop)
+        return contrastRatio(composite(WHITE, textAlpha, bg), bg)
+      })
+    )
+
+  it.each([
+    ['blue', 2],
+    ['navy', 3],
+  ])('%s: %i paradas oklch fixas, nunca var(--accent)', (variant, count) => {
+    expect(gradient(variant)).not.toMatch(/var\(/)
+    expect(stopsOf(variant)).toHaveLength(count)
+    expect(decorationAlpha[variant]).toBeGreaterThan(0)
+  })
+
+  it.each([
+    ['components/dashboard/BalanceHero.tsx', 'blue'],
+    ['components/dashboard/CycleHero.tsx', 'blue'],
+    ['app/(app)/parcelas/page.tsx', 'blue'],
+    ['components/investimentos/PatrimonyHero.tsx', 'navy'],
+    ['components/panorama/AnnualSummaryCards.tsx', 'navy'],
+  ])('%s (%s): texto direto sobre o painel ≥ 4,5:1 no pior caso', (file, variant) => {
+    const src = read(file)
+    const hero = src.slice(src.indexOf('<HeroPanel'), src.indexOf('</HeroPanel>'))
+    expect(hero).toContain(`variant="${variant}"`)
+
+    const alphas = [...hero.matchAll(/(?<![\w-])(?:text-white\/|opacity-)(\d+)/g)].map(
+      (m) => Number(m[1]) / 100
+    )
+    for (const alpha of new Set([1, ...alphas])) {
+      expect(worstContrast(variant, alpha), `opacidade ${alpha}`).toBeGreaterThanOrEqual(4.5)
     }
   })
 })
