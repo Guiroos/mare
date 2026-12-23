@@ -24,17 +24,17 @@ e nenhuma delas é feita pelo conversor:
      Isso existe porque o agente de design escreve classes que **este app ainda não usa** —
      sem o safelist elas não estariam no CSS e o layout dele sairia sem estilo.
 
-3. **Copiar o guideline** — `cp .claude/ds-components.md .design-sync/guidelines/ds-components.md`
+3. **Copiar os guidelines** — `cp .claude/ds-components.md .claude/ds-gotchas.md .design-sync/guidelines/`
    A API do Claude Design **recusa upload de qualquer path sob `.claude/`** (HTTP 403,
-   `permission_denied … reserved paths`), então o arquivo tem que ser sincronizado por cópia.
-   A cópia é committada; se `.claude/ds-components.md` mudar, refazer a cópia.
+   `permission_denied … reserved paths`), então os arquivos têm que ser sincronizados por cópia.
+   As cópias são committadas; se `.claude/ds-components.md` ou `.claude/ds-gotchas.md` mudar, refazer a cópia.
 
 Comando único para os três:
 
 ```sh
 ln -sfn .. node_modules/mare
 npx tailwindcss -c .design-sync/tailwind.ds.config.ts -i app/globals.css -o .design-sync/build/ds.css --minify
-cp .claude/ds-components.md .design-sync/guidelines/ds-components.md
+cp .claude/ds-components.md .claude/ds-gotchas.md .design-sync/guidelines/
 ```
 
 ## Fontes
@@ -112,8 +112,8 @@ override. `[NO_DIST]` é esperado e permanente neste repo (ver acima).
 - **`dtsPropsFor` é cópia manual do source.** É a coisa mais provável de mentir num re-sync.
   Antes de subir, conferir os componentes que mudaram desde o último sync
   (`git log --since=<data> -- components/ui/`) contra as entradas do config.
-- **`.design-sync/guidelines/ds-components.md` é cópia de `.claude/ds-components.md`.** Não há
-  link nem gate; diverge em silêncio.
+- **`.design-sync/guidelines/*.md` são cópias de `.claude/ds-components.md` e `.claude/ds-gotchas.md`.**
+  Não há link nem gate; divergem em silêncio.
 - **`.design-sync/build/ds.css` é gitignorado.** Um re-sync que esqueça de recompilar sobe o CSS
   do build anterior — ou falha com `[CSS_IMPORT_MISSING]` se o arquivo não existir.
 - **As fontes são um snapshot do `.next/`.** Não seguem upgrade de `next` nem do Google Fonts.

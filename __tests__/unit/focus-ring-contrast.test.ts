@@ -169,8 +169,7 @@ describe('cores semânticas sólidas — contraste WCAG 1.4.3', () => {
   })
 
   // --accent/--positive/--negative/--warning também são usados como FUNDO com
-  // texto claro por cima (Button primary/positive/danger:hover, botões
-  // !bg-warning !text-text-inverse) — o token sólido puxa os dois papéis em
+  // texto claro por cima (Button primary/positive/warning/danger:hover) — o token sólido puxa os dois papéis em
   // direções opostas, e textContrast() acima assume dois tokens de CSS, não
   // um par cor-fixa x token. Composto manualmente aqui.
   //
@@ -186,6 +185,7 @@ describe('cores semânticas sólidas — contraste WCAG 1.4.3', () => {
   it.each([
     ['escuro', 'accent', darkBlock],
     ['claro', 'warning', rootBlock],
+    ['escuro', 'warning', darkBlock],
     ['escuro', 'positive', darkBlock],
     ['claro', 'positive', rootBlock],
     ['escuro', 'negative', darkBlock],
@@ -194,6 +194,8 @@ describe('cores semânticas sólidas — contraste WCAG 1.4.3', () => {
     ['claro', 'accent-hover', rootBlock],
     ['escuro', 'positive-hover', darkBlock],
     ['claro', 'positive-hover', rootBlock],
+    ['escuro', 'warning-hover', darkBlock],
+    ['claro', 'warning-hover', rootBlock],
   ] as const)('%s: --text-inverse sobre --%s (fundo) atinge >= 4.5:1', (_theme, bgToken, block) => {
     const inverse = solidRgb(block, 'text-inverse')
     const bg = solidRgb(block, bgToken)
@@ -302,5 +304,25 @@ describe('BalanceHero — texto sobre o painel fixo (WCAG 1.4.3)', () => {
     const bg = composite([255, 255, 255], glow, lightest)
     const fg = composite([255, 255, 255], alpha, bg)
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+describe('hero mobile de /parcelas — texto sobre o painel fixo (WCAG 1.4.3)', () => {
+  const src = readFileSync(join(process.cwd(), 'app/(app)/parcelas/page.tsx'), 'utf-8')
+  const hero = src.slice(src.indexOf('Mobile hero card'), src.indexOf('Toolbar + cards'))
+
+  it('gradiente fixo e texto branco opaco ≥ 4,5:1, inclusive sob a onda decorativa', () => {
+    const stops = [...hero.matchAll(/oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)\)/g)].map((m) =>
+      oklchToSrgb255(Number(m[1]) / 100, Number(m[2]), Number(m[3]))
+    )
+    expect(stops.length).toBe(2)
+    expect(hero).not.toMatch(/linear-gradient\([^']*var\(--accent\)/)
+    expect(hero).not.toMatch(/<p className="[^"]*opacity-/)
+
+    const wave = Number(hero.match(/pointer-events-none[^"]*opacity-(\d+)/)?.[1]) / 100
+    for (const stop of stops) {
+      const bg = composite([255, 255, 255], wave, stop)
+      expect(contrastRatio([255, 255, 255], bg)).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })

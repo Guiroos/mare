@@ -108,7 +108,7 @@ NextAuth v4, Google provider, Drizzle adapter, JWT. Padrões de action e ownersh
 - `RowActions` requer `group` na div pai; aceita `additionalActions`, `triggerClassName`, `onEdit`, `onDelete` opcionais
 - `formatCurrencyShort(value)` em `lib/utils/currency.ts` — "R$ 42,9k" / "R$ 1,2M"; usar em footers/chips
 - `formatDayGroupLabel(date)` em `lib/utils/date.ts` — cabeçalho de grupo por dia ("Hoje, 9 de outubro", "Terça, 7 de outubro"); usado pelo dashboard e pelo Histórico — não reimplementar com `date-fns` direto
-- Privacy mode: `SensitiveAmount` (mascara valor), `PrivacyToggle` (botão de olho) e `usePrivacyMode()` (hook com `mask(value)`) estão em `@/components/providers/PrivacyMode` — importar os três ao adicionar privacy a qualquer nova página
+- Privacy mode: `SensitiveAmount` (mascara valor), `PrivacyToggle` (botão de olho) e `usePrivacyMode()` (hook com `mask(value)` e `maskFormat(fn)`, este para eixo de gráfico e valor abreviado) estão em `@/components/providers/PrivacyMode` — importar os três ao adicionar privacy a qualquer nova página
 - Componente baseado em `Select` cujo valor precisa ser submetido via `FormData` (form uncontrolled): espelhar o state num `<input type="hidden" name value={value}>` — o `Select` do Radix não popula `FormData` sozinho; `MonthSelect` é a referência do padrão
 - Resultado de ação que fica numa linha de texto (botão em `startTransition` + `message`/`error` ao lado): `<span role="status">` **sempre montado** com o texto dentro — `{msg && <span role="status">}` não anuncia de forma confiável — e `aria-disabled`+`aria-busy` com `if (isPending) return` no handler, nunca `disabled={isPending}` (o `disabled` joga o foco no `<body>`). Gate: `__tests__/unit/a11y-mensagem-de-status.test.ts` (#159); site novo entra na lista `CASOS`
 - Todo `catch` em `app/`/`components/` precisa de sink de usuário no bloco (`toast.*`, `setError` ou `setMessage`); `console.*` sozinho não basta — o gate `__tests__/unit/catch-feedback.test.ts` (#178) falha com `arquivo:linha`. Mensagem genérica, sem afirmar causa que o código não conhece
@@ -128,11 +128,13 @@ Componentes em `components/ui/` — DS Maré (não shadcn genérico). Recharts e
 
 Regras, tokens e inventário completo: **@.claude/ds-components.md**
 
+Detalhes sob demanda em `.claude/ds-gotchas.md` (sem `@`: não carrega sozinho). Ler antes de mexer em gráfico Recharts, Dialog/Drawer, menu, Select, Combobox, animação ou layout de hero/header/toolbar, e antes de escrever valor arbitrário `[...]` (as exceções aceitas estão lá).
+
 **Dark mode:**
 - Tema controlado via `next-themes` (`ThemeProvider` em `(app)/layout.tsx` e `(auth)/layout.tsx` — o root layout não tem providers); preferência salva em `localStorage`; toggle em `SettingsDialog` com opções Claro/Escuro/Sistema
 - Vars de compatibilidade shadcn (`--background`, `--foreground`, `--card`, etc.) **não** precisam ser redeclaradas em `.dark {}` — são aliases que apontam para tokens Maré e herdam automaticamente
 - `<meta name="theme-color">`: o root layout emite uma só (azul, por causa da landing light-only); o `ThemeProvider` a troca pelo `--bg-base` escuro observando a classe `.dark` no `<html>` (não `resolvedTheme`: o `next-themes` aplica a classe no próprio `useEffect`, depois dos efeitos dos filhos) e restaura no cleanup. Não usar `viewport.themeColor` com `media` (segue o sistema, não o toggle, e escureceria a landing). Manifest não tem cor por tema: splash fica azul/branca. Gate: `__tests__/unit/theme-color-meta.test.ts`
-- Gráficos Recharts (`AnnualStackedChart`, `PatrimonyEvolutionChart`) usam cores hardcoded — não mudam com o tema (fase 2)
+- Gráficos Recharts: eixo, tooltip e cursor vêm de `components/charts/chart-theme.ts` — os defaults da lib (tooltip branco, eixo `#666`, cursor `#ccc`) ignoram o tema. Cor de `<Line>` vai na prop `stroke`, nunca em `className="stroke-*"` (a classe cai no `<g>` e não chega ao traço). A paleta por grupo do `AnnualStackedChart` continua hardcoded. Gate: `__tests__/unit/graficos-tema.test.ts`
 
 ## Auditoria automática (Routines)
 

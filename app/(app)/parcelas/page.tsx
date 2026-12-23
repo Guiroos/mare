@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card'
 import { Section } from '@/components/ui/section'
 import { PageHeader } from '@/components/ui/page-header'
 import { PageLayout } from '@/components/ui/page-layout'
-import { formatCurrency } from '@/lib/utils/currency'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { committedThisMonth } from '@/lib/utils/parcelas-totals'
 import { currentYearMonth, formatMonthShort, installmentEndYearMonth } from '@/lib/utils/date'
 
@@ -87,7 +87,9 @@ export default async function ParcelasPage() {
                   </svg>
                 </div>
               </div>
-              <p className="text-h2 tabular-nums">{formatCurrency(totalRestante)}</p>
+              <p className="text-h2 tabular-nums">
+                <SensitiveAmount value={totalRestante} />
+              </p>
               {lastEnd && <p className="text-caption text-text-tertiary">termina em {lastEnd}</p>}
             </Card>
 
@@ -110,7 +112,9 @@ export default async function ParcelasPage() {
                   </svg>
                 </div>
               </div>
-              <p className="text-h2 tabular-nums">{formatCurrency(totalMensal)}</p>
+              <p className="text-h2 tabular-nums">
+                <SensitiveAmount value={totalMensal} />
+              </p>
               <p className="text-caption text-text-tertiary">comprometido este mês</p>
             </Card>
 
@@ -130,7 +134,9 @@ export default async function ParcelasPage() {
                   </svg>
                 </div>
               </div>
-              <p className="text-h2 tabular-nums">{formatCurrency(totalPago)}</p>
+              <p className="text-h2 tabular-nums">
+                <SensitiveAmount value={totalPago} />
+              </p>
               <p className="text-caption tabular-nums text-text-tertiary">
                 {paidPct}% das parcelas quitadas
               </p>
@@ -166,15 +172,17 @@ export default async function ParcelasPage() {
           </div>
 
           {/* ─── Mobile hero card ─────────────────────────────── */}
-          {/* style gradient is decorative/brand — oklch() in style={{}} is allowed per DS rules */}
+          {/* Texto branco nos dois temas: o gradiente parte do accent CLARO fixo, não de var(--accent),
+              que clareia no escuro e reprova 4,5:1. Mesma regra do BalanceHero. */}
           <div
             className="relative overflow-hidden rounded-xl p-5 text-white lg:hidden"
             style={{
-              background: 'linear-gradient(140deg, var(--accent) 0%, oklch(38% 0.14 235) 100%)',
+              background:
+                'linear-gradient(140deg, oklch(50% 0.14 230) 0%, oklch(38% 0.14 235) 100%)',
             }}
           >
             <svg
-              className="pointer-events-none absolute right-0 top-0 opacity-20"
+              className="pointer-events-none absolute right-0 top-0 opacity-10"
               width="160"
               height="160"
               viewBox="0 0 100 100"
@@ -195,24 +203,28 @@ export default async function ParcelasPage() {
                 opacity="0.7"
               />
             </svg>
-            <p className="text-label uppercase opacity-80">Total restante</p>
-            <p className="mt-1 text-h1 tabular-nums">{formatCurrency(totalRestante)}</p>
+            <p className="text-label uppercase">Total restante</p>
+            <p className="mt-1 text-h1 tabular-nums">
+              <SensitiveAmount value={totalRestante} />
+            </p>
             <div
               className="mt-4 grid grid-cols-3 gap-2 border-t pt-3"
               style={{ borderColor: 'oklch(100% 0 0 / 0.18)' }}
             >
               <div>
-                <p className="text-label uppercase opacity-75">Por mês</p>
+                <p className="text-label uppercase">Por mês</p>
                 <p className="text-small font-semibold tabular-nums">
-                  {formatCurrency(totalMensal)}
+                  <SensitiveAmount value={totalMensal} />
                 </p>
               </div>
               <div>
-                <p className="text-label uppercase opacity-75">Já pago</p>
-                <p className="text-small font-semibold tabular-nums">{formatCurrency(totalPago)}</p>
+                <p className="text-label uppercase">Já pago</p>
+                <p className="text-small font-semibold tabular-nums">
+                  <SensitiveAmount value={totalPago} />
+                </p>
               </div>
               <div>
-                <p className="text-label uppercase opacity-75">Ativas</p>
+                <p className="text-label uppercase">Ativas</p>
                 <p className="text-small font-semibold">{groupsWithEnd.length}</p>
               </div>
             </div>

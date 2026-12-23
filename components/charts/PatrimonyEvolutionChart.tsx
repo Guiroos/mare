@@ -13,8 +13,10 @@ import {
   Cell,
 } from 'recharts'
 import { formatMonthShort, currentYearMonth, currentYear } from '@/lib/utils/date'
-import { formatCurrency, formatCurrencyShort } from '@/lib/utils/currency'
+import { usePrivacyMode } from '@/components/providers/PrivacyMode'
+import { formatCurrencyShort } from '@/lib/utils/currency'
 import { annualTotalsToDate } from '@/lib/utils/panorama-totals'
+import { AXIS_TICK, TOOLTIP_THEME } from './chart-theme'
 
 type OverviewMonth = {
   month: string
@@ -30,9 +32,9 @@ type Props = {
   year: number
 }
 
-const COLOR_INCOME = 'oklch(54% 0.13 172)'
-const COLOR_EXPENSE = 'oklch(54% 0.13 20)'
-const COLOR_PATRIMONY = 'oklch(50% 0.14 230)'
+const COLOR_INCOME = 'var(--positive)'
+const COLOR_EXPENSE = 'var(--negative)'
+const COLOR_PATRIMONY = 'var(--accent)'
 
 function ChartLegend({ showProjection }: { showProjection: boolean }) {
   return (
@@ -88,6 +90,7 @@ function StatCard({ label, value, sub }: { label: string; value: string; sub?: s
 }
 
 export function PatrimonyEvolutionChart({ overview, patrimonyTimeline, year }: Props) {
+  const { mask, maskFormat } = usePrivacyMode()
   const nowYM = currentYearMonth()
   const isCurrentYear = year === currentYear()
   const isPastYear = year < currentYear()
@@ -189,25 +192,26 @@ export function PatrimonyEvolutionChart({ overview, patrimonyTimeline, year }: P
       <ResponsiveContainer width="100%" height={224}>
         <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
-          <XAxis dataKey="month" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+          <XAxis dataKey="month" tick={AXIS_TICK} tickLine={false} axisLine={false} />
           <YAxis
             yAxisId="left"
-            tickFormatter={formatCurrencyShort}
-            tick={{ fontSize: 12 }}
+            tickFormatter={maskFormat(formatCurrencyShort)}
+            tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
-            width={56}
+            width={64}
           />
           <YAxis
             yAxisId="right"
             orientation="right"
-            tickFormatter={formatCurrencyShort}
-            tick={{ fontSize: 12, fill: COLOR_PATRIMONY }}
+            tickFormatter={maskFormat(formatCurrencyShort)}
+            tick={{ ...AXIS_TICK, fill: COLOR_PATRIMONY }}
             tickLine={false}
             axisLine={false}
-            width={56}
+            width={64}
           />
           <Tooltip
+            {...TOOLTIP_THEME}
             formatter={(
               value: number,
               name: string,
@@ -220,13 +224,7 @@ export function PatrimonyEvolutionChart({ overview, patrimonyTimeline, year }: P
                 patrimony: 'Patrimônio',
                 patrimonyProjected: 'Projeção patrimônio',
               }
-              return [formatCurrency(value), labels[name] ?? name]
-            }}
-            contentStyle={{
-              fontSize: 12,
-              borderRadius: '10px',
-              border: '1px solid var(--border)',
-              background: 'var(--bg-surface)',
+              return [mask(value), labels[name] ?? name]
             }}
           />
 
@@ -292,21 +290,21 @@ export function PatrimonyEvolutionChart({ overview, patrimonyTimeline, year }: P
         {bestMonth && (
           <StatCard
             label="Melhor mês (sobra)"
-            value={formatCurrency(bestMonth.balance)}
+            value={mask(bestMonth.balance)}
             sub={formatMonthShort(bestMonth.month)}
           />
         )}
         {worstMonth && (
           <StatCard
             label="Pior mês (sobra)"
-            value={formatCurrency(worstMonth.balance)}
+            value={mask(worstMonth.balance)}
             sub={formatMonthShort(worstMonth.month)}
           />
         )}
         {activeCount > 0 && (
           <StatCard
             label="Crescimento patrimônio"
-            value={`${growthAbs >= 0 ? '+' : ''}${formatCurrency(growthAbs)}`}
+            value={`${growthAbs >= 0 ? '+' : ''}${mask(growthAbs)}`}
             sub={
               growthPct !== null
                 ? `${growthPct >= 0 ? '+' : ''}${growthPct.toFixed(1)}% em ${activeCount} ${activeCount === 1 ? 'mês' : 'meses'}`
@@ -317,7 +315,7 @@ export function PatrimonyEvolutionChart({ overview, patrimonyTimeline, year }: P
         {projDec !== null && (
           <StatCard
             label={`Projeção dez/${year}`}
-            value={formatCurrencyShort(projDec)}
+            value={maskFormat(formatCurrencyShort)(projDec)}
             sub="patrimônio estimado"
           />
         )}

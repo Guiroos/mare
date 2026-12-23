@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { RowActions } from '@/components/ui/row-actions'
-import { formatCurrency } from '@/lib/utils/currency'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { cn } from '@/lib/utils/cn'
 import { deleteInstallmentGroup } from '@/lib/actions/transactions'
 import { InstallmentGroupEditButton } from './InstallmentGroupEditDialog'
@@ -114,19 +114,19 @@ export function InstallmentGroupCard({ group }: { group: Group }) {
         <div className="space-y-0.5">
           <p className="text-label text-text-tertiary">por mês</p>
           <p className="text-small font-semibold tabular-nums text-accent-text">
-            {formatCurrency(group.installmentAmount)}
+            <SensitiveAmount value={group.installmentAmount} />
           </p>
         </div>
         <div className="space-y-0.5">
           <p className="text-label text-text-tertiary">restante</p>
           <p className="text-small font-semibold tabular-nums">
-            {formatCurrency(group.remainingAmount)}
+            <SensitiveAmount value={group.remainingAmount} />
           </p>
         </div>
         <div className="space-y-0.5">
           <p className="text-label text-text-tertiary">total</p>
           <p className="text-small tabular-nums text-text-secondary">
-            {formatCurrency(group.totalAmount)}
+            <SensitiveAmount value={group.totalAmount} />
           </p>
         </div>
         {group.endLabel && (

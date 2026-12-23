@@ -123,7 +123,7 @@ export function AnnualSummaryCards({ prevOverview, year, totals }: Props) {
           />
         </svg>
         <div className="relative p-5">
-          <p className="text-label uppercase opacity-70">Saldo do Ano</p>
+          <p className="text-label uppercase opacity-90">Saldo do Ano</p>
           <p className="mt-2 text-hero tabular-nums">
             <SensitiveAmount value={balance} />
           </p>
@@ -140,7 +140,7 @@ export function AnnualSummaryCards({ prevOverview, year, totals }: Props) {
                 {Math.abs(Math.round(balanceChangePct))}% vs. {year - 1}
               </span>
             )}
-            <span className="text-label tabular-nums opacity-70">
+            <span className="text-label tabular-nums opacity-90">
               {isPrivate ? '—' : `${taxaPoupanca}% poupado`}
             </span>
           </div>

@@ -4,7 +4,7 @@ import { getCategoriesWithBudgets, getCreditAccounts } from '@/lib/queries/categ
 import { getMonthFixedExpenses, getMonthTransactions } from '@/lib/queries/dashboard'
 import { getUserCreditMode, isFaturaMonth } from '@/lib/queries/fatura'
 import { getUserAutoRollover } from '@/lib/queries/settings'
-import { formatCurrency, toAmount } from '@/lib/utils/currency'
+import { toAmount } from '@/lib/utils/currency'
 import {
   currentYearMonth,
   normalizeYearMonthParam,
@@ -12,6 +12,7 @@ import {
   prevMonth,
   todayParts,
 } from '@/lib/utils/date'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { MonthSelector } from '@/components/dashboard/MonthSelector'
 import { FixedExpenseList } from '@/components/dashboard/FixedExpenseList'
 import { BudgetOverrideDialog } from '@/components/configuracao-mes/BudgetOverrideDialog'
@@ -116,7 +117,7 @@ export default async function ConfiguracaoMesPage({
                                 hasOverride ? 'text-accent' : 'text-text-secondary'
                               )}
                             >
-                              {formatCurrency(effective)}
+                              <SensitiveAmount value={effective} />
                             </span>
                           ) : (
                             <span className="text-caption text-text-secondary opacity-50">
@@ -193,7 +194,7 @@ export default async function ConfiguracaoMesPage({
                   </div>
                 </div>
                 <span className="shrink-0 text-body font-semibold text-negative">
-                  {formatCurrency(toAmount(t.amount))}
+                  <SensitiveAmount value={toAmount(t.amount)} />
                 </span>
               </div>
             ))}
@@ -216,16 +217,20 @@ function CommittedSummary({
       <div className="flex flex-wrap gap-x-8 gap-y-3">
         <div>
           <p className="text-caption text-text-secondary">Gastos fixos</p>
-          <p className="text-h3 font-semibold tabular-nums">{formatCurrency(totalFixed)}</p>
+          <p className="text-h3 font-semibold tabular-nums">
+            <SensitiveAmount value={totalFixed} />
+          </p>
         </div>
         <div>
           <p className="text-caption text-text-secondary">Parcelas</p>
-          <p className="text-h3 font-semibold tabular-nums">{formatCurrency(totalInstallments)}</p>
+          <p className="text-h3 font-semibold tabular-nums">
+            <SensitiveAmount value={totalInstallments} />
+          </p>
         </div>
         <div>
           <p className="text-caption text-text-secondary">Total comprometido</p>
           <p className="text-h2 font-bold tabular-nums text-negative">
-            {formatCurrency(totalFixed + totalInstallments)}
+            <SensitiveAmount value={totalFixed + totalInstallments} />
           </p>
         </div>
       </div>
