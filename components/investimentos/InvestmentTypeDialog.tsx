@@ -116,29 +116,27 @@ export function InvestmentTypeDialog(props: DialogProps) {
           error={!!errors.maturityDate}
         />
       </Field>
-      <Field label="Cor" hint="A cor automática usa o azul principal da Maré." error={errors.color}>
-        <div className="space-y-3">
-          <Switch
-            label="Cor automática"
-            checked={useAutomaticColor}
-            onChange={setUseAutomaticColor}
-          />
-          {!useAutomaticColor && (
-            <div className="flex items-center gap-3">
-              <input
-                type="color"
-                name="color"
-                defaultValue={
-                  props.mode === 'edit'
-                    ? (props.type.color ?? DEFAULT_INVESTMENT_TYPE_COLOR)
-                    : DEFAULT_INVESTMENT_TYPE_COLOR
-                }
-                className="h-12 w-14 cursor-pointer rounded-md border border-border bg-bg-surface p-1 outline-none transition duration-fast focus:border-accent focus:shadow-[0_0_0_3px_var(--ring-accent)]"
-              />
-            </div>
-          )}
-        </div>
+      <Field label="Cor" hint="A cor automática usa o azul principal da Maré.">
+        <Switch
+          label="Cor automática"
+          checked={useAutomaticColor}
+          onChange={setUseAutomaticColor}
+        />
       </Field>
+      {!useAutomaticColor && (
+        <Field label="Cor personalizada" error={errors.color}>
+          <input
+            type="color"
+            name="color"
+            defaultValue={
+              props.mode === 'edit'
+                ? (props.type.color ?? DEFAULT_INVESTMENT_TYPE_COLOR)
+                : DEFAULT_INVESTMENT_TYPE_COLOR
+            }
+            className="h-12 w-14 cursor-pointer rounded-md border border-border bg-bg-surface p-1 outline-none transition duration-fast focus:border-accent focus:shadow-[0_0_0_3px_var(--ring-accent)]"
+          />
+        </Field>
+      )}
       <Button type="submit" className="w-full" disabled={isPending}>
         {isPending ? 'Salvando...' : 'Salvar'}
       </Button>

@@ -17,6 +17,7 @@ import {
 import { SensitiveAmount, usePrivacyMode } from '@/components/providers/PrivacyMode'
 import type { HistoricoFeedItem } from '@/lib/queries/historico'
 import type { HistoricoParams, TipoKind } from '@/lib/utils/historico-params'
+import { Card } from '@/components/ui/card'
 
 const KIND_LABEL: Record<TipoKind, string> = {
   saida_avulsa: 'Avulsa',
@@ -68,10 +69,10 @@ function SummaryCards({ items }: { items: HistoricoFeedItem[] }) {
         </p>
         <p className="mt-0.5 text-caption text-text-tertiary">investido</p>
       </div>
-      <div className="rounded-lg border border-border bg-bg-surface p-3 text-center">
+      <Card className="p-3 text-center shadow-none">
         <p className="text-body font-semibold tabular-nums text-text-primary">{items.length}</p>
         <p className="mt-0.5 text-caption text-text-tertiary">itens</p>
-      </div>
+      </Card>
     </div>
   )
 }
@@ -89,7 +90,8 @@ function FeedRow({ item, revealIndex }: { item: HistoricoFeedItem; revealIndex: 
       )}
     >
       <div
-        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-bg-subtle text-small font-semibold text-text-secondary"
+        // Cor de categoria é tom escuro sobre pastel, feita para fundo claro: no escuro volta ao token.
+        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-bg-subtle text-small font-semibold text-text-secondary dark:!bg-accent-subtle dark:!text-accent-text"
         style={
           item.categoryBgColor || item.categoryColor
             ? {

@@ -124,18 +124,16 @@ function EntryForm({
         }
         error={errors.referenceMonth}
       >
-        <>
-          <Input
-            name="referenceMonth"
-            type="month"
-            defaultValue={defaultMonth}
-            required
-            disabled={!!existing}
-            error={!!errors.referenceMonth}
-          />
-          {!!existing && <input type="hidden" name="referenceMonth" value={defaultMonth} />}
-        </>
+        <Input
+          name="referenceMonth"
+          type="month"
+          defaultValue={defaultMonth}
+          required
+          disabled={!!existing}
+          error={!!errors.referenceMonth}
+        />
       </Field>
+      {!!existing && <input type="hidden" name="referenceMonth" value={defaultMonth} />}
       <Field label="Aporte (R$)" error={errors.amount}>
         <CurrencyInput
           name="amount"

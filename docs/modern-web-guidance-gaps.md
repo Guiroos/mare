@@ -87,4 +87,4 @@ Já alinhados: `color-scheme` via next-themes (`enableColorScheme`), landing/off
 
 ## Próximo passo
 
-Os itens que mudam convenção do DS (2, 6, 10 e motion) já entraram como regra em `.claude/ds-components.md` nos próprios PRs. Falta o item 7 (#255). Os itens "Outros B" e "Menores" seguem sem dono: o de maior valor é o `preventDismiss` em formulário sujo. Fora da análise e também sem dono: `ComparisonTable` da landing no mobile e `DestinationBadge` do `WithdrawalTable`, que mostra "Transferência" para `'reinvest'`.
+Os itens que mudam convenção do DS (2, 6, 10 e motion) já entraram como regra em `.claude/ds-components.md` nos próprios PRs (os detalhes estão hoje em `.claude/ds-gotchas.md`). Falta o item 7 (#255). Os itens "Outros B" e "Menores" seguem sem dono: o de maior valor é o `preventDismiss` em formulário sujo. Fora da análise e também sem dono: `ComparisonTable` da landing no mobile e `DestinationBadge` do `WithdrawalTable`, que mostra "Transferência" para `'reinvest'`.

@@ -44,7 +44,7 @@ Se um achado já existe (aberto ou fechado): não abra de novo. Se piorou, ou é
 
 Investigue de verdade: abra os arquivos, siga o fluxo de dados, rode o código. Prefira profundidade em 2 arquivos a varredura rasa em 40. Use os pontos de partida da rotação.
 
-Antes de concluir que algo é bug, leia o arquivo de contexto da área (`.claude/db.md`, `crypto.md`, `domain.md`, `domain-fatura.md`, `auth.md`, `testing.md`, `ds-components.md`) e os docs do domínio (`docs/<domínio>/`, inclusive os de correção já implementada). Decisão registrada lá não é bug — mas veja a regra de "decisão delimitada" em `audit.md`.
+Antes de concluir que algo é bug, leia o arquivo de contexto da área (`.claude/db.md`, `crypto.md`, `domain.md`, `domain-fatura.md`, `auth.md`, `testing.md`, `ds-components.md`, `ds-gotchas.md`) e os docs do domínio (`docs/<domínio>/`, inclusive os de correção já implementada). Decisão registrada lá não é bug — mas veja a regra de "decisão delimitada" em `audit.md`.
 
 ## PASSO 3.5 — Tentar derrubar o próprio achado
 

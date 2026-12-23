@@ -35,7 +35,7 @@ export function Field({ label, hint, error, required, children, className = '' }
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       {label && (
-        <Label htmlFor={controlId}>
+        <Label id={`${controlId}-label`} htmlFor={controlId}>
           {label}
           {required && <span className="ml-1 text-negative">*</span>}
         </Label>

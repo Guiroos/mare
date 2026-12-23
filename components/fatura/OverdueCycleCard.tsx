@@ -4,9 +4,10 @@ import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FaturaPaymentDialog } from './FaturaPaymentDialog'
-import { formatCurrency } from '@/lib/utils/currency'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { formatCycleRange, formatMonthLabel } from '@/lib/utils/date'
 import type { HistoricalUnpaidCycle, OpenFatura } from '@/lib/queries/fatura'
+import { Card } from '@/components/ui/card'
 
 type DebitAccount = { id: string; name: string; type: string }
 
@@ -21,7 +22,11 @@ export function OverdueCycleCard({ account, cycle, debitAccounts }: OverdueCycle
 
   return (
     <>
-      <div className="relative flex flex-col gap-3 overflow-hidden rounded-lg border border-warning bg-warning-subtle p-5 shadow-sm before:absolute before:left-0 before:right-0 before:top-0 before:h-1 before:rounded-t-lg before:bg-warning before:content-['']">
+      <Card
+        padding="md"
+        bar="warning"
+        className="flex flex-col gap-3 border-warning bg-warning-subtle"
+      >
         <div className="flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 flex-shrink-0 text-warning" />
           <span className="text-caption font-medium text-text-secondary">{account.name}</span>
@@ -35,22 +40,17 @@ export function OverdueCycleCard({ account, cycle, debitAccounts }: OverdueCycle
             {formatCycleRange(cycle.cycleStart, cycle.cycleEnd)}
           </span>
           <span className="text-amount tabular-nums leading-none text-warning">
-            {formatCurrency(cycle.total)}
+            <SensitiveAmount value={cycle.total} />
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
           <span className="text-caption text-text-tertiary">Fatura em atraso</span>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="!bg-warning !text-text-inverse"
-            onClick={() => setDialogOpen(true)}
-          >
+          <Button size="sm" variant="warning" onClick={() => setDialogOpen(true)}>
             Registrar pagamento
           </Button>
         </div>
-      </div>
+      </Card>
 
       <FaturaPaymentDialog
         accountId={account.id}

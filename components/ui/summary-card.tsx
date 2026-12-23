@@ -1,4 +1,5 @@
 import { ReactNode } from 'react'
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils/cn'
 
 type SummaryVariant = 'balance' | 'positive' | 'negative'
@@ -6,16 +7,10 @@ type SummaryVariant = 'balance' | 'positive' | 'negative'
 interface SummaryCardProps {
   variant: SummaryVariant
   label: string
-  amount: string
-  footer?: string
+  amount: ReactNode
+  footer?: ReactNode
   icon?: ReactNode
   className?: string
-}
-
-const accentBar: Record<SummaryVariant, string> = {
-  balance: 'before:bg-accent',
-  positive: 'before:bg-positive',
-  negative: 'before:bg-negative',
 }
 
 const amountColor: Record<SummaryVariant, string> = {
@@ -26,13 +21,10 @@ const amountColor: Record<SummaryVariant, string> = {
 
 export function SummaryCard({ variant, label, amount, footer, icon, className }: SummaryCardProps) {
   return (
-    <div
-      className={cn(
-        'relative flex flex-col gap-3 overflow-hidden rounded-lg border border-border bg-bg-surface p-5 shadow-sm',
-        "before:absolute before:left-0 before:right-0 before:top-0 before:h-1 before:rounded-t-lg before:content-['']",
-        accentBar[variant],
-        className
-      )}
+    <Card
+      padding="md"
+      bar={variant === 'balance' ? 'accent' : variant}
+      className={cn('flex flex-col gap-3', className)}
     >
       <div className="flex items-center justify-between">
         <span className="text-caption font-medium text-text-secondary">{label}</span>
@@ -42,6 +34,6 @@ export function SummaryCard({ variant, label, amount, footer, icon, className }:
         {amount}
       </div>
       {footer && <div className="text-caption text-text-tertiary">{footer}</div>}
-    </div>
+    </Card>
   )
 }

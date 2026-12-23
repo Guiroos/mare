@@ -28,12 +28,15 @@ const COLORS = [
 ]
 
 import { formatMonthShort } from '@/lib/utils/date'
-import { formatAxisCurrency, formatCurrency } from '@/lib/utils/currency'
+import { usePrivacyMode } from '@/components/providers/PrivacyMode'
+import { formatAxisCurrency } from '@/lib/utils/currency'
+import { AXIS_TICK, BAR_CURSOR, TOOLTIP_THEME } from './chart-theme'
 
 export function AnnualStackedChart({ data, allGroupNames }: Props) {
+  const { mask, maskFormat } = usePrivacyMode()
   if (data.length === 0) {
     return (
-      <div className="flex h-[240px] items-center justify-center text-sm text-text-secondary">
+      <div className="flex h-60 items-center justify-center text-small text-text-secondary">
         Nenhum dado ainda.
       </div>
     )
@@ -57,19 +60,21 @@ export function AnnualStackedChart({ data, allGroupNames }: Props) {
         margin={{ top: 4, right: 8, left: 0, bottom: 0 }}
       >
         <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-        <XAxis dataKey="month" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+        <XAxis dataKey="month" tick={AXIS_TICK} tickLine={false} axisLine={false} />
         <YAxis
-          tickFormatter={formatAxisCurrency}
-          tick={{ fontSize: 11 }}
+          tickFormatter={maskFormat(formatAxisCurrency)}
+          tick={AXIS_TICK}
           tickLine={false}
           axisLine={false}
-          width={56}
+          width={64}
         />
         <Tooltip
-          formatter={(value: number) => formatCurrency(value)}
+          {...TOOLTIP_THEME}
+          cursor={BAR_CURSOR}
+          formatter={mask}
           labelFormatter={(label) => `Mês: ${label}`}
         />
-        <Legend wrapperStyle={{ fontSize: 11 }} />
+        <Legend wrapperStyle={{ fontSize: 12 }} />
         {allGroupNames.map((groupName, index) => (
           <Bar
             key={groupName}

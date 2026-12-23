@@ -1,7 +1,8 @@
 'use client'
 
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
-import { formatCurrency } from '@/lib/utils/currency'
+import { usePrivacyMode } from '@/components/providers/PrivacyMode'
+import { TOOLTIP_THEME } from './chart-theme'
 
 type Props = {
   data: { name: string; value: number; color?: string }[]
@@ -17,6 +18,7 @@ const COLORS = [
 ]
 
 export function InstallmentCategoryChart({ data }: Props) {
+  const { mask } = usePrivacyMode()
   if (data.length === 0) {
     return (
       <div className="flex h-40 items-center justify-center text-caption text-text-secondary">
@@ -40,17 +42,18 @@ export function InstallmentCategoryChart({ data }: Props) {
               outerRadius={75}
               paddingAngle={2}
               dataKey="value"
+              stroke="var(--bg-surface)"
             >
               {data.map((entry, i) => (
                 <Cell key={entry.name} fill={entry.color ?? COLORS[i % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip formatter={(value: number) => [formatCurrency(value), 'Por mês']} />
+            <Tooltip {...TOOLTIP_THEME} formatter={(value: number) => [mask(value), 'Por mês']} />
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           <p className="text-label uppercase text-text-tertiary">Por mês</p>
-          <p className="text-h3 tabular-nums">{formatCurrency(total)}</p>
+          <p className="text-h3 tabular-nums">{mask(total)}</p>
           <p className="text-caption text-text-tertiary">
             {data.length} {data.length === 1 ? 'categoria' : 'categorias'}
           </p>
@@ -69,9 +72,7 @@ export function InstallmentCategoryChart({ data }: Props) {
               </div>
               <div className="flex shrink-0 items-center gap-3">
                 <span className="text-caption tabular-nums text-text-tertiary">{pct}%</span>
-                <span className="text-small font-medium tabular-nums">
-                  {formatCurrency(entry.value)}
-                </span>
+                <span className="text-small font-medium tabular-nums">{mask(entry.value)}</span>
               </div>
             </div>
           )

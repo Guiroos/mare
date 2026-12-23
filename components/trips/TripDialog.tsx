@@ -102,11 +102,12 @@ export function TripDialog(props: Props) {
         />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Início">
+        <Field label="Início" error={errors.startDate}>
           <Input
             name="startDate"
             type="date"
             defaultValue={props.mode === 'edit' ? (props.trip.startDate ?? '') : ''}
+            error={!!errors.startDate}
           />
         </Field>
         <Field label="Fim" error={errors.endDate}>

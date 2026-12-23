@@ -1,29 +1,22 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { SensitiveAmount } from '@/components/providers/PrivacyMode'
-import { cn } from '@/lib/utils/cn'
+import { SummaryCard } from '@/components/ui/summary-card'
 
 type StatCardProps = {
   label: string
   value: number
-  accentClass: string
+  variant: ComponentProps<typeof SummaryCard>['variant']
   hint?: ReactNode
 }
 
-function StatCard({ label, value, accentClass, hint }: StatCardProps) {
+function StatCard({ label, value, variant, hint }: StatCardProps) {
   return (
-    <div
-      className={cn(
-        'relative overflow-hidden rounded-lg border border-border bg-bg-surface p-5 shadow-sm',
-        'before:absolute before:inset-x-0 before:top-0 before:h-1',
-        accentClass
-      )}
-    >
-      <p className="text-caption font-medium text-text-secondary">{label}</p>
-      <p className="mt-2 text-amount tabular-nums">
-        <SensitiveAmount value={value} />
-      </p>
-      {hint && <p className="mt-1 text-caption tabular-nums text-text-secondary">{hint}</p>}
-    </div>
+    <SummaryCard
+      variant={variant}
+      label={label}
+      amount={<SensitiveAmount value={value} className="text-text-primary" />}
+      footer={hint}
+    />
   )
 }
 
@@ -51,15 +44,15 @@ export function TripStatCards({
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <StatCard label="Total gasto" value={totalSpent} accentClass="before:bg-negative" />
+      <StatCard label="Total gasto" value={totalSpent} variant="negative" />
       {goalSaved !== null && (
-        <StatCard label="Guardado para a viagem" value={goalSaved} accentClass="before:bg-accent" />
+        <StatCard label="Guardado para a viagem" value={goalSaved} variant="balance" />
       )}
       {hasWithdrawals && (
         <StatCard
           label="Resgatado"
           value={totalWithdrawn}
-          accentClass="before:bg-positive"
+          variant="positive"
           hint={
             withdrawnTax > 0 ? (
               <>
@@ -70,13 +63,13 @@ export function TripStatCards({
         />
       )}
       {showRemaining && (
-        <StatCard label="Ainda na caixinha" value={goalBalance} accentClass="before:bg-accent" />
+        <StatCard label="Ainda na caixinha" value={goalBalance} variant="balance" />
       )}
       {totalIncome > 0 && (
         <StatCard
           label={hasWithdrawals ? 'Outras entradas' : 'Total em entradas'}
           value={totalIncome}
-          accentClass="before:bg-positive"
+          variant="positive"
         />
       )}
     </div>

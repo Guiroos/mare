@@ -33,6 +33,7 @@ import {
   typeInitials,
   type Balance,
 } from '@/components/investimentos/shared'
+import { Card } from '@/components/ui/card'
 
 type Props = {
   balances: Balance[]
@@ -101,7 +102,7 @@ function AccordionItem({ balance, totalPatrimony }: { balance: Balance; totalPat
       : undefined
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-bg-surface">
+    <Card className="overflow-hidden">
       {/* Accordion header — tap to toggle */}
       <button
         type="button"
@@ -109,9 +110,9 @@ function AccordionItem({ balance, totalPatrimony }: { balance: Balance; totalPat
         className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
         onClick={() => setIsOpen((v) => !v)}
       >
-        {/* Avatar */}
+        {/* Avatar — a cor do tipo é tom escuro sobre pastel; no tema escuro volta ao token */}
         <div
-          className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md text-small font-semibold ${balance.archived ? 'opacity-50' : ''}`}
+          className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md text-small font-semibold dark:!bg-accent-subtle dark:!text-accent-text ${balance.archived ? 'opacity-50' : ''}`}
           style={{ background: color.bg, color: color.fg }}
         >
           {initials}
@@ -324,7 +325,7 @@ function AccordionItem({ balance, totalPatrimony }: { balance: Balance; totalPat
           </div>
         </div>
       )}
-    </div>
+    </Card>
   )
 }
 

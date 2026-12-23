@@ -1,4 +1,4 @@
-import { formatCurrency } from '@/lib/utils/currency'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { SummaryCard } from '@/components/ui/summary-card'
 import { PersonWithBalance } from '@/lib/queries/debtors'
 import { HandCoins, Users } from 'lucide-react'
@@ -16,7 +16,7 @@ export function DebtorSummaryCards({ people }: Props) {
       <SummaryCard
         variant="negative"
         label="Total em aberto"
-        amount={formatCurrency(totalOpen)}
+        amount={<SensitiveAmount value={totalOpen} />}
         icon={<HandCoins className="h-4 w-4 text-negative" />}
       />
       <SummaryCard
