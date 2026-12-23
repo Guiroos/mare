@@ -6,8 +6,8 @@ type SummaryVariant = 'balance' | 'positive' | 'negative'
 interface SummaryCardProps {
   variant: SummaryVariant
   label: string
-  amount: string
-  footer?: string
+  amount: ReactNode
+  footer?: ReactNode
   icon?: ReactNode
   className?: string
 }

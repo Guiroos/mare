@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 
 export type ButtonVariant =
-  'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'positive' | 'surface'
+  'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'positive' | 'warning' | 'surface'
 export type ButtonSize = 'lg' | 'md' | 'sm' | 'xs' | 'icon'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -25,7 +25,7 @@ const base =
   'disabled:opacity-45 disabled:pointer-events-none'
 
 const variants: Record<ButtonVariant, string> = {
-  // text-text-inverse, não text-white, nas três variantes que escrevem texto
+  // text-text-inverse, não text-white, nas variantes que escrevem texto
   // claro sobre um token de fundo sólido (issue #76 + revisão do PR #93):
   // branco fixo não acompanha o L do token por tema, e --accent/--positive/
   // --negative no escuro (57%/58%/61%) reprovam 4,5:1 sob branco (4,04-4,07).
@@ -37,6 +37,7 @@ const variants: Record<ButtonVariant, string> = {
   ghost: 'bg-transparent text-text-secondary hover:bg-bg-subtle hover:text-text-primary',
   danger: 'bg-negative-subtle text-negative-text hover:bg-negative hover:text-text-inverse',
   positive: 'bg-positive text-text-inverse hover:bg-positive-hover',
+  warning: 'bg-warning text-text-inverse hover:bg-warning-hover',
   surface:
     'bg-bg-surface text-text-primary border border-border shadow-sm hover:-translate-y-px hover:border-border-strong hover:shadow-md',
 }

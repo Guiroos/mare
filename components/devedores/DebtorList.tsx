@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 import { Eye, MessageCircle, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils/cn'
-import { formatCurrency } from '@/lib/utils/currency'
 import { formatDate } from '@/lib/utils/date'
 import { PersonWithBalance, OpenChargeForLinking } from '@/lib/queries/debtors'
 import { deletePersonIfEmpty } from '@/lib/actions/debtors'
@@ -15,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { RowActions } from '@/components/ui/row-actions'
 import { PersonDialog } from '@/components/devedores/PersonDialog'
 import { CobrancaDialog } from '@/components/devedores/CobrancaDialog'
+import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 
 type Props = {
   people: PersonWithBalance[]
@@ -91,7 +91,7 @@ export function DebtorList({ people, openChargesByPerson, pixKey }: Props) {
               {person.balance === 0 ? (
                 <Badge variant="muted">Quitado</Badge>
               ) : (
-                formatCurrency(Math.abs(person.balance))
+                <SensitiveAmount value={Math.abs(person.balance)} />
               )}
             </span>
             <RowActions
