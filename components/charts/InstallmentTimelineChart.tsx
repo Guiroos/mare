@@ -11,7 +11,8 @@ import {
   Cell,
 } from 'recharts'
 import { formatMonthShort } from '@/lib/utils/date'
-import { formatAxisCurrency, formatCurrency } from '@/lib/utils/currency'
+import { usePrivacyMode } from '@/components/providers/PrivacyMode'
+import { formatAxisCurrency } from '@/lib/utils/currency'
 import { AXIS_TICK, BAR_CURSOR } from './chart-theme'
 
 type Props = {
@@ -20,6 +21,7 @@ type Props = {
 }
 
 export function InstallmentTimelineChart({ data, currentYM }: Props) {
+  const { mask, maskFormat } = usePrivacyMode()
   if (data.length === 0) {
     return (
       <div className="flex h-40 items-center justify-center text-caption text-text-secondary">
@@ -47,7 +49,7 @@ export function InstallmentTimelineChart({ data, currentYM }: Props) {
             <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
             <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} />
             <YAxis
-              tickFormatter={formatAxisCurrency}
+              tickFormatter={maskFormat(formatAxisCurrency)}
               tick={AXIS_TICK}
               tickLine={false}
               axisLine={false}
@@ -63,11 +65,11 @@ export function InstallmentTimelineChart({ data, currentYM }: Props) {
                     <p className="mb-1 font-medium">{label}</p>
                     {entry._groups.map((g) => (
                       <p key={g.name} className="tabular-nums text-text-secondary">
-                        {g.name}: {formatCurrency(g.amount)}
+                        {g.name}: {mask(g.amount)}
                       </p>
                     ))}
                     <p className="mt-1 border-t pt-1 font-semibold tabular-nums">
-                      Total: {formatCurrency(entry.total)}
+                      Total: {mask(entry.total)}
                     </p>
                   </div>
                 )
@@ -88,7 +90,7 @@ export function InstallmentTimelineChart({ data, currentYM }: Props) {
         <span>
           Pico:{' '}
           <strong className="tabular-nums text-text-primary">
-            {peak.label} · {formatCurrency(peak.total)}
+            {peak.label} · {mask(peak.total)}
           </strong>
         </span>
         <span>

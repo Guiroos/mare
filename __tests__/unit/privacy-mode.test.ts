@@ -30,8 +30,21 @@ describe('telas de leitura não formatam moeda sem máscara', () => {
     'components/fatura/PaymentMismatchCard.tsx',
     'app/(app)/configuracao-mes/page.tsx',
     'app/(app)/categorias/page.tsx',
+    'app/(app)/parcelas/page.tsx',
+    'components/parcelas/InstallmentGroupCard.tsx',
+    'components/parcelas/ParcelasToolbar.tsx',
+    'components/charts/AnnualStackedChart.tsx',
+    'components/charts/InstallmentCategoryChart.tsx',
+    'components/charts/InstallmentTimelineChart.tsx',
+    'components/charts/PatrimonyChart.tsx',
+    'components/charts/PatrimonyEvolutionChart.tsx',
+    'components/devedores/DebtBalanceEvolutionChart.tsx',
   ])('%s', (file) => {
     const lines = readFileSync(join(process.cwd(), file), 'utf-8').split('\n')
-    expect(lines.filter((l) => l.includes('formatCurrency'))).toEqual([])
+    const semMascara = lines.filter(
+      (l) => /format(Axis)?Currency/.test(l) && !/^import |maskFormat\(/.test(l)
+    )
+    expect(semMascara).toEqual([])
+    expect(lines.join('\n')).not.toMatch(/import \{[^}]*\bformatCurrency\b/)
   })
 })

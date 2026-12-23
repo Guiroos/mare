@@ -9,7 +9,8 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
-import { formatAxisCurrency, formatCurrency } from '@/lib/utils/currency'
+import { usePrivacyMode } from '@/components/providers/PrivacyMode'
+import { formatAxisCurrency } from '@/lib/utils/currency'
 import { AXIS_TICK, TOOLTIP_THEME } from '@/components/charts/chart-theme'
 import { BalanceEvolutionPoint } from '@/lib/queries/debtors'
 
@@ -24,6 +25,7 @@ function formatMonth(month: string) {
 }
 
 export function DebtBalanceEvolutionChart({ data }: Props) {
+  const { mask, maskFormat } = usePrivacyMode()
   if (data.length < 2) {
     return (
       <div className="flex h-56 items-center justify-center rounded-xl border bg-bg-surface">
@@ -44,16 +46,13 @@ export function DebtBalanceEvolutionChart({ data }: Props) {
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
           <XAxis dataKey="month" tick={AXIS_TICK} tickLine={false} axisLine={false} />
           <YAxis
-            tickFormatter={formatAxisCurrency}
+            tickFormatter={maskFormat(formatAxisCurrency)}
             tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
             width={64}
           />
-          <Tooltip
-            {...TOOLTIP_THEME}
-            formatter={(value: number) => [formatCurrency(value), 'Saldo']}
-          />
+          <Tooltip {...TOOLTIP_THEME} formatter={(value: number) => [mask(value), 'Saldo']} />
           <Line
             type="monotone"
             dataKey="Saldo"
