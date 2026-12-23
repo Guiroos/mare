@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -35,6 +35,8 @@ export function SaidaConditionalFields({
   defaultDate,
   defaultDueDay,
 }: Props) {
+  const installmentsLabelId = useId()
+
   if (resolvedType === 'avulso') {
     return (
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -87,12 +89,17 @@ export function SaidaConditionalFields({
     return (
       <>
         <div className="space-y-2">
-          <Label>Nº de parcelas</Label>
-          <div className="flex items-center gap-3">
+          <Label id={installmentsLabelId}>Nº de parcelas</Label>
+          <div
+            role="group"
+            aria-labelledby={installmentsLabelId}
+            className="flex items-center gap-3"
+          >
             <Button
               type="button"
               variant="surface"
               size="icon"
+              aria-label="Diminuir parcelas"
               onClick={() => onInstallmentsChange(Math.max(2, installments - 1))}
             >
               −
@@ -104,6 +111,7 @@ export function SaidaConditionalFields({
               type="button"
               variant="surface"
               size="icon"
+              aria-label="Aumentar parcelas"
               onClick={() => onInstallmentsChange(Math.min(60, installments + 1))}
             >
               +

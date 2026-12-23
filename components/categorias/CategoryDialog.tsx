@@ -118,14 +118,12 @@ export function CategoryDialog(props: Props) {
       </Field>
 
       <Field label="Cor" hint="A cor de fundo é gerada automaticamente a partir desta cor.">
-        <div className="flex items-center gap-3">
-          <input
-            type="color"
-            name="color"
-            defaultValue={props.mode === 'edit' ? (props.category.color ?? '#6b7280') : '#6b7280'}
-            className="h-12 w-14 cursor-pointer rounded-md border border-border bg-bg-surface p-1 outline-none transition duration-fast focus:border-accent focus:shadow-[0_0_0_3px_var(--ring-accent)]"
-          />
-        </div>
+        <input
+          type="color"
+          name="color"
+          defaultValue={props.mode === 'edit' ? (props.category.color ?? '#6b7280') : '#6b7280'}
+          className="h-12 w-14 cursor-pointer rounded-md border border-border bg-bg-surface p-1 outline-none transition duration-fast focus:border-accent focus:shadow-[0_0_0_3px_var(--ring-accent)]"
+        />
       </Field>
 
       <Button type="submit" className="w-full" disabled={isPending}>

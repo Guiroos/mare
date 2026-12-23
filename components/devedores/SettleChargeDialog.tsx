@@ -80,9 +80,9 @@ export function SettleChargeDialog({ entry, personId, open, onOpenChange }: Prop
   const form = (
     <form onSubmit={handleSubmit} className="space-y-4">
       <Field label="Valor">
-        <p className="flex h-12 items-center text-body font-semibold tabular-nums text-text-primary">
+        <output className="flex h-12 items-center text-body font-semibold tabular-nums text-text-primary">
           {formatCurrency(entry.amount)}
-        </p>
+        </output>
       </Field>
 
       <Field label="Data do recebimento" required error={errors.entryDate}>

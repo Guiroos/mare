@@ -1,11 +1,14 @@
 import { describe, it, expect, vi } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import ts from 'typescript'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Field } from '@/components/ui/field'
+import { Segment } from '@/components/ui/segment'
 import { Select, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { keepOpenOnComboboxEscape } from '@/components/ui/dialog'
 import { HeroAmountCard } from '@/components/forms/transaction/HeroAmountCard'
+import { SaidaConditionalFields } from '@/components/forms/transaction/SaidaConditionalFields'
 
 // Achados da análise Modern Web Guidance (docs/modern-web-guidance-gaps.md, itens 1–4).
 // Sem jsdom no projeto: renderToStaticMarkup cobre o markup inicial, que é onde
@@ -47,6 +50,112 @@ describe('Field + Select — label e erro chegam ao trigger (item 2)', () => {
     )
     expect(own).toContain('id="proprio"')
     expect(own).not.toContain('id="do-field"')
+  })
+})
+
+// Nome do grupo = texto do elemento apontado por aria-labelledby
+function groupName(html: string) {
+  const labelId = html.match(/<div[^>]*role="group"[^>]*>/)?.[0].match(/aria-labelledby="([^"]+)"/)
+  return labelId && html.match(new RegExp(`<label[^>]*id="${labelId[1]}"[^>]*>([^<]*)`))?.[1]
+}
+
+describe('Grupos de botões — o rótulo visível nomeia o grupo (#53)', () => {
+  it('Field + Segment', () => {
+    const html = renderToStaticMarkup(
+      <Field label="Tipo de ajuste" hint="Abate ou soma">
+        <Segment options={[{ value: 'a', label: 'Abatimento' }]} />
+      </Field>
+    )
+    expect(groupName(html)).toBe('Tipo de ajuste')
+    const describedBy = html.match(/role="group"[^>]*aria-describedby="([^"]+)"/)?.[1]
+    expect(html).toContain(`id="${describedBy}"`)
+  })
+
+  it('stepper de parcelas, com nome também nos botões −/+', () => {
+    const html = renderToStaticMarkup(
+      <SaidaConditionalFields
+        resolvedType="parcelado"
+        errors={{}}
+        month="2026-01"
+        today="2026-01-10"
+        installments={3}
+        onInstallmentsChange={() => {}}
+        previewAmount=""
+        isPaid={false}
+        onIsPaidChange={() => {}}
+      />
+    )
+    expect(groupName(html)).toBe('Nº de parcelas')
+    expect(html).toContain('aria-label="Diminuir parcelas"')
+    expect(html).toContain('aria-label="Aumentar parcelas"')
+  })
+})
+
+describe('<Field label> envolve um único controle que repassa id/aria (#53)', () => {
+  // cloneElement só alcança o filho direto: irmão, Fragment ou <div> no meio
+  // deixam o <label for> apontando para o nada, sem erro de tipo nem de runtime.
+  const REPASSAM = new Set(
+    'Input CurrencyInput Textarea MonthSelect Combobox Select Switch Segment input output'.split(
+      ' '
+    )
+  )
+  // Variante `grid`: nenhum call site a renderiza
+  const EXCECOES = new Set(['components/forms/transaction/CategoryPicker.tsx: Categoria > div'])
+
+  function childNames(node: ts.Node): string[] {
+    if (ts.isJsxElement(node)) return [node.openingElement.tagName.getText()]
+    if (ts.isJsxSelfClosingElement(node)) return [node.tagName.getText()]
+    if (ts.isParenthesizedExpression(node)) return childNames(node.expression)
+    if (ts.isJsxExpression(node)) return node.expression ? childNames(node.expression) : []
+    if (ts.isConditionalExpression(node))
+      return [...childNames(node.whenTrue), ...childNames(node.whenFalse)]
+    return [ts.SyntaxKind[node.kind]]
+  }
+
+  function scan(file: string, source: string) {
+    const violations: string[] = []
+    let fields = 0
+    const visit = (node: ts.Node) => {
+      if (ts.isJsxElement(node) && node.openingElement.tagName.getText() === 'Field') {
+        const label = node.openingElement.attributes.properties.find(
+          (p): p is ts.JsxAttribute => ts.isJsxAttribute(p) && p.name.getText() === 'label'
+        )
+        if (label) {
+          fields++
+          const where = `${file}: ${label.initializer?.getText().replace(/^"|"$/g, '')}`
+          const children = node.children.filter(
+            (c) => !(ts.isJsxText(c) && !c.text.trim()) && !(ts.isJsxExpression(c) && !c.expression)
+          )
+          if (children.length !== 1) violations.push(`${where} > ${children.length} filhos`)
+          else
+            for (const name of childNames(children[0]))
+              if (!REPASSAM.has(name) && !EXCECOES.has(`${where} > ${name}`))
+                violations.push(`${where} > ${name}`)
+        }
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX))
+    return { fields, violations }
+  }
+
+  it('o scanner acusa irmão, Fragment e wrapper, e aceita controle direto', () => {
+    const v = (children: string) =>
+      scan('x.tsx', `const a = <Field label="L">${children}</Field>`).violations
+    expect(v('<Select /><p>ajuda</p>')).toEqual(['x.tsx: L > 2 filhos'])
+    expect(v('<><Input /></>')).toEqual(['x.tsx: L > JsxFragment'])
+    expect(v('<div><input /></div>')).toEqual(['x.tsx: L > div'])
+    expect(v('{a ? <Input /> : <div />}')).toEqual(['x.tsx: L > div'])
+    expect(v('\n  {/* nota */}\n  <Input />\n')).toEqual([])
+  })
+
+  it('nenhum <Field label> de app/ e components/ foge da regra', () => {
+    const results = globSync('{app,components}/**/*.tsx').map((f) =>
+      scan(f, readFileSync(f, 'utf-8'))
+    )
+    // Varredura vazia deixaria o gate verde sem olhar nada
+    expect(results.reduce((n, r) => n + r.fields, 0)).toBeGreaterThan(80)
+    expect(results.flatMap((r) => r.violations)).toEqual([])
   })
 })
 
