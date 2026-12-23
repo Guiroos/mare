@@ -12,6 +12,7 @@ import { PageLayout } from '@/components/ui/page-layout'
 import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { committedThisMonth } from '@/lib/utils/parcelas-totals'
 import { currentYearMonth, formatMonthShort, installmentEndYearMonth } from '@/lib/utils/date'
+import { HeroPanel } from '@/components/ui/hero-panel'
 
 export default async function ParcelasPage() {
   const session = await auth()
@@ -172,37 +173,7 @@ export default async function ParcelasPage() {
           </div>
 
           {/* ─── Mobile hero card ─────────────────────────────── */}
-          {/* Texto branco nos dois temas: o gradiente parte do accent CLARO fixo, não de var(--accent),
-              que clareia no escuro e reprova 4,5:1. Mesma regra do BalanceHero. */}
-          <div
-            className="relative overflow-hidden rounded-xl p-5 text-white lg:hidden"
-            style={{
-              background:
-                'linear-gradient(140deg, oklch(50% 0.14 230) 0%, oklch(38% 0.14 235) 100%)',
-            }}
-          >
-            <svg
-              className="pointer-events-none absolute right-0 top-0 opacity-10"
-              width="160"
-              height="160"
-              viewBox="0 0 100 100"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M5 60 C25 35, 45 25, 65 50 C85 75, 95 60, 115 40"
-                stroke="white"
-                strokeWidth="9"
-                strokeLinecap="round"
-              />
-              <path
-                d="M5 80 C25 55, 50 45, 70 65 C90 85, 100 75, 120 60"
-                stroke="white"
-                strokeWidth="6"
-                strokeLinecap="round"
-                opacity="0.7"
-              />
-            </svg>
+          <HeroPanel variant="blue" className="p-5 lg:hidden">
             <p className="text-label uppercase">Total restante</p>
             <p className="mt-1 text-h1 tabular-nums">
               <SensitiveAmount value={totalRestante} />
@@ -228,7 +199,7 @@ export default async function ParcelasPage() {
                 <p className="text-small font-semibold">{groupsWithEnd.length}</p>
               </div>
             </div>
-          </div>
+          </HeroPanel>
         </>
       )}
 

@@ -5,6 +5,7 @@ import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { formatDate } from '@/lib/utils/date'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils/cn'
+import { Card } from '@/components/ui/card'
 
 type Summary = {
   balance: number
@@ -45,7 +46,7 @@ export function DebtorDetailSummary({ summary, hasEntries }: Props) {
     balance > 0 ? 'text-negative' : balance < 0 ? 'text-positive' : 'text-text-tertiary'
 
   return (
-    <div className="rounded-xl border bg-bg-surface shadow-sm">
+    <Card>
       <div className="flex items-start justify-between gap-4 px-4 pb-3 pt-4">
         <div>
           <p className="text-caption text-text-secondary">Saldo atual</p>
@@ -66,6 +67,6 @@ export function DebtorDetailSummary({ summary, hasEntries }: Props) {
           />
         </div>
       )}
-    </div>
+    </Card>
   )
 }

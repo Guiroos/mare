@@ -1,6 +1,7 @@
 'use client'
 
 import { SensitiveAmount } from '@/components/providers/PrivacyMode'
+import { HeroPanel } from '@/components/ui/hero-panel'
 
 interface Props {
   /** Nome da conta (cartão) cujo ciclo está na tela. */
@@ -18,28 +19,12 @@ interface Props {
  */
 export function CycleHero({ accountName, cycleLabel, total }: Props) {
   return (
-    <div
-      className="relative overflow-hidden rounded-xl p-6 text-white shadow-md lg:px-9 lg:py-8"
-      // Mesma exceção da Regra 3 do BalanceHero: gradiente fixo do accent claro, texto branco
-      // nos dois temas.
-      style={{
-        background: 'linear-gradient(135deg, oklch(50% 0.14 230) 0%, oklch(45% 0.12 210) 100%)',
-      }}
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: 'radial-gradient(ellipse at 12% 0%, oklch(100% 0 0 / 0.08), transparent 55%)',
-        }}
-      />
-      <div className="relative min-w-0">
-        <p className="text-label text-white">Fatura {accountName}</p>
-        <p className="mt-2.5 text-display tabular-nums lg:text-hero">
-          <SensitiveAmount value={total} />
-        </p>
-        <p className="mt-2.5 text-small text-white">Ciclo {cycleLabel}</p>
-      </div>
-    </div>
+    <HeroPanel variant="blue" className="p-6 lg:px-9 lg:py-8">
+      <p className="text-label">Fatura {accountName}</p>
+      <p className="mt-2.5 text-display tabular-nums lg:text-hero">
+        <SensitiveAmount value={total} />
+      </p>
+      <p className="mt-2.5 text-small">Ciclo {cycleLabel}</p>
+    </HeroPanel>
   )
 }

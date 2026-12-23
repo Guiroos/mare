@@ -8,6 +8,7 @@ import { DeleteButton } from '@/components/ui/delete-button'
 import { TripDialog } from '@/components/trips/TripDialog'
 import { deleteTrip } from '@/lib/actions/trips'
 import { formatDisplayDate } from '@/lib/utils/date'
+import { Card } from '@/components/ui/card'
 
 type Trip = {
   id: string
@@ -40,7 +41,7 @@ export function TripsList({ trips, goals }: { trips: Trip[]; goals: GoalOption[]
             : (trip.startDate ?? trip.endDate) && formatDisplayDate(trip.startDate ?? trip.endDate!)
 
         return (
-          <div key={trip.id} className="rounded-xl border bg-bg-surface px-4 py-4">
+          <Card key={trip.id} padding="sm">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <Link href={`/viagens/${trip.id}`} className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -76,7 +77,7 @@ export function TripsList({ trips, goals }: { trips: Trip[]; goals: GoalOption[]
                 </span>
               )}
             </div>
-          </div>
+          </Card>
         )
       })}
     </div>

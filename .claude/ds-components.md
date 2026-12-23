@@ -32,7 +32,7 @@ Um componente que pertence a uma camada mais alta não pode "pular" uma camada i
 ### Camada 1 — Primitivos
 Sem dependências de outros componentes do DS.
 
-`Label` `Input` `Textarea` `Badge` `Card` `Chip` `Button` `Switch` `Separator` `Progress`
+`Label` `Input` `Textarea` `Badge` `Card` `HeroPanel` `Chip` `Button` `Switch` `Separator` `Progress`
 
 ### Camada 2 — Compostos
 Importam e usam primitivos da Camada 1.
@@ -41,7 +41,8 @@ Importam e usam primitivos da Camada 1.
 - `CurrencyInput` → compartilha `inputBase` e `inputErrorCls` de `input.tsx`
 - `Combobox` → usa `<Input>` + `<Button>`
 - `MonthSelect` → usa `<Select>`
-- `Segment` `BudgetBar` `EmptyState` `SummaryCard` `Section` `PageHeader` `PageLayout` → compostos sem dependência de primitivos externos
+- `SummaryCard` `EmptyState` (`boxed`) → usam `<Card>`
+- `Segment` `BudgetBar` `Section` `PageHeader` `PageLayout` → compostos sem dependência de primitivos externos
 
 ### Camada 3 — Modal / Complexo
 Radix UI + primitivos.
@@ -72,12 +73,13 @@ Radix UI + primitivos.
 | `currency-input.tsx` | `CurrencyInput`                 | Prop `error` disponível; `onValueChange?: (cents: number) => void` retorna centavos inteiros — converter com `(cents / 100).toFixed(2)` para obter string monetária; `preserveExplicitZero` para aceitar 0 como valor legítimo; `currency={false}` exibe só o número (sem `R$`) — usar em hero cards com prefixo separado |
 | `month-select.tsx`   | `MonthSelect`                   | Select de mês em pt-BR (`formatMonthYear`); popula `FormData` via hidden input com `YYYY-MM`; props `name` `defaultValue` `error` `back` `forward` |
 | `switch.tsx`         | `Switch`                        | Props: `label` `checked` `onChange` `disabled` — para toggles booleanos          |
-| `card.tsx`           | `Card`                          | Prop `padding`: `none` `sm` `md` `lg`; superfície com borda + shadow-sm          |
+| `card.tsx`           | `Card`                          | Superfície `rounded-lg` com borda + shadow-sm. Props: `padding` (`none` `sm` `md` `lg`) `bar` (barra no topo: `accent` `positive` `negative` `warning`) `as` (`div` `section` `article`). **Nunca** montar `rounded-lg border bg-bg-surface` à mão, exceto em link com hover próprio (`DashboardLinks`), `TxList` e conteúdo flutuante; variação vai por `className` (`cn()`) |
+| `hero-panel.tsx`     | `HeroPanel`                     | Casco do painel hero com gradiente e texto branco. Prop `variant`: `blue` (dashboard, Parcelas; texto opaco) / `navy` (patrimônio, panorama; texto com opacidade mínima de 90%). Padding e conteúdo são da tela |
 | `separator.tsx`      | `Separator`                     | `<div aria-hidden>`; prop `orientation`: `horizontal` (default) / `vertical`                   |
 | `progress.tsx`       | `Progress`                      | Props: `value` `max` `indicatorClassName`; `className` dimensiona o container (ex: `h-1.5`); sem `aria-label`/`aria-labelledby` a barra é decorativa |
 | `budget-bar.tsx`     | `BudgetBar`                     | Props: `current` `target` `label` `tone` (`ok`/`warn`/`over`/`accent`) `hint`    |
 | `segment.tsx`        | `Segment`                       | Props: `options` `value` `onChange`; cada opção aceita `activeClassName` para cor ativa por item |
-| `summary-card.tsx`   | `SummaryCard`                   | Props: `variant` (`balance`/`positive`/`negative`) `label` `amount` `footer` `icon` — `amount`/`footer` são `ReactNode`: em tela autenticada passar `<SensitiveAmount>`; a página pública `/e/[token]` passa string |
+| `summary-card.tsx`   | `SummaryCard`                   | Props: `variant` (`balance`/`positive`/`negative`) `label` `amount` `footer` `icon` — rótulo + valor + rodapé; outra estrutura usa `<Card bar>`. `amount`/`footer` são `ReactNode`: em tela autenticada passar `<SensitiveAmount>`; a página pública `/e/[token]` passa string |
 | `empty-state.tsx`    | `EmptyState`                    | Props: `icon` `title` `description` `action` `boxed`; `action?: ReactNode` — sempre passar `<Button>` diretamente (nunca objeto `{ label, onClick }`) |
 | `section.tsx`        | `Section`                       | Props: `title` `action` `badge` (colado ao título) `size` (`sm` label caixa-alta, default / `lg` `text-h3`, usado no dashboard) `id` (âncora) — renderiza `<section>` |
 | `page-header.tsx`    | `PageHeader`                    | Props: `title` `description` — cabeçalho de página                               |

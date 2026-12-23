@@ -13,6 +13,7 @@ import { usePrivacyMode } from '@/components/providers/PrivacyMode'
 import { formatAxisCurrency } from '@/lib/utils/currency'
 import { AXIS_TICK, TOOLTIP_THEME } from '@/components/charts/chart-theme'
 import { BalanceEvolutionPoint } from '@/lib/queries/debtors'
+import { Card } from '@/components/ui/card'
 
 type Props = {
   data: BalanceEvolutionPoint[]
@@ -28,9 +29,9 @@ export function DebtBalanceEvolutionChart({ data }: Props) {
   const { mask, maskFormat } = usePrivacyMode()
   if (data.length < 2) {
     return (
-      <div className="flex h-56 items-center justify-center rounded-xl border bg-bg-surface">
+      <Card className="flex h-56 items-center justify-center">
         <p className="text-small text-text-tertiary">Dados insuficientes para exibir o gráfico.</p>
-      </div>
+      </Card>
     )
   }
 
@@ -40,7 +41,7 @@ export function DebtBalanceEvolutionChart({ data }: Props) {
   }))
 
   return (
-    <div className="rounded-xl border bg-bg-surface p-4">
+    <Card padding="sm">
       <ResponsiveContainer width="100%" height={224}>
         <LineChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
@@ -63,6 +64,6 @@ export function DebtBalanceEvolutionChart({ data }: Props) {
           />
         </LineChart>
       </ResponsiveContainer>
-    </div>
+    </Card>
   )
 }

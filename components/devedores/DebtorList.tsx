@@ -15,6 +15,7 @@ import { RowActions } from '@/components/ui/row-actions'
 import { PersonDialog } from '@/components/devedores/PersonDialog'
 import { CobrancaDialog } from '@/components/devedores/CobrancaDialog'
 import { SensitiveAmount } from '@/components/providers/PrivacyMode'
+import { Card } from '@/components/ui/card'
 
 type Props = {
   people: PersonWithBalance[]
@@ -52,7 +53,7 @@ export function DebtorList({ people, openChargesByPerson, pixKey }: Props) {
 
   return (
     <>
-      <div className="divide-y divide-border overflow-hidden rounded-xl border bg-bg-surface">
+      <Card className="divide-y divide-border overflow-hidden">
         {people.map((person) => (
           <div key={person.id} className="group flex items-center gap-3 px-4 py-3">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -112,7 +113,7 @@ export function DebtorList({ people, openChargesByPerson, pixKey }: Props) {
             />
           </div>
         ))}
-      </div>
+      </Card>
 
       {editTarget && (
         <PersonDialog

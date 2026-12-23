@@ -1,6 +1,7 @@
 'use client'
 
 import { SensitiveAmount } from '@/components/providers/PrivacyMode'
+import { HeroPanel } from '@/components/ui/hero-panel'
 
 type Props = {
   total: number
@@ -28,46 +29,8 @@ export function PatrimonyHero({
   const thisMonthNet = thisMonthAporte + thisMonthYield
 
   return (
-    <div
-      className="relative overflow-hidden rounded-xl shadow-md"
-      style={{
-        background:
-          'linear-gradient(135deg, oklch(20% 0.04 230) 0%, oklch(28% 0.07 220) 50%, oklch(50% 0.14 230) 110%)',
-        color: 'white',
-      }}
-    >
-      {/* Decorative wave */}
-      <svg
-        className="pointer-events-none absolute right-0 top-0 opacity-10"
-        width="280"
-        height="220"
-        viewBox="0 0 280 220"
-        fill="none"
-        aria-hidden
-      >
-        <path
-          d="M-10 130 C40 80, 90 70, 140 110 C190 150, 230 130, 290 80"
-          stroke="white"
-          strokeWidth="14"
-          strokeLinecap="round"
-        />
-        <path
-          d="M-10 170 C50 130, 100 120, 150 140 C200 160, 240 150, 290 120"
-          stroke="white"
-          strokeWidth="9"
-          strokeLinecap="round"
-          opacity=".55"
-        />
-        <path
-          d="M-10 200 C60 175, 110 165, 160 175 C210 185, 250 180, 290 165"
-          stroke="white"
-          strokeWidth="5"
-          strokeLinecap="round"
-          opacity=".3"
-        />
-      </svg>
-
-      <div className="relative grid grid-cols-1 gap-4 p-5 md:grid-cols-2 md:gap-5 md:p-6 xl:grid-cols-4 xl:gap-0 xl:px-5 xl:py-6 2xl:px-8 2xl:py-7">
+    <HeroPanel variant="navy">
+      <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 md:gap-5 md:p-6 xl:grid-cols-4 xl:gap-0 xl:px-5 xl:py-6 2xl:px-8 2xl:py-7">
         {/* Total patrimônio */}
         <div className="flex flex-col gap-1.5 xl:pr-5 2xl:pr-8">
           <span className="text-label uppercase opacity-90">Patrimônio total</span>
@@ -140,6 +103,6 @@ export function PatrimonyHero({
           </span>
         </div>
       </div>
-    </div>
+    </HeroPanel>
   )
 }

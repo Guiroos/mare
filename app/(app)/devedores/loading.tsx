@@ -13,7 +13,7 @@ export default function Loading() {
       </div>
       <div className="space-y-2">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-16 animate-pulse rounded-xl bg-bg-subtle" />
+          <div key={i} className="h-16 animate-pulse rounded-lg bg-bg-subtle" />
         ))}
       </div>
     </PageLayout>

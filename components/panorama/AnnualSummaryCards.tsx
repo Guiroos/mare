@@ -1,5 +1,6 @@
 'use client'
 
+import type { ComponentProps } from 'react'
 import { ChevronUp } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils/cn'
@@ -7,6 +8,8 @@ import { formatCurrencyShort } from '@/lib/utils/currency'
 import { SensitiveAmount, usePrivacyMode } from '@/components/providers/PrivacyMode'
 import { OverviewMonth } from '@/lib/queries/panorama'
 import { annualTotals, AnnualTotalsToDate } from '@/lib/utils/panorama-totals'
+import { HeroPanel } from '@/components/ui/hero-panel'
+import { SummaryCard } from '@/components/ui/summary-card'
 
 interface Props {
   prevOverview: OverviewMonth[]
@@ -19,36 +22,34 @@ interface MetricCardProps {
   label: string
   value: number
   pct: number | null
-  variant: 'positive' | 'negative' | 'warning'
-  accentClass: string
+  badge: 'positive' | 'negative' | 'warning'
+  variant: ComponentProps<typeof SummaryCard>['variant']
   year: number
   footer: string
 }
 
-function MetricCard({ label, value, pct, variant, accentClass, year, footer }: MetricCardProps) {
+function MetricCard({ label, value, pct, badge, variant, year, footer }: MetricCardProps) {
   const { isPrivate } = usePrivacyMode()
   return (
-    <div
-      className={cn(
-        'relative overflow-hidden rounded-lg border bg-bg-surface p-5 shadow-sm before:absolute before:inset-x-0 before:top-0 before:h-px',
-        accentClass
-      )}
-    >
-      <p className="text-caption text-text-secondary">{label}</p>
-      <p className="mt-2 text-amount tabular-nums">
-        <SensitiveAmount value={value} />
-      </p>
-      {pct !== null && (
-        <div className="mt-3 flex items-center gap-2">
-          <Badge variant={variant} size="sm" className="tabular-nums">
-            <ChevronUp className={cn('h-3 w-3', pct < 0 && 'rotate-180')} strokeWidth={3} />
-            {Math.abs(Math.round(pct))}%
-          </Badge>
-          <span className="text-caption text-text-tertiary">vs. {year - 1}</span>
-        </div>
-      )}
-      <p className="mt-3 text-caption text-text-tertiary">{isPrivate ? '—' : footer}</p>
-    </div>
+    <SummaryCard
+      variant={variant}
+      label={label}
+      amount={<SensitiveAmount value={value} className="text-text-primary" />}
+      footer={
+        <>
+          {pct !== null && (
+            <div className="mb-3 flex items-center gap-2">
+              <Badge variant={badge} size="sm" className="tabular-nums">
+                <ChevronUp className={cn('h-3 w-3', pct < 0 && 'rotate-180')} strokeWidth={3} />
+                {Math.abs(Math.round(pct))}%
+              </Badge>
+              <span>vs. {year - 1}</span>
+            </div>
+          )}
+          <p className="tabular-nums">{isPrivate ? '—' : footer}</p>
+        </>
+      }
+    />
   )
 }
 
@@ -91,68 +92,36 @@ export function AnnualSummaryCards({ prevOverview, year, totals }: Props) {
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div
-        className="relative overflow-hidden rounded-xl shadow-md"
-        style={{
-          background:
-            'linear-gradient(135deg, oklch(20% 0.04 230) 0%, oklch(28% 0.07 220) 50%, oklch(50% 0.14 230) 110%)',
-          color: 'white',
-        }}
-      >
-        <svg
-          className="pointer-events-none absolute bottom-0 left-0 right-0 opacity-10"
-          width="100%"
-          height="64"
-          viewBox="0 0 400 64"
-          preserveAspectRatio="none"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M0 40 C60 20, 120 35, 200 25 C280 15, 340 30, 400 18"
-            stroke="white"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M0 55 C70 40, 130 50, 200 42 C270 34, 340 48, 400 38"
-            stroke="white"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            opacity=".5"
-          />
-        </svg>
-        <div className="relative p-5">
-          <p className="text-label uppercase opacity-90">Saldo do Ano</p>
-          <p className="mt-2 text-hero tabular-nums">
-            <SensitiveAmount value={balance} />
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {balanceChangePct !== null && (
-              <span
-                className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-label font-semibold tabular-nums"
-                style={{ background: 'oklch(100% 0 0 / 0.16)' }}
-              >
-                <ChevronUp
-                  className={cn('h-3 w-3', balanceChangePct < 0 && 'rotate-180')}
-                  strokeWidth={3}
-                />
-                {Math.abs(Math.round(balanceChangePct))}% vs. {year - 1}
-              </span>
-            )}
-            <span className="text-label tabular-nums opacity-90">
-              {isPrivate ? '—' : `${taxaPoupanca}% poupado`}
+      <HeroPanel variant="navy" className="p-5">
+        <p className="text-label uppercase opacity-90">Saldo do Ano</p>
+        <p className="mt-2 text-hero tabular-nums">
+          <SensitiveAmount value={balance} />
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {balanceChangePct !== null && (
+            <span
+              className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-label font-semibold tabular-nums"
+              style={{ background: 'oklch(100% 0 0 / 0.16)' }}
+            >
+              <ChevronUp
+                className={cn('h-3 w-3', balanceChangePct < 0 && 'rotate-180')}
+                strokeWidth={3}
+              />
+              {Math.abs(Math.round(balanceChangePct))}% vs. {year - 1}
             </span>
-          </div>
+          )}
+          <span className="text-label tabular-nums opacity-90">
+            {isPrivate ? '—' : `${taxaPoupanca}% poupado`}
+          </span>
         </div>
-      </div>
+      </HeroPanel>
 
       <MetricCard
         label="Receita Acumulada"
         value={totalIncomes}
         pct={incomeChangePct}
-        variant={incomeChangePct !== null && incomeChangePct >= 0 ? 'positive' : 'negative'}
-        accentClass="before:bg-positive"
+        badge={incomeChangePct !== null && incomeChangePct >= 0 ? 'positive' : 'negative'}
+        variant="positive"
         year={year}
         footer={
           monthsElapsed > 0
@@ -165,8 +134,8 @@ export function AnnualSummaryCards({ prevOverview, year, totals }: Props) {
         label="Despesa Acumulada"
         value={totalExpensesYTD}
         pct={expenseChangePct}
-        variant={expenseChangePct !== null && expenseChangePct > 0 ? 'warning' : 'positive'}
-        accentClass="before:bg-negative"
+        badge={expenseChangePct !== null && expenseChangePct > 0 ? 'warning' : 'positive'}
+        variant="negative"
         year={year}
         footer={
           monthsElapsed > 0
@@ -179,8 +148,8 @@ export function AnnualSummaryCards({ prevOverview, year, totals }: Props) {
         label="Investimentos"
         value={totalInvested}
         pct={investedChangePct}
-        variant={investedChangePct !== null && investedChangePct >= 0 ? 'positive' : 'negative'}
-        accentClass="before:bg-accent"
+        badge={investedChangePct !== null && investedChangePct >= 0 ? 'positive' : 'negative'}
+        variant="balance"
         year={year}
         footer={
           monthsWithInvestment > 0
