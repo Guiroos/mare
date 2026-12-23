@@ -50,6 +50,7 @@ interface TxItemProps {
   className?: string
 }
 
+// No hover (--bg-subtle) o valor cai abaixo de 4,5:1: positive nos dois temas, negative no escuro — issue #94
 const rowBase =
   'flex items-center gap-4 py-4 px-5 border-b border-border last:border-b-0 ' +
   'transition-colors duration-fast cursor-pointer hover:bg-bg-subtle'
@@ -69,9 +70,9 @@ export function TxItem({
 }: TxItemProps) {
   const amountCls =
     (amountTone === 'pos'
-      ? 'text-positive-text'
+      ? 'text-positive'
       : amountTone === 'neg'
-        ? 'text-negative-text'
+        ? 'text-negative'
         : 'text-text-primary') + (strike ? ' line-through !text-text-tertiary' : '')
   const nameCls = strike ? 'line-through text-text-tertiary' : 'text-text-primary'
 
@@ -91,7 +92,7 @@ export function TxItem({
           <div className="mt-0.5 flex items-center gap-2 text-caption text-text-tertiary">
             {meta}
             {installment && (
-              <span className="rounded border border-border bg-bg-subtle px-1 py-0.5 text-label text-text-tertiary">
+              <span className="rounded-sm border border-border bg-bg-subtle px-1 py-0.5 text-label text-text-tertiary">
                 {installment}
               </span>
             )}

@@ -128,6 +128,8 @@ Componentes em `components/ui/` — DS Maré (não shadcn genérico). Recharts e
 
 Regras, tokens e inventário completo: **@.claude/ds-components.md**
 
+Detalhes sob demanda em `.claude/ds-gotchas.md` (sem `@`: não carrega sozinho). Ler antes de mexer em gráfico Recharts, Dialog/Drawer, menu, Select, Combobox, animação ou layout de hero/header/toolbar, e antes de escrever valor arbitrário `[...]` (as exceções aceitas estão lá).
+
 **Dark mode:**
 - Tema controlado via `next-themes` (`ThemeProvider` em `(app)/layout.tsx` e `(auth)/layout.tsx` — o root layout não tem providers); preferência salva em `localStorage`; toggle em `SettingsDialog` com opções Claro/Escuro/Sistema
 - Vars de compatibilidade shadcn (`--background`, `--foreground`, `--card`, etc.) **não** precisam ser redeclaradas em `.dark {}` — são aliases que apontam para tokens Maré e herdam automaticamente

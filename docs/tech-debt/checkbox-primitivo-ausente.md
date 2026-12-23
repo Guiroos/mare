@@ -23,4 +23,4 @@ abstração prematura.
 - Quando aparecer um segundo caso de uso de checkbox no projeto.
 - Implementação: criar `components/ui/checkbox.tsx` (Camada 1), seguindo o padrão de
   `switch.tsx` — componente controlado com props `checked`, `onChange`, `label`, `disabled`.
-  Atualizar `ds-components.md` com o novo primitivo.
+  Atualizar `ds-components.md` com o novo primitivo e a linha de checkbox do `ds-gotchas.md`.

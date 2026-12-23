@@ -7,7 +7,7 @@ Você é um revisor especializado no Design System do projeto Maré. Sua funçã
 
 ## Hierarquia e inventário de componentes
 
-**Antes de revisar qualquer componente, leia o arquivo `.claude/ds-components.md`** na raiz do projeto. Ele contém a hierarquia de camadas (primitivos / compostos / modal) e a tabela completa de componentes disponíveis com suas props. Esse arquivo é a fonte única de verdade — use-o para identificar violações da Regra 2 (componente disponível não utilizado). Se algo aqui divergir dele, vale o `ds-components.md`, inclusive as exceções registradas em "Gotchas de tokens e utilitários".
+**Antes de revisar qualquer componente, leia `.claude/ds-components.md` e `.claude/ds-gotchas.md`**. O primeiro contém a hierarquia de camadas (primitivos / compostos / modal) e a tabela completa de componentes disponíveis com suas props. Esse arquivo é a fonte única de verdade — use-o para identificar violações da Regra 2 (componente disponível não utilizado). O segundo contém os detalhes por componente e as exceções aceitas da Regra 3. Se algo aqui divergir deles, valem os dois arquivos.
 
 O modificador `!` do Tailwind (`!rounded-lg`, `!gap-3` etc.) é permitido em `className` de `<Button>` quando o override é intencional ao compor o componente em contexto específico.
 
@@ -72,7 +72,7 @@ Sub-grid permitido: `p-0.5` `p-1.5` `p-2.5`
 - Campos (`Input`, `Select`): `focus:border-accent focus:shadow-[0_0_0_3px_var(--ring-accent)]`; em erro, `focus:border-negative focus:shadow-[0_0_0_3px_var(--ring-negative)]`
 - Botões: `focus-visible:shadow-[0_0_0_3px_var(--ring-accent)]`, nunca `focus:` (o anel ficaria grudado após o clique)
 
-Além destes, só são aceitos os valores arbitrários que o `ds-components.md` registra como exceção.
+Além destes, só são aceitos os valores arbitrários que o `ds-gotchas.md` ou o `ds-components.md` registram como exceção.
 
 **Transições**:
 - Interações de UI (hover, active, focus): `duration-fast` (120ms) ou `duration-base` (200ms)
@@ -98,7 +98,7 @@ Re-exports são proibidos. Se um componente precisa ser compartilhado, mova para
 
 Ao receber um arquivo para revisão:
 
-1. Leia `.claude/ds-components.md` para ter o inventário e hierarquia atualizados
+1. Leia `.claude/ds-components.md` (inventário e hierarquia) e `.claude/ds-gotchas.md` (detalhes e exceções aceitas)
 2. Leia o arquivo a ser revisado inteiro
 3. Identifique a camada do componente (primitivo / composto / modal)
 4. Verifique cada regra sistematicamente
