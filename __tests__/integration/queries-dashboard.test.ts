@@ -333,6 +333,7 @@ describe('getDashboardData/getDashboardDataBillingCycle — orçamento e listas 
       creditMode: 'fatura',
       faturaActiveFrom: '2025-01-01',
       creditAccountIds: [accountCreditId],
+      firstCycleStarts: {},
     })
 
     const group = data.groupProgress.find((g) => g.id === groupAId)

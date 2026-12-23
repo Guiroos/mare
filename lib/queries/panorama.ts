@@ -1,10 +1,14 @@
 import { db } from '@/lib/db'
 import { transactions, fixedExpenses, incomes, investments, categoryGroups } from '@/lib/db/schema'
-import { eq, and, gte, lte, inArray, sql, lt, or, notInArray } from 'drizzle-orm'
+import { eq, and, gte, lte, inArray, sql } from 'drizzle-orm'
 import { currentYear } from '@/lib/utils/date'
 import { toAmount } from '@/lib/utils/currency'
 import { compareGroupOrder } from '@/lib/utils/group-order'
-import { FaturaContext } from '@/lib/queries/fatura'
+import {
+  FaturaContext,
+  isCreditFixedExpenseViaFatura,
+  isCreditTransactionViaFatura,
+} from '@/lib/queries/fatura'
 import { getDekForUser } from '@/lib/crypto/keys'
 import { decryptField, decryptOptional } from '@/lib/crypto/fields'
 
@@ -51,14 +55,6 @@ export async function getAvailableYears(userId: string): Promise<number[]> {
 export async function getAnnualOverview(userId: string, year: number, faturaCtx?: FaturaContext) {
   const months = yearMonths(year)
 
-  const isFaturaMode =
-    faturaCtx !== undefined &&
-    faturaCtx.creditMode === 'fatura' &&
-    faturaCtx.faturaActiveFrom !== null
-
-  const creditAccountIds = faturaCtx?.creditAccountIds ?? []
-  const shouldFilterCredit = isFaturaMode && creditAccountIds.length > 0
-
   const [incomesRows, transactionsRows, fixedExpensesRows, investmentsRows, dek] =
     await Promise.all([
       db
@@ -70,53 +66,27 @@ export async function getAnnualOverview(userId: string, year: number, faturaCtx?
         .from(incomes)
         .where(and(eq(incomes.userId, userId), inArray(incomes.referenceMonth, months))),
 
-      shouldFilterCredit
-        ? db
-            .select({ referenceMonth: transactions.referenceMonth, amount: transactions.amount })
-            .from(transactions)
-            .where(
-              and(
-                eq(transactions.userId, userId),
-                inArray(transactions.referenceMonth, months),
-                or(
-                  lt(transactions.referenceMonth, faturaCtx!.faturaActiveFrom!),
-                  notInArray(transactions.accountId, creditAccountIds)
-                )
-              )
-            )
-        : db
-            .select({ referenceMonth: transactions.referenceMonth, amount: transactions.amount })
-            .from(transactions)
-            .where(
-              and(eq(transactions.userId, userId), inArray(transactions.referenceMonth, months))
-            ),
+      db
+        .select({
+          referenceMonth: transactions.referenceMonth,
+          amount: transactions.amount,
+          accountId: transactions.accountId,
+          date: transactions.date,
+        })
+        .from(transactions)
+        .where(and(eq(transactions.userId, userId), inArray(transactions.referenceMonth, months))),
 
-      shouldFilterCredit
-        ? db
-            .select({
-              referenceMonth: fixedExpenses.referenceMonth,
-              amount: fixedExpenses.amount,
-            })
-            .from(fixedExpenses)
-            .where(
-              and(
-                eq(fixedExpenses.userId, userId),
-                inArray(fixedExpenses.referenceMonth, months),
-                or(
-                  lt(fixedExpenses.referenceMonth, faturaCtx!.faturaActiveFrom!),
-                  notInArray(fixedExpenses.accountId, creditAccountIds)
-                )
-              )
-            )
-        : db
-            .select({
-              referenceMonth: fixedExpenses.referenceMonth,
-              amount: fixedExpenses.amount,
-            })
-            .from(fixedExpenses)
-            .where(
-              and(eq(fixedExpenses.userId, userId), inArray(fixedExpenses.referenceMonth, months))
-            ),
+      db
+        .select({
+          referenceMonth: fixedExpenses.referenceMonth,
+          amount: fixedExpenses.amount,
+          accountId: fixedExpenses.accountId,
+          dueDay: fixedExpenses.dueDay,
+        })
+        .from(fixedExpenses)
+        .where(
+          and(eq(fixedExpenses.userId, userId), inArray(fixedExpenses.referenceMonth, months))
+        ),
 
       db
         .select({ referenceMonth: investments.referenceMonth, amount: investments.amount })
@@ -142,6 +112,7 @@ export async function getAnnualOverview(userId: string, year: number, faturaCtx?
 
   const transactionsMap = new Map<string, number>()
   for (const r of transactionsRows) {
+    if (isCreditTransactionViaFatura(r, faturaCtx)) continue
     transactionsMap.set(
       r.referenceMonth,
       (transactionsMap.get(r.referenceMonth) ?? 0) + toAmount(decryptField(r.amount, dek))
@@ -150,6 +121,7 @@ export async function getAnnualOverview(userId: string, year: number, faturaCtx?
 
   const fixedExpensesMap = new Map<string, number>()
   for (const r of fixedExpensesRows) {
+    if (isCreditFixedExpenseViaFatura(r, faturaCtx)) continue
     fixedExpensesMap.set(
       r.referenceMonth,
       (fixedExpensesMap.get(r.referenceMonth) ?? 0) + toAmount(decryptField(r.amount, dek))
@@ -186,13 +158,6 @@ export async function getAnnualExpensesByGroup(
   const firstMonth = `${year}-01-01`
   const lastMonth = `${year}-12-01`
 
-  const isFaturaMode =
-    faturaCtx !== undefined &&
-    faturaCtx.creditMode === 'fatura' &&
-    faturaCtx.faturaActiveFrom !== null
-
-  const creditIdSet = new Set(faturaCtx?.creditAccountIds ?? [])
-
   const [groups, allTransactions, allFixedExpenses, dek] = await Promise.all([
     db.query.categoryGroups.findMany({
       where: eq(categoryGroups.userId, userId),
@@ -203,6 +168,7 @@ export async function getAnnualExpensesByGroup(
         categoryId: transactions.categoryId,
         accountId: transactions.accountId,
         referenceMonth: transactions.referenceMonth,
+        date: transactions.date,
         amount: transactions.amount,
       })
       .from(transactions)
@@ -218,6 +184,7 @@ export async function getAnnualExpensesByGroup(
         categoryId: fixedExpenses.categoryId,
         accountId: fixedExpenses.accountId,
         referenceMonth: fixedExpenses.referenceMonth,
+        dueDay: fixedExpenses.dueDay,
         amount: fixedExpenses.amount,
       })
       .from(fixedExpenses)
@@ -246,19 +213,23 @@ export async function getAnnualExpensesByGroup(
   // Aggregate in memory: month → groupId → total
   const monthGroupMap = new Map<string, Map<string, { groupName: string; total: number }>>()
 
-  for (const t of [...allTransactions, ...allFixedExpenses]) {
+  const rows = [
+    ...allTransactions.map((t) => ({
+      ...t,
+      viaFatura: isCreditTransactionViaFatura(t, faturaCtx),
+    })),
+    ...allFixedExpenses.map((t) => ({
+      ...t,
+      viaFatura: isCreditFixedExpenseViaFatura(t, faturaCtx),
+    })),
+  ]
+
+  for (const t of rows) {
     const month = t.referenceMonth.slice(0, 7) // YYYY-MM
     if (!t.categoryId) continue
 
-    // Skip credit account expenses in fatura months
-    if (
-      isFaturaMode &&
-      faturaCtx!.faturaActiveFrom !== null &&
-      t.referenceMonth >= faturaCtx!.faturaActiveFrom &&
-      creditIdSet.has(t.accountId)
-    ) {
-      continue
-    }
+    // Crédito que pertence à fatura (mês >= ativação, ou a partir do início do primeiro ciclo)
+    if (t.viaFatura) continue
 
     const groupInfo = categoryToGroup.get(t.categoryId)
     if (!groupInfo) continue

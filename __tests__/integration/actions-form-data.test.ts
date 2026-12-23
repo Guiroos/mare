@@ -112,17 +112,13 @@ describe('getRegistrationFormData — regime de fatura bate com getDashboardData
     const { requireUserId } = await import('@/lib/auth/require-user')
     vi.mocked(requireUserId).mockResolvedValue(userId)
 
-    const { getUserCreditMode } = await import('@/lib/queries/fatura')
+    const { getUserCreditMode, buildFaturaContext } = await import('@/lib/queries/fatura')
     const { getCreditAccounts } = await import('@/lib/queries/categories')
     const { getDashboardData } = await import('@/lib/queries/dashboard')
 
     const creditMode = await getUserCreditMode(userId)
     const creditAccounts = await getCreditAccounts(userId)
-    const faturaCtx = {
-      creditMode: creditMode.creditMode,
-      faturaActiveFrom: creditMode.faturaActiveFrom,
-      creditAccountIds: creditAccounts.map((a) => a.id),
-    }
+    const faturaCtx = buildFaturaContext(creditMode, creditAccounts)
     const dashboardData = await getDashboardData(userId, MONTH_REF, faturaCtx)
 
     const { getRegistrationFormData } = await import('@/lib/actions/form-data')

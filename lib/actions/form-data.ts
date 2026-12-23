@@ -7,7 +7,7 @@ import {
 } from '@/lib/queries/categories'
 import { getInvestmentTypes, getInvestmentBalances } from '@/lib/queries/investments'
 import { getDashboardData } from '@/lib/queries/dashboard'
-import { getUserCreditMode, isFaturaMonth } from '@/lib/queries/fatura'
+import { buildFaturaContext, getUserCreditMode, isFaturaMonth } from '@/lib/queries/fatura'
 import { getActivePeople } from '@/lib/queries/debtors'
 import { getActiveTrips } from '@/lib/queries/trips'
 import { currentYearMonth, yearMonthToReferenceMonth } from '@/lib/utils/date'
@@ -23,13 +23,7 @@ export async function getRegistrationFormData() {
   ])
 
   const faturaCtx =
-    creditMode.creditMode === 'fatura'
-      ? {
-          creditMode: creditMode.creditMode,
-          faturaActiveFrom: creditMode.faturaActiveFrom,
-          creditAccountIds: creditAccounts.map((a) => a.id),
-        }
-      : undefined
+    creditMode.creditMode === 'fatura' ? buildFaturaContext(creditMode, creditAccounts) : undefined
 
   const [categoryGroups, accounts, investmentTypes, people, balances, dashboardData, trips] =
     await Promise.all([

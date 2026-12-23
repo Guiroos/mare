@@ -83,6 +83,7 @@ describe('getAnnualOverview — conta de crédito sem closingDay não é excluí
       creditMode: 'fatura',
       faturaActiveFrom: refMonth,
       creditAccountIds: [configuredCreditId],
+      firstCycleStarts: {},
     })
 
     const month = overview.find((m) => m.month === refMonth.slice(0, 7))
