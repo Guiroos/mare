@@ -8,10 +8,15 @@ import {
   categoryGroups,
   monthlyBudgetOverrides,
 } from '@/lib/db/schema'
-import { eq, and, or, desc, between, gte, lt, isNotNull, notInArray } from 'drizzle-orm'
+import { eq, and, or, desc, between, gte, lt, isNotNull } from 'drizzle-orm'
 import { yearMonthToReferenceMonth, prevMonth, fixedExpenseCycleCutoff } from '@/lib/utils/date'
 import { toAmount } from '@/lib/utils/currency'
-import { FaturaContext, isFaturaMonth } from '@/lib/queries/fatura'
+import {
+  FaturaContext,
+  isCreditFixedExpenseViaFatura,
+  isCreditTransactionViaFatura,
+  isFaturaMonth,
+} from '@/lib/queries/fatura'
 import { getDekForUser } from '@/lib/crypto/keys'
 import { decryptField, decryptOptional } from '@/lib/crypto/fields'
 
@@ -22,30 +27,6 @@ export async function getCategoryGroupProgress(
   referenceMonth: string,
   faturaCtx?: FaturaContext
 ) {
-  const creditAccountIds = faturaCtx?.creditAccountIds ?? []
-  const shouldFilterCredit = isFaturaMonth(referenceMonth, faturaCtx) && creditAccountIds.length > 0
-
-  const txWhere = shouldFilterCredit
-    ? and(
-        eq(transactions.userId, userId),
-        eq(transactions.referenceMonth, referenceMonth),
-        notInArray(transactions.accountId, creditAccountIds),
-        isNotNull(transactions.categoryId)
-      )
-    : and(
-        eq(transactions.userId, userId),
-        eq(transactions.referenceMonth, referenceMonth),
-        isNotNull(transactions.categoryId)
-      )
-
-  const fxWhere = shouldFilterCredit
-    ? and(
-        eq(fixedExpenses.userId, userId),
-        eq(fixedExpenses.referenceMonth, referenceMonth),
-        notInArray(fixedExpenses.accountId, creditAccountIds)
-      )
-    : and(eq(fixedExpenses.userId, userId), eq(fixedExpenses.referenceMonth, referenceMonth))
-
   const [groups, txRows, fxRows, dek] = await Promise.all([
     db.query.categoryGroups.findMany({
       where: eq(categoryGroups.userId, userId),
@@ -60,26 +41,46 @@ export async function getCategoryGroupProgress(
       },
     }),
     db
-      .select({ categoryId: transactions.categoryId, amount: transactions.amount })
+      .select({
+        categoryId: transactions.categoryId,
+        amount: transactions.amount,
+        accountId: transactions.accountId,
+        referenceMonth: transactions.referenceMonth,
+        date: transactions.date,
+      })
       .from(transactions)
-      .where(txWhere),
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          eq(transactions.referenceMonth, referenceMonth),
+          isNotNull(transactions.categoryId)
+        )
+      ),
     db
-      .select({ categoryId: fixedExpenses.categoryId, amount: fixedExpenses.amount })
+      .select({
+        categoryId: fixedExpenses.categoryId,
+        amount: fixedExpenses.amount,
+        accountId: fixedExpenses.accountId,
+        referenceMonth: fixedExpenses.referenceMonth,
+        dueDay: fixedExpenses.dueDay,
+      })
       .from(fixedExpenses)
-      .where(fxWhere),
+      .where(
+        and(eq(fixedExpenses.userId, userId), eq(fixedExpenses.referenceMonth, referenceMonth))
+      ),
     getDekForUser(userId),
   ])
 
   const spentMap = new Map<string, number>()
   for (const r of txRows) {
-    if (!r.categoryId) continue
+    if (!r.categoryId || isCreditTransactionViaFatura(r, faturaCtx)) continue
     spentMap.set(
       r.categoryId,
       (spentMap.get(r.categoryId) ?? 0) + toAmount(decryptField(r.amount, dek))
     )
   }
   for (const r of fxRows) {
-    if (!r.categoryId) continue
+    if (!r.categoryId || isCreditFixedExpenseViaFatura(r, faturaCtx)) continue
     spentMap.set(
       r.categoryId,
       (spentMap.get(r.categoryId) ?? 0) + toAmount(decryptField(r.amount, dek))
@@ -237,13 +238,14 @@ export async function getDashboardData(
   const creditIdSet = new Set(faturaCtx?.creditAccountIds ?? [])
   const shouldFilterCredit = isFaturaMonth(referenceMonth, faturaCtx) && creditIdSet.size > 0
 
-  const expenseTransactions = shouldFilterCredit
-    ? monthTransactions.filter((t) => !creditIdSet.has(t.accountId))
-    : monthTransactions
-
-  const expenseFixedExpenses = shouldFilterCredit
-    ? fixedExpenseList.filter((e) => !creditIdSet.has(e.accountId))
-    : fixedExpenseList
+  // Fronteira por data, não só por mês: no mês anterior à ativação, a compra a partir do
+  // início do primeiro ciclo faturado já está na primeira fatura (#98).
+  const expenseTransactions = monthTransactions.filter(
+    (t) => !isCreditTransactionViaFatura(t, faturaCtx)
+  )
+  const expenseFixedExpenses = fixedExpenseList.filter(
+    (e) => !isCreditFixedExpenseViaFatura(e, faturaCtx)
+  )
 
   const totalIncomes = incomeList.reduce(
     (s, i) =>
@@ -267,8 +269,10 @@ export async function getDashboardData(
     groupProgress,
     transactions: monthTransactions,
     fixedExpenses: fixedExpenseList,
-    // Diz se o crédito ficou fora do saldo e do orçamento deste mês — o mesmo predicado
-    // usado acima, exposto para a page derivar as contas "via fatura" sem reexpressá-lo.
+    // Predicado por MÊS (isFaturaMonth + ao menos uma conta de crédito), exposto para a page
+    // derivar as contas "via fatura" sem reexpressá-lo. Os totais acima filtram por linha
+    // (piso do primeiro ciclo, #98): no mês anterior à ativação excluem mais do que este
+    // campo marca, e o selo/pendência dessas linhas não o acompanha.
     // transactions/fixedExpenses continuam com os itens de crédito (selo "via fatura").
     creditFilteredFromBudget: shouldFilterCredit,
     incomes: incomeList,

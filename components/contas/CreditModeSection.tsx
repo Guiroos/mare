@@ -82,7 +82,7 @@ export function CreditModeSection({
           <Field
             label="Ativar a partir de"
             required
-            hint="Meses anteriores mantêm o comportamento atual."
+            hint="Meses anteriores mantêm o comportamento atual, até o fechamento do cartão: as compras a partir do início da primeira fatura passam a contar só pelo pagamento dela."
             error={error && !activeFrom ? 'Selecione o mês de ativação.' : undefined}
           >
             <input

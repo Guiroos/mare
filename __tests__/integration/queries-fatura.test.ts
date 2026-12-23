@@ -401,7 +401,23 @@ describe('getDashboardData — transações de crédito excluídas a partir de f
       categoryId: catId,
     })
 
-    // Maio (antes de faturaActiveFrom): crédito R$ 300 (modo accrual, deve aparecer)
+    // Junho, mesmo ciclo da primeira fatura (10/mai→09/jun), já depois da ativação: R$ 40
+    await createTransaction(db, userId, creditId, {
+      amount: '40.00',
+      date: '2025-06-05',
+      referenceMonth: '2025-06-01',
+      categoryId: catId,
+    })
+
+    // Maio (antes de faturaActiveFrom), ANTES do início do primeiro ciclo (10/mai): R$ 70, accrual
+    await createTransaction(db, userId, creditId, {
+      amount: '70.00',
+      date: '2025-05-05',
+      referenceMonth: '2025-05-01',
+      categoryId: catId,
+    })
+
+    // Maio, A PARTIR do início do primeiro ciclo (10/mai): R$ 300 — já está na primeira fatura (#98)
     await createTransaction(db, userId, creditId, {
       amount: '300.00',
       date: '2025-05-20',
@@ -410,23 +426,44 @@ describe('getDashboardData — transações de crédito excluídas a partir de f
     })
   })
 
+  async function ctx() {
+    const { buildFaturaContext } = await import('@/lib/queries/fatura')
+    return buildFaturaContext({ creditMode: 'fatura', faturaActiveFrom: '2025-06-01' }, [
+      { id: creditId, closingDay: 10 },
+    ])
+  }
+
   it('junho: totalExpenses exclui transações do cartão de crédito', async () => {
     const { getDashboardData } = await import('@/lib/queries/dashboard')
-    const data = await getDashboardData(userId, '2025-06-01', {
-      creditMode: 'fatura',
-      faturaActiveFrom: '2025-06-01',
-      creditAccountIds: [creditId],
-    })
+    const data = await getDashboardData(userId, '2025-06-01', await ctx())
     expect(data.summary.totalExpenses).toBeCloseTo(200, 1)
   })
 
-  it('maio: totalExpenses inclui crédito pois referenceMonth < faturaActiveFrom', async () => {
+  it('maio: só o crédito anterior ao início do primeiro ciclo (10/mai) segue accrual', async () => {
     const { getDashboardData } = await import('@/lib/queries/dashboard')
-    const data = await getDashboardData(userId, '2025-05-01', {
-      creditMode: 'fatura',
-      faturaActiveFrom: '2025-06-01',
-      creditAccountIds: [creditId],
-    })
-    expect(data.summary.totalExpenses).toBeCloseTo(300, 1)
+    const data = await getDashboardData(userId, '2025-05-01', await ctx())
+    // R$ 70 (05/mai) fica; R$ 300 (20/mai) já está na fatura e não conta de novo (#98)
+    expect(data.summary.totalExpenses).toBeCloseTo(70, 1)
+    expect(data.summary.totalSpent).toBeCloseTo(70, 1)
+  })
+
+  it('a compra de 20/mai entra exatamente uma vez: fatura (340) + accrual de maio (70)', async () => {
+    const { getFaturaState } = await import('@/lib/queries/fatura')
+    const { getDashboardData } = await import('@/lib/queries/dashboard')
+    const state = await getFaturaState(userId, creditId, '2025-06-01')
+    // 300 (20/mai) + 40 (05/jun); a de 15/jun é do ciclo seguinte
+    expect(state?.total).toBeCloseTo(340, 1)
+    const may = await getDashboardData(userId, '2025-05-01', await ctx())
+    expect(may.summary.totalExpenses + (state?.total ?? 0)).toBeCloseTo(410, 1)
+  })
+
+  it('panorama: maio idem (70) e junho exclui o crédito (200)', async () => {
+    const { getAnnualOverview, getAnnualExpensesByGroup } = await import('@/lib/queries/panorama')
+    const overview = await getAnnualOverview(userId, 2025, await ctx())
+    expect(overview.find((m) => m.month === '2025-05')?.totalExpenses).toBeCloseTo(70, 1)
+    expect(overview.find((m) => m.month === '2025-06')?.totalExpenses).toBeCloseTo(200, 1)
+    const byGroup = await getAnnualExpensesByGroup(userId, 2025, await ctx())
+    const may = byGroup.months.find((m) => m.month === '2025-05')
+    expect(may?.groups.reduce((s, g) => s + g.total, 0)).toBeCloseTo(70, 1)
   })
 })

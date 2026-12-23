@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { auth } from '@/lib/auth'
 import { getDashboardData, getDashboardDataBillingCycle } from '@/lib/queries/dashboard'
 import { getCreditAccounts, getPaymentAccounts } from '@/lib/queries/categories'
-import { getUserCreditMode, getOpenFaturas } from '@/lib/queries/fatura'
+import { buildFaturaContext, getUserCreditMode, getOpenFaturas } from '@/lib/queries/fatura'
 import {
   currentYearMonth,
   normalizeYearMonthParam,
@@ -56,13 +56,7 @@ export default async function DashboardPage({
   const isCycleView = cycleRange !== null
   const isFaturaMode = !isCycleView && creditMode.creditMode === 'fatura'
 
-  const faturaCtx = isFaturaMode
-    ? {
-        creditMode: creditMode.creditMode as 'accrual' | 'fatura',
-        faturaActiveFrom: creditMode.faturaActiveFrom,
-        creditAccountIds: creditAccounts.map((a) => a.id),
-      }
-    : undefined
+  const faturaCtx = isFaturaMode ? buildFaturaContext(creditMode, creditAccounts) : undefined
 
   const [data, openFaturas, allAccounts] = await Promise.all([
     isCycleView

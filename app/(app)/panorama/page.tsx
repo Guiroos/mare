@@ -6,7 +6,7 @@ import {
   getAvailableYears,
 } from '@/lib/queries/panorama'
 import { getPatrimonyTimeline } from '@/lib/queries/investments'
-import { getUserCreditMode } from '@/lib/queries/fatura'
+import { buildFaturaContext, getUserCreditMode } from '@/lib/queries/fatura'
 import { getCreditAccounts } from '@/lib/queries/categories'
 import { currentYearMonth, normalizeYearParam } from '@/lib/utils/date'
 import { annualTotals, annualTotalsToDate } from '@/lib/utils/panorama-totals'
@@ -38,13 +38,7 @@ export default async function PanoramaPage({
   ])
 
   const faturaCtx =
-    creditMode.creditMode === 'fatura'
-      ? {
-          creditMode: creditMode.creditMode as 'accrual' | 'fatura',
-          faturaActiveFrom: creditMode.faturaActiveFrom,
-          creditAccountIds: creditAccounts.map((a) => a.id),
-        }
-      : undefined
+    creditMode.creditMode === 'fatura' ? buildFaturaContext(creditMode, creditAccounts) : undefined
 
   const [overview, prevOverview, expensesByGroup, availableYears, patrimonyTimeline] =
     await Promise.all([

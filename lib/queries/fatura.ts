@@ -25,6 +25,84 @@ export type FaturaContext = {
   creditMode: CreditMode
   faturaActiveFrom: string | null
   creditAccountIds: string[]
+  /**
+   * Por conta de crédito, o `start` (`YYYY-MM-DD`) do primeiro ciclo faturado — o ciclo do
+   * próprio mês de `faturaActiveFrom`, que recua até o `closingDay` do mês anterior. Do
+   * `start` em diante a compra pertence à fatura e só entra no fluxo pelo pagamento; antes
+   * dele continua accrual (#98). Conta sem entrada cai na fronteira por mês.
+   */
+  firstCycleStarts: Record<string, string>
+}
+
+/**
+ * Monta o `FaturaContext` de um usuário em regime de fatura. Único construtor: as pages e
+ * `getRegistrationFormData` não montam o objeto à mão (a fronteira por conta depende do
+ * `closingDay`, que `creditAccounts` já traz).
+ */
+export function buildFaturaContext(
+  userCredit: UserCreditMode,
+  creditAccounts: { id: string; closingDay: number }[]
+): FaturaContext {
+  const firstCycleStarts: Record<string, string> = {}
+  if (userCredit.faturaActiveFrom !== null) {
+    const activeYearMonth = referenceMonthToYearMonth(userCredit.faturaActiveFrom)
+    for (const a of creditAccounts) {
+      const range = billingCycleDateRange(activeYearMonth, a.closingDay)
+      if (range) firstCycleStarts[a.id] = range.start
+    }
+  }
+  return {
+    creditMode: userCredit.creditMode,
+    faturaActiveFrom: userCredit.faturaActiveFrom,
+    creditAccountIds: creditAccounts.map((a) => a.id),
+    firstCycleStarts,
+  }
+}
+
+function isCreditRowOfFaturaRegime(
+  accountId: string,
+  faturaCtx: FaturaContext | undefined
+): faturaCtx is FaturaContext & { faturaActiveFrom: string } {
+  return (
+    faturaCtx !== undefined &&
+    faturaCtx.creditMode === 'fatura' &&
+    faturaCtx.faturaActiveFrom !== null &&
+    faturaCtx.creditAccountIds.includes(accountId)
+  )
+}
+
+/**
+ * A compra de crédito pertence à fatura (fica fora do accrual)? Mês >= `faturaActiveFrom`,
+ * ou data a partir do início do primeiro ciclo faturado da conta — o trecho do mês anterior
+ * à ativação que a primeira fatura já cobra (#98). Conta de débito/pix: sempre `false`.
+ */
+export function isCreditTransactionViaFatura(
+  row: { accountId: string; referenceMonth: string; date: string },
+  faturaCtx?: FaturaContext
+): boolean {
+  if (!isCreditRowOfFaturaRegime(row.accountId, faturaCtx)) return false
+  if (row.referenceMonth >= faturaCtx.faturaActiveFrom) return true
+  const start = faturaCtx.firstCycleStarts[row.accountId]
+  return start !== undefined && row.date >= start
+}
+
+/**
+ * Idem para gasto fixo, que não tem `date`: no mês anterior à ativação, o gasto com
+ * `dueDay` a partir do dia de início do primeiro ciclo (mesmo corte de `getFaturaState`,
+ * `fixedExpenseCycleCutoff`) está na primeira fatura.
+ */
+export function isCreditFixedExpenseViaFatura(
+  row: { accountId: string; referenceMonth: string; dueDay: number },
+  faturaCtx?: FaturaContext
+): boolean {
+  if (!isCreditRowOfFaturaRegime(row.accountId, faturaCtx)) return false
+  if (row.referenceMonth >= faturaCtx.faturaActiveFrom) return true
+  const start = faturaCtx.firstCycleStarts[row.accountId]
+  if (start === undefined) return false
+  const previousOfActivation = yearMonthToReferenceMonth(
+    prevMonth(referenceMonthToYearMonth(faturaCtx.faturaActiveFrom))
+  )
+  return row.referenceMonth === previousOfActivation && row.dueDay >= Number(start.slice(8, 10))
 }
 
 /**
