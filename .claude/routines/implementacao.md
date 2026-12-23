@@ -11,7 +11,7 @@ Leia com a ferramenta Read, ARQUIVO INTEIRO e sem `limit` (se vier truncado, con
 - `.claude/routines/fila.md` — estados e transições de label, higiene, ciclo de review (webhook + comentário de marca), cadência.
 - `.claude/audit.md` — seção "Exigências de todo achado" (a exigência 8 decide entre `closes #N` e `refs #N`).
 
-O `CLAUDE.md` já vem carregado. Os arquivos de `.claude/` da área que você for mexer (`db.md`, `crypto.md`, `domain.md`, `domain-fatura.md`, `auth.md`, `testing.md`, `ds-components.md`) você lê no PASSO 5, antes de escrever código.
+O `CLAUDE.md` já vem carregado. Os arquivos de `.claude/` da área que você for mexer (`db.md`, `crypto.md`, `domain.md`, `domain-fatura.md`, `auth.md`, `testing.md`, `ds-components.md`, `ds-gotchas.md`) você lê no PASSO 5, antes de escrever código.
 
 **GitHub:** no sandbox o GraphQL responde 403 — `gh issue …`/`gh pr …` falham. Use `gh api` (REST) ou `mcp__github__*`.
 

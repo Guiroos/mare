@@ -26,6 +26,7 @@ o `merge-base` falha e o fallback devolve o comportamento antigo.
 Leia os arquivos destino antes de extrair qualquer aprendizado:
 - `CLAUDE.md` — seções Architecture e Gotchas
 - `.claude/ds-components.md` — todas as seções
+- `.claude/ds-gotchas.md` — todas as seções
 - `.claude/auth.md` — todas as seções
 - `.claude/db.md` — todas as seções
 - `.claude/crypto.md` — todas as seções
@@ -50,7 +51,10 @@ Para cada aprendizado, determine o destino. Se não couber com clareza em nenhum
 ### Destinos existentes
 
 **`.claude/ds-components.md` → `## Gotchas de tokens e utilitários`**
-Comportamento de token ou classe Tailwind, quirks de componentes Radix (rendering, backgrounds nativos), `cn()`/`twMerge`/`extendTailwindMerge`, quando usar `tabular-nums`, `preserveExplicitZero` em inputs, padrões de uso do ds-reviewer. Regra prática: se envolve token, classe CSS ou comportamento de componente do DS Maré → vai aqui.
+Só regra curta que vale para **qualquer** componente (token permitido ou proibido, `cn()`, `tabular-nums`, uso do ds-reviewer). Este arquivo carrega em toda sessão: na dúvida, use o `ds-gotchas.md`.
+
+**`.claude/ds-gotchas.md` → seção do assunto**
+Quirks de Radix/vaul (rendering, foco, backgrounds nativos), Recharts, `twMerge`/`extendTailwindMerge`, `preserveExplicitZero` em inputs, layout, movimento, histórico de issue e exceção aceita da Regra 3. Regra prática: se envolve token, classe CSS ou comportamento de **um** componente do DS Maré → vai aqui.
 
 **`.claude/ds-components.md` → `## Tabela de inventário` ou `## Hierarquia de camadas`**
 Novo componente adicionado em `components/ui/`, nova prop relevante em componente DS existente, mudança de hierarquia de camadas.
@@ -78,7 +82,7 @@ Vitest 4.x (`.mts`, `vi.useFakeTimers({ toFake: ['Date'] })`, `maxWorkers`), neo
 
 ### Criar novo arquivo
 
-Quando 3 ou mais aprendizados formam um domínio coeso sem lar nos arquivos existentes (exemplos: `.claude/recharts.md`, `.claude/playwright.md`), proponha criar um novo arquivo. Se aprovado, adicione `@.claude/<domínio>.md` no `CLAUDE.md` na seção `### UI` ou onde couber.
+Quando 3 ou mais aprendizados formam um domínio coeso sem lar nos arquivos existentes (exemplo: `.claude/playwright.md`), proponha criar um novo arquivo. Se aprovado, adicione `@.claude/<domínio>.md` no `CLAUDE.md` na seção `### UI` ou onde couber.
 
 Não crie novos arquivos por menos de 3 itens — prefira encaixar no MD mais próximo.
 
@@ -97,14 +101,14 @@ Mostre a tabela completa e aguarde aprovação. Não escreva nada antes disso.
 
 | # | Aprendizado (1 linha concisa) | Destino | Seção | Raciocínio |
 |---|-------------------------------|---------|-------|------------|
-| 1 | ...                           | ds-components.md | Gotchas de tokens | envolve comportamento de token Tailwind |
+| 1 | ...                           | ds-gotchas.md | Tokens e classes | envolve comportamento de token Tailwind |
 | 2 | ...                           | CLAUDE.md | Gotchas | padrão de auth em actions |
 
 ## Incertos — requerem decisão
 
 | # | Aprendizado | Candidatos | Por que é ambíguo |
 |---|-------------|------------|-------------------|
-| 3 | ...         | ds-components.md / CLAUDE.md | layout responsivo sem token específico |
+| 3 | ...         | ds-gotchas.md / CLAUDE.md | layout responsivo sem token específico |
 
 ## Descartados (motivo)
 - "X" — já documentado em CLAUDE.md linha N
