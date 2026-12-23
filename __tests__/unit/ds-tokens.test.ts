@@ -26,12 +26,6 @@ const PROIBIDAS = new RegExp(
   'g'
 )
 
-// TEMPORÁRIO: corrigidas em outra branch. Remover na integração.
-const EXCECOES = [
-  'components/charts/AnnualStackedChart.tsx text-sm',
-  'components/investimentos/PatrimonyHero.tsx rounded',
-]
-
 function violacoes(source: string): { line: number; classe: string }[] {
   return [...source.matchAll(PROIBIDAS)].map((m) => ({
     line: source.slice(0, m.index).split('\n').length,
@@ -46,9 +40,7 @@ describe('classes seguem os tokens do DS Maré', () => {
       .map((file) => ({ file, path: file.replace(ROOT + '/', '') }))
       .filter(({ path }) => !MARKETING.test(path))
       .flatMap(({ file, path }) =>
-        violacoes(readFileSync(file, 'utf-8'))
-          .filter((v) => !EXCECOES.includes(`${path} ${v.classe}`))
-          .map((v) => `${path}:${v.line} ${v.classe}`)
+        violacoes(readFileSync(file, 'utf-8')).map((v) => `${path}:${v.line} ${v.classe}`)
       )
 
     expect(ofensores).toEqual([])
