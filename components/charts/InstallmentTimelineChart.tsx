@@ -12,6 +12,7 @@ import {
 } from 'recharts'
 import { formatMonthShort } from '@/lib/utils/date'
 import { formatAxisCurrency, formatCurrency } from '@/lib/utils/currency'
+import { AXIS_TICK, BAR_CURSOR } from './chart-theme'
 
 type Props = {
   data: { month: string; total: number; groups: { name: string; amount: number }[] }[]
@@ -44,15 +45,16 @@ export function InstallmentTimelineChart({ data, currentYM }: Props) {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-            <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+            <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} />
             <YAxis
               tickFormatter={formatAxisCurrency}
-              tick={{ fontSize: 11 }}
+              tick={AXIS_TICK}
               tickLine={false}
               axisLine={false}
-              width={56}
+              width={64}
             />
             <Tooltip
+              cursor={BAR_CURSOR}
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null
                 const entry = payload[0]?.payload as (typeof chartData)[0]

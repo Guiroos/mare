@@ -15,6 +15,7 @@ import {
 import { formatMonthShort, currentYearMonth, currentYear } from '@/lib/utils/date'
 import { formatCurrency, formatCurrencyShort } from '@/lib/utils/currency'
 import { annualTotalsToDate } from '@/lib/utils/panorama-totals'
+import { AXIS_TICK, TOOLTIP_THEME } from './chart-theme'
 
 type OverviewMonth = {
   month: string
@@ -30,9 +31,9 @@ type Props = {
   year: number
 }
 
-const COLOR_INCOME = 'oklch(54% 0.13 172)'
-const COLOR_EXPENSE = 'oklch(54% 0.13 20)'
-const COLOR_PATRIMONY = 'oklch(50% 0.14 230)'
+const COLOR_INCOME = 'var(--positive)'
+const COLOR_EXPENSE = 'var(--negative)'
+const COLOR_PATRIMONY = 'var(--accent)'
 
 function ChartLegend({ showProjection }: { showProjection: boolean }) {
   return (
@@ -189,25 +190,26 @@ export function PatrimonyEvolutionChart({ overview, patrimonyTimeline, year }: P
       <ResponsiveContainer width="100%" height={224}>
         <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
-          <XAxis dataKey="month" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+          <XAxis dataKey="month" tick={AXIS_TICK} tickLine={false} axisLine={false} />
           <YAxis
             yAxisId="left"
             tickFormatter={formatCurrencyShort}
-            tick={{ fontSize: 12 }}
+            tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
-            width={56}
+            width={64}
           />
           <YAxis
             yAxisId="right"
             orientation="right"
             tickFormatter={formatCurrencyShort}
-            tick={{ fontSize: 12, fill: COLOR_PATRIMONY }}
+            tick={{ ...AXIS_TICK, fill: COLOR_PATRIMONY }}
             tickLine={false}
             axisLine={false}
-            width={56}
+            width={64}
           />
           <Tooltip
+            {...TOOLTIP_THEME}
             formatter={(
               value: number,
               name: string,
@@ -221,12 +223,6 @@ export function PatrimonyEvolutionChart({ overview, patrimonyTimeline, year }: P
                 patrimonyProjected: 'Projeção patrimônio',
               }
               return [formatCurrency(value), labels[name] ?? name]
-            }}
-            contentStyle={{
-              fontSize: 12,
-              borderRadius: '10px',
-              border: '1px solid var(--border)',
-              background: 'var(--bg-surface)',
             }}
           />
 

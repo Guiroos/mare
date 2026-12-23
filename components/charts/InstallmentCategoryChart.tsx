@@ -2,6 +2,7 @@
 
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
 import { formatCurrency } from '@/lib/utils/currency'
+import { TOOLTIP_THEME } from './chart-theme'
 
 type Props = {
   data: { name: string; value: number; color?: string }[]
@@ -40,12 +41,16 @@ export function InstallmentCategoryChart({ data }: Props) {
               outerRadius={75}
               paddingAngle={2}
               dataKey="value"
+              stroke="var(--bg-surface)"
             >
               {data.map((entry, i) => (
                 <Cell key={entry.name} fill={entry.color ?? COLORS[i % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip formatter={(value: number) => [formatCurrency(value), 'Por mês']} />
+            <Tooltip
+              {...TOOLTIP_THEME}
+              formatter={(value: number) => [formatCurrency(value), 'Por mês']}
+            />
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">

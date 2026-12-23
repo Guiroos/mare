@@ -10,6 +10,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { formatAxisCurrency, formatCurrency } from '@/lib/utils/currency'
+import { AXIS_TICK, TOOLTIP_THEME } from '@/components/charts/chart-theme'
 import { BalanceEvolutionPoint } from '@/lib/queries/debtors'
 
 type Props = {
@@ -41,22 +42,17 @@ export function DebtBalanceEvolutionChart({ data }: Props) {
       <ResponsiveContainer width="100%" height={224}>
         <LineChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-          <XAxis dataKey="month" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+          <XAxis dataKey="month" tick={AXIS_TICK} tickLine={false} axisLine={false} />
           <YAxis
             tickFormatter={formatAxisCurrency}
-            tick={{ fontSize: 11 }}
+            tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
-            width={56}
+            width={64}
           />
           <Tooltip
+            {...TOOLTIP_THEME}
             formatter={(value: number) => [formatCurrency(value), 'Saldo']}
-            contentStyle={{
-              borderRadius: '10px',
-              border: '1px solid var(--border)',
-              backgroundColor: 'var(--bg-surface)',
-              fontSize: 12,
-            }}
           />
           <Line
             type="monotone"

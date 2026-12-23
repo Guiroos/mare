@@ -132,7 +132,7 @@ Regras, tokens e inventário completo: **@.claude/ds-components.md**
 - Tema controlado via `next-themes` (`ThemeProvider` em `(app)/layout.tsx` e `(auth)/layout.tsx` — o root layout não tem providers); preferência salva em `localStorage`; toggle em `SettingsDialog` com opções Claro/Escuro/Sistema
 - Vars de compatibilidade shadcn (`--background`, `--foreground`, `--card`, etc.) **não** precisam ser redeclaradas em `.dark {}` — são aliases que apontam para tokens Maré e herdam automaticamente
 - `<meta name="theme-color">`: o root layout emite uma só (azul, por causa da landing light-only); o `ThemeProvider` a troca pelo `--bg-base` escuro observando a classe `.dark` no `<html>` (não `resolvedTheme`: o `next-themes` aplica a classe no próprio `useEffect`, depois dos efeitos dos filhos) e restaura no cleanup. Não usar `viewport.themeColor` com `media` (segue o sistema, não o toggle, e escureceria a landing). Manifest não tem cor por tema: splash fica azul/branca. Gate: `__tests__/unit/theme-color-meta.test.ts`
-- Gráficos Recharts (`AnnualStackedChart`, `PatrimonyEvolutionChart`) usam cores hardcoded — não mudam com o tema (fase 2)
+- Gráficos Recharts: eixo, tooltip e cursor vêm de `components/charts/chart-theme.ts` — os defaults da lib (tooltip branco, eixo `#666`, cursor `#ccc`) ignoram o tema. Cor de `<Line>` vai na prop `stroke`, nunca em `className="stroke-*"` (a classe cai no `<g>` e não chega ao traço). A paleta por grupo do `AnnualStackedChart` continua hardcoded. Gate: `__tests__/unit/graficos-tema.test.ts`
 
 ## Auditoria automática (Routines)
 
