@@ -17,6 +17,7 @@ import {
   getAllInvestmentWithdrawals,
   getInvestmentTypes,
 } from '@/lib/queries/investments'
+import { getTripsForExport } from '@/lib/queries/trips'
 import { getAllInstallmentGroups } from '@/lib/queries/parcelas'
 import { todayISOString } from '@/lib/utils/date'
 import { ALL_TIPOS } from '@/lib/utils/historico-params'
@@ -40,6 +41,7 @@ import {
   RESGATES_WIDTHS,
   TIPOS_WIDTHS,
 } from './investimentos'
+import { buildViagensRows, tripNamesById, VIAGENS_WIDTHS } from './viagens'
 import { buildContribuicoesRows, buildMetasRows, CONTRIBUICOES_WIDTHS, METAS_WIDTHS } from './metas'
 
 export interface ExportSheet {
@@ -74,6 +76,7 @@ export async function collectFullExport(userId: string): Promise<ExportSheet[]> 
     goals,
     people,
     debtorEntries,
+    trips,
   ] = await Promise.all([
     collectHistoricoItems(userId, {
       de: earliest ?? hoje,
@@ -95,7 +98,9 @@ export async function collectFullExport(userId: string): Promise<ExportSheet[]> 
     getGoalsWithProgress(userId),
     getPeopleWithBalances(userId, { includeArchived: true }),
     getAllDebtorEntries(userId),
+    getTripsForExport(userId),
   ])
+  const tripNames = tripNamesById(trips)
 
   return [
     {
@@ -125,7 +130,7 @@ export async function collectFullExport(userId: string): Promise<ExportSheet[]> 
     {
       name: 'Parcelas',
       filename: '05-parcelas',
-      data: buildParcelasRows(installments),
+      data: buildParcelasRows(installments, tripNames),
       widths: PARCELAS_WIDTHS,
     },
     {
@@ -143,7 +148,7 @@ export async function collectFullExport(userId: string): Promise<ExportSheet[]> 
     {
       name: 'Investimentos — Resgates',
       filename: '08-investimentos-resgates',
-      data: buildResgatesRows(withdrawals),
+      data: buildResgatesRows(withdrawals, tripNames),
       widths: RESGATES_WIDTHS,
     },
     { name: 'Metas', filename: '09-metas', data: buildMetasRows(goals), widths: METAS_WIDTHS },
@@ -164,6 +169,12 @@ export async function collectFullExport(userId: string): Promise<ExportSheet[]> 
       filename: '12-devedores-lancamentos',
       data: buildLancamentosRows(debtorEntries),
       widths: LANCAMENTOS_WIDTHS.map((c) => c.width),
+    },
+    {
+      name: 'Viagens',
+      filename: '13-viagens',
+      data: buildViagensRows(trips),
+      widths: VIAGENS_WIDTHS,
     },
   ]
 }

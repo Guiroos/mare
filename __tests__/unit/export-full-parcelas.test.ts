@@ -31,16 +31,19 @@ function grupo(overrides: Partial<InstallmentGroupRow> = {}): InstallmentGroupRo
 
 describe('buildParcelasRows', () => {
   it('emite grupo quitado, não só os ativos', () => {
-    const rows = buildParcelasRows([
-      grupo({ id: 'ativo', name: 'Ativo' }),
-      grupo({
-        id: 'quitado',
-        name: 'Quitado',
-        paidInstallments: 12,
-        remainingInstallments: 0,
-        remainingAmount: 0,
-      }),
-    ])
+    const rows = buildParcelasRows(
+      [
+        grupo({ id: 'ativo', name: 'Ativo' }),
+        grupo({
+          id: 'quitado',
+          name: 'Quitado',
+          paidInstallments: 12,
+          remainingInstallments: 0,
+          remainingAmount: 0,
+        }),
+      ],
+      new Map()
+    )
 
     expect(values(rows[0])).toEqual(PARCELAS_HEADERS)
     expect(rows).toHaveLength(3)
@@ -50,11 +53,21 @@ describe('buildParcelasRows', () => {
   })
 
   it('emite a data de início como Date, não texto', () => {
-    const rows = buildParcelasRows([grupo()])
+    const rows = buildParcelasRows([grupo()], new Map())
     expect((rows[1][4] as { value: unknown }).value).toBeInstanceOf(Date)
   })
 
   it('lista vazia produz só o cabeçalho', () => {
-    expect(buildParcelasRows([])).toHaveLength(1)
+    expect(buildParcelasRows([], new Map())).toHaveLength(1)
+  })
+
+  it('exporta o NOME da viagem, não o UUID', () => {
+    const rows = buildParcelasRows(
+      [grupo({ tripId: 'trip-uuid-1' }), grupo({ id: 'g2', tripId: null })],
+      new Map([['trip-uuid-1', 'Lisboa 2026']])
+    )
+    const viagem = PARCELAS_HEADERS.indexOf('Viagem')
+    expect(values(rows[1])[viagem]).toBe('Lisboa 2026')
+    expect(values(rows[2])[viagem]).toBe('')
   })
 })

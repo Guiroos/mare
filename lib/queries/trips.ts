@@ -15,6 +15,25 @@ export async function getActiveTrips(userId: string) {
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 }
 
+// Cadastro completo para a exportação: datas e nome da meta vinculada, tudo decifrado
+export async function getTripsForExport(userId: string) {
+  const dek = await getDekForUser(userId)
+  const rows = await db.query.trips.findMany({
+    where: eq(trips.userId, userId),
+    with: { goal: { columns: { name: true } } },
+  })
+  return rows
+    .map((r) => ({
+      id: r.id,
+      name: decryptField(r.name, dek),
+      startDate: r.startDate,
+      endDate: r.endDate,
+      goalName: r.goal ? decryptField(r.goal.name, dek) : null,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+}
+export type TripExportRow = Awaited<ReturnType<typeof getTripsForExport>>[number]
+
 // Resgates cuja entrada foi marcada com a viagem. O vínculo mora na entrada
 // (investmentWithdrawals.incomeId → incomes.tripId), não no resgate — por isso só
 // resgates com destino "caixa" aparecem aqui.

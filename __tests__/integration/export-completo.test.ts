@@ -136,7 +136,7 @@ beforeAll(async () => {
 })
 
 describe('collectFullExport', () => {
-  it('devolve as 12 planilhas na ordem declarada', async () => {
+  it('devolve as 13 planilhas na ordem declarada', async () => {
     const { collectFullExport } = await import('@/lib/export/full/collect')
     const sheets = await collectFullExport(userId)
 
@@ -153,6 +153,7 @@ describe('collectFullExport', () => {
       'Metas — Contribuições',
       'Devedores — Saldos',
       'Devedores — Lançamentos',
+      'Viagens',
     ])
   })
 
@@ -278,9 +279,10 @@ describe('GET /api/export/completo', () => {
     )
 
     const names = Object.keys(unzipSync(new Uint8Array(buffer)))
-    expect(names).toHaveLength(12)
+    expect(names).toHaveLength(13)
     expect(names).toContain('01-extrato.csv')
     expect(names).toContain('12-devedores-lancamentos.csv')
+    expect(names).toContain('13-viagens.csv')
   })
 
   it('o xlsx sai como buffer não-vazio com assinatura de zip', async () => {

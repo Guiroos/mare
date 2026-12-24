@@ -409,7 +409,7 @@ fazia (exportar tudo, apagar a conta) passaram a ter lastro, e os marcadores for
 | ~~Política de Privacidade~~ | **resolvida** | `app/(marketing)/privacidade/` | (rodapé voltou a linkar) |
 | ~~Termos de Uso~~ | **resolvida** | `app/(marketing)/termos/` | (rodapé voltou a linkar) |
 | ~~Página de Segurança~~ | **resolvida** | `app/(marketing)/seguranca/` | (sustenta a cunha "sem conexão bancária") |
-| ~~Exportação completa~~ | **resolvida** | `/api/export/completo` entrega as 12 planilhas da conta em `.xlsx` multi-aba ou `.zip` de CSVs; ação no `SettingsDialog` | (promessa cumprida) |
+| ~~Exportação completa~~ | **resolvida** | `/api/export/completo` entrega as 13 planilhas da conta em `.xlsx` multi-aba ou `.zip` de CSVs; ação no `SettingsDialog` | (promessa cumprida) |
 | ~~Exclusão de conta~~ | **resolvida** | `lib/actions/delete-account.ts` — hard delete imediato, confirmado por digitação do e-mail; ação no `SettingsDialog` | (promessa cumprida) |
 
 As duas promessas foram cumpridas, não suavizadas: a copy visível não mudou porque passou a ser
