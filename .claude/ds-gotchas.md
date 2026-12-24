@@ -40,6 +40,7 @@
 ## Select, menus e listas
 
 - `Select`: Mesmo height que Input (`h-12`); `Select` repassa `id`/`aria-describedby`/`aria-invalid`/`aria-required` (injetados pelo `<Field>`) ao `SelectTrigger` via context — o Root do Radix não renderiza DOM. Prop explícita no trigger vence
+- `SelectTrigger` fora de `<Field>` (toolbar, filtro, pill) precisa de `aria-label` ou `aria-labelledby` **na tag do trigger**: ele é `role=combobox`, que não recebe nome do conteúdo (nem do `<span>` irmão). Para rótulo visível, `id` no `<span>` + `aria-labelledby`. Gate: `__tests__/unit/a11y-select-nome-acessivel.test.ts` (#176); wrapper que repassa o `id` de um `Field` (`MonthSelect`) entra na lista `REPASSA_ID_DO_FIELD`
 - `SelectTrigger` (Radix) renderiza como `<button>`, que tem background cinza nativo do browser — sempre incluir `bg-bg-input` explicitamente no trigger
 - `SelectTrigger` em contextos compactos (toolbar, pill): usar `h-7`/`h-8` + `w-auto` via `className` — nunca `h-auto`, que não é altura válida de controle interativo (Regra 3); a proibição de `h-auto` estende-se a qualquer `<Button>` — itens de lista ghost usam `h-9 justify-start` sem padding vertical extra
 - `SelectContent` do DS já encapsula `SelectPrimitive.Portal` internamente — não adicionar `Portal` separado ao usar o DS `Select`; props `sideOffset` e `align` passam via `...props` para `SelectPrimitive.Content`

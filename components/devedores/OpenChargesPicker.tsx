@@ -60,7 +60,10 @@ export function OpenChargesPicker({
         <div className="flex items-center justify-end gap-1">
           {months.length > 1 && (
             <Select value={activeMonth} onValueChange={setActiveMonth}>
-              <SelectTrigger className="h-8 w-auto bg-bg-input px-3 text-small">
+              <SelectTrigger
+                aria-label="Filtrar cobranças por mês"
+                className="h-8 w-auto bg-bg-input px-3 text-small"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

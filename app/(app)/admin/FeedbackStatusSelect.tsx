@@ -30,7 +30,10 @@ export function FeedbackStatusSelect({ id, currentStatus }: { id: string; curren
         })
       }}
     >
-      <SelectTrigger className={cn('h-8 w-32 text-small', isPending && 'opacity-50')}>
+      <SelectTrigger
+        aria-label="Status do feedback"
+        className={cn('h-8 w-32 text-small', isPending && 'opacity-50')}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
