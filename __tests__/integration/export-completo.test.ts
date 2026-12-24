@@ -279,9 +279,10 @@ describe('GET /api/export/completo', () => {
     )
 
     const names = Object.keys(unzipSync(new Uint8Array(buffer)))
-    expect(names).toHaveLength(12)
+    expect(names).toHaveLength(13)
     expect(names).toContain('01-extrato.csv')
     expect(names).toContain('12-devedores-lancamentos.csv')
+    expect(names).toContain('13-viagens.csv')
   })
 
   it('o xlsx sai como buffer não-vazio com assinatura de zip', async () => {
