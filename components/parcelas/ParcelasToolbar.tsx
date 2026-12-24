@@ -84,9 +84,12 @@ export function ParcelasToolbar({ groups }: { groups: Group[] }) {
       <div className="flex items-center gap-3">
         {accounts.length > 1 && (
           <div className="flex items-center gap-2 text-caption text-text-secondary">
-            <span>Conta:</span>
+            <span id="parcelas-conta-label">Conta:</span>
             <Select value={accountId} onValueChange={setAccountId}>
-              <SelectTrigger className="h-8 w-auto bg-bg-input px-3 text-caption font-medium">
+              <SelectTrigger
+                aria-labelledby="parcelas-conta-label"
+                className="h-8 w-auto bg-bg-input px-3 text-caption font-medium"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -101,9 +104,12 @@ export function ParcelasToolbar({ groups }: { groups: Group[] }) {
           </div>
         )}
         <div className="ml-auto flex items-center gap-2 text-caption text-text-secondary">
-          <span>Ordenar:</span>
+          <span id="parcelas-ordenar-label">Ordenar:</span>
           <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
-            <SelectTrigger className="h-8 w-auto bg-bg-input px-3 text-caption font-medium">
+            <SelectTrigger
+              aria-labelledby="parcelas-ordenar-label"
+              className="h-8 w-auto bg-bg-input px-3 text-caption font-medium"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="end">

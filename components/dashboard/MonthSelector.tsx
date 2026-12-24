@@ -94,6 +94,7 @@ export function MonthSelector({
           {hasBillingCycle && (
             <Select value={activeCycleAccountId ?? 'month'} onValueChange={handleCycleSelect}>
               <SelectTrigger
+                aria-label="Visão do dashboard: mês ou ciclo de fatura"
                 className={cn(
                   'h-7 w-auto gap-1.5 rounded-full px-3 text-caption font-semibold active:scale-95',
                   isCycleView
