@@ -85,4 +85,44 @@ describe('cashFlowDelta', () => {
       cashFlowDelta({ ...base, primaryType: 'resgate', amount: 500, destination: 'transfer' })
     ).toBe(0)
   })
+  describe('compra parcelada e o mês da 1ª parcela', () => {
+    const parcelada: CashFlowInput = {
+      ...base,
+      subType: 'parcelada',
+      amount: 1200,
+      installments: 12,
+      closingDay: 8,
+      balanceMonth: '2026-10-01',
+    }
+    const com = (startDate: string) => cashFlowDelta({ ...parcelada, startDate })
+
+    it('antes do fechamento: a 1ª parcela é do mês do saldo', () => {
+      expect(com('2026-10-07')).toBe(-100)
+    })
+
+    it('no dia do fechamento a compra já é do ciclo seguinte', () => {
+      expect(com('2026-10-08')).toBe(0)
+    })
+
+    it('depois do fechamento nenhuma parcela cai no mês do saldo', () => {
+      expect(com('2026-10-20')).toBe(0)
+    })
+
+    it('compra do mês anterior, depois do fechamento, cai no mês do saldo', () => {
+      expect(com('2026-09-20')).toBe(-100)
+    })
+
+    it('parcelamento já terminado não move o saldo', () => {
+      expect(com('2025-01-05')).toBe(0)
+    })
+
+    it('sem closingDay a 1ª parcela é do mês da data', () => {
+      expect(cashFlowDelta({ ...parcelada, closingDay: null, startDate: '2026-10-20' })).toBe(-100)
+    })
+
+    it('data vazia ou incompleta mantém uma parcela', () => {
+      expect(com('')).toBe(-100)
+      expect(com('2026-10')).toBe(-100)
+    })
+  })
 })

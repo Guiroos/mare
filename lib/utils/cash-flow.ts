@@ -1,3 +1,5 @@
+import { calcBaseReferenceMonth, parseDate, addMonthsToYearMonth } from '@/lib/utils/date'
+import { isValid } from 'date-fns'
 import type { PrimaryType, SaidaSubType } from '@/components/forms/transaction/types'
 
 export type CashFlowInput = {
@@ -13,6 +15,29 @@ export type CashFlowInput = {
   typeCapital: number
   /** A conta escolhida é cartão sob regime de fatura neste mês (resolvido no servidor) */
   viaFatura: boolean
+  /** Data da 1ª parcela (`YYYY-MM-DD`); vazia ou incompleta mantém "uma parcela no mês" */
+  startDate?: string
+  /** `closingDay` da conta escolhida — mesmo dado que `createInstallmentPurchase` lê */
+  closingDay?: number | null
+  /** Mês a que o saldo se refere (`YYYY-MM-01`), o mesmo que o servidor usou em `currentBalance` */
+  balanceMonth?: string
+}
+
+/**
+ * Quantas parcelas da compra caem no mês do saldo: 1 ou 0. A 1ª parcela é do mês de
+ * `calcBaseReferenceMonth` (o mesmo helper da criação), e as demais seguem mês a mês.
+ * Sem data válida ou sem mês do saldo não há como decidir — conta uma parcela.
+ */
+function installmentsInBalanceMonth(input: CashFlowInput): number {
+  if (!input.startDate || !input.balanceMonth) return 1
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.startDate)) return 1
+  const purchase = parseDate(input.startDate)
+  if (!isValid(purchase)) return 1
+  const base = calcBaseReferenceMonth(purchase, input.closingDay ?? null)
+  const baseYm = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}`
+  const lastYm = addMonthsToYearMonth(baseYm, Math.max(input.installments, 1) - 1)
+  const balanceYm = input.balanceMonth.slice(0, 7)
+  return balanceYm >= baseYm && balanceYm <= lastYm ? 1 : 0
 }
 
 /**
@@ -27,9 +52,11 @@ export function cashFlowDelta(input: CashFlowInput): number {
     case 'saida': {
       // Compra no cartão em regime de fatura: o saldo se move no pagamento da fatura
       if (input.viaFatura) return 0
-      // O mês recebe uma parcela, não o total da compra
+      // O mês recebe uma parcela, não o total da compra — ou nenhuma, se a 1ª parcela
+      // cai depois do fechamento ou o parcelamento já terminou
       if (input.subType === 'parcelada') {
-        return input.installments > 0 ? -(amount / input.installments) : 0
+        if (input.installments <= 0) return 0
+        return installmentsInBalanceMonth(input) === 0 ? 0 : -(amount / input.installments)
       }
       return -amount
     }
