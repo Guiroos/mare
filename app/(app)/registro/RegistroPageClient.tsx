@@ -66,6 +66,8 @@ function RegistroPreviewPanel({
   investmentBalances,
   investmentCapitals,
   viaFaturaAccountIds,
+  balanceMonth,
+  accountClosingDays,
 }: {
   state: PreviewState | null
   categorySpends: Record<string, CategorySpend>
@@ -74,6 +76,8 @@ function RegistroPreviewPanel({
   investmentBalances: Record<string, number>
   investmentCapitals: Record<string, number>
   viaFaturaAccountIds: string[]
+  balanceMonth: string
+  accountClosingDays: Record<string, number | null>
 }) {
   if (!state || (!state.name && !state.amount)) {
     return (
@@ -102,6 +106,9 @@ function RegistroPreviewPanel({
     excludeFromCashFlow: state.excludeFromCashFlow,
     typeCapital: investmentCapitals[state.investmentTypeId ?? ''] ?? 0,
     viaFatura: viaFaturaAccountIds.includes(state.accountId),
+    startDate: state.startDate,
+    closingDay: accountClosingDays[state.accountId] ?? null,
+    balanceMonth,
   })
 
   const initial = (state.name || state.categoryName || '?')[0].toUpperCase()
@@ -245,6 +252,11 @@ export function RegistroPageClient({ formData }: { formData: FormDataType }) {
     [formData.categoryGroups]
   )
 
+  const accountClosingDays = useMemo(
+    () => Object.fromEntries(formData.accounts.map((a) => [a.id, a.closingDay])),
+    [formData.accounts]
+  )
+
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
       <div className="flex-1">
@@ -269,6 +281,8 @@ export function RegistroPageClient({ formData }: { formData: FormDataType }) {
           investmentBalances={formData.investmentBalances}
           investmentCapitals={formData.investmentCapitals}
           viaFaturaAccountIds={formData.viaFaturaAccountIds}
+          balanceMonth={formData.balanceMonth}
+          accountClosingDays={accountClosingDays}
         />
       </div>
     </div>

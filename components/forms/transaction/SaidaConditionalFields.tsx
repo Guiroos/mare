@@ -14,6 +14,8 @@ type Props = {
   installments: number
   onInstallmentsChange: (n: number) => void
   previewAmount: string
+  startDate: string
+  onStartDateChange: (v: string) => void
   isPaid: boolean
   onIsPaidChange: (v: boolean) => void
   accountField?: ReactNode
@@ -29,6 +31,8 @@ export function SaidaConditionalFields({
   installments,
   onInstallmentsChange,
   previewAmount,
+  startDate,
+  onStartDateChange,
   isPaid,
   onIsPaidChange,
   accountField,
@@ -135,7 +139,8 @@ export function SaidaConditionalFields({
             <Input
               name="startDate"
               type="date"
-              defaultValue={today}
+              value={startDate}
+              onChange={(e) => onStartDateChange(e.target.value)}
               error={!!errors.startDate}
               required
             />

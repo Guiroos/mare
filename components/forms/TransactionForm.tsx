@@ -136,6 +136,7 @@ export function TransactionForm({
   )
   const [previewAmount, setPreviewAmount] = useState('')
   const [installments, setInstallments] = useState(2)
+  const [startDate, setStartDate] = useState(today)
   const [isPaid, setIsPaid] = useState(false)
   const [excludeFromCashFlow, setExcludeFromCashFlow] = useState(false)
   const [splits, setSplits] = useState<TransactionSplit[]>([])
@@ -167,6 +168,7 @@ export function TransactionForm({
     setPreviewName('')
     setPreviewAmount('')
     setInstallments(2)
+    setStartDate(today)
     setIsPaid(false)
     setExcludeFromCashFlow(false)
     setSplits([])
@@ -189,6 +191,7 @@ export function TransactionForm({
       excludeFromCashFlow,
       installments,
       destination,
+      startDate,
       investmentTypeId,
       investmentTypeName: investmentTypes?.find((t) => t.id === investmentTypeId)?.name ?? '',
     })
@@ -203,6 +206,7 @@ export function TransactionForm({
     excludeFromCashFlow,
     installments,
     destination,
+    startDate,
     onFormChange,
     categoryGroups,
     accounts,
@@ -611,6 +615,8 @@ export function TransactionForm({
             installments={installments}
             onInstallmentsChange={setInstallments}
             previewAmount={previewAmount}
+            startDate={startDate}
+            onStartDateChange={setStartDate}
             isPaid={isPaid}
             onIsPaidChange={setIsPaid}
             defaultDate={editContext?.initialValues.date}

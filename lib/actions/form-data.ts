@@ -66,6 +66,8 @@ export async function getRegistrationFormData() {
     investmentTypes,
     categorySpends,
     currentBalance: summary.balance,
+    // Mês (YYYY-MM-01) a que `currentBalance` se refere — o preview não recalcula "mês atual" no navegador
+    balanceMonth: month,
     people,
     investmentBalances,
     investmentCapitals,

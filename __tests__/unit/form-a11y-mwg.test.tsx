@@ -81,6 +81,8 @@ describe('Grupos de botões — o rótulo visível nomeia o grupo (#53)', () => 
         installments={3}
         onInstallmentsChange={() => {}}
         previewAmount=""
+        startDate="2026-01-10"
+        onStartDateChange={() => {}}
         isPaid={false}
         onIsPaidChange={() => {}}
       />

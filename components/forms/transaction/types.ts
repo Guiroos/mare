@@ -31,6 +31,8 @@ export type PreviewState = {
   excludeFromCashFlow: boolean
   installments: number
   destination: string
+  /** Data da 1ª parcela (`YYYY-MM-DD`; vazia enquanto o campo está incompleto) */
+  startDate: string
   investmentTypeId?: string
   investmentTypeName?: string
 }
