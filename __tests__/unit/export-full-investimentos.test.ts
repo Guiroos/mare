@@ -14,19 +14,22 @@ function values(row: unknown[]): unknown[] {
 
 describe('buildResgatesRows', () => {
   it('calcula o valor bruto como líquido + imposto', () => {
-    const rows = buildResgatesRows([
-      {
-        id: 'w1',
-        investmentTypeId: 't1',
-        typeName: 'CDB',
-        amount: 900,
-        taxAmount: 100,
-        date: '2025-04-10',
-        destination: 'income',
-        notes: null,
-        tripId: null,
-      },
-    ])
+    const rows = buildResgatesRows(
+      [
+        {
+          id: 'w1',
+          investmentTypeId: 't1',
+          typeName: 'CDB',
+          amount: 900,
+          taxAmount: 100,
+          date: '2025-04-10',
+          destination: 'income',
+          notes: null,
+          tripId: null,
+        },
+      ],
+      new Map()
+    )
 
     expect(values(rows[0])).toEqual(RESGATES_HEADERS)
     // Data, Tipo, Líquido, Imposto, Bruto, Destino, Observações
@@ -34,21 +37,46 @@ describe('buildResgatesRows', () => {
   })
 
   it('trata imposto nulo como zero no bruto', () => {
-    const rows = buildResgatesRows([
-      {
-        id: 'w2',
-        investmentTypeId: 't1',
-        typeName: 'CDB',
-        amount: 500,
-        taxAmount: null,
-        date: '2025-05-10',
-        destination: 'reinvest',
-        notes: null,
-        tripId: null,
-      },
-    ])
+    const rows = buildResgatesRows(
+      [
+        {
+          id: 'w2',
+          investmentTypeId: 't1',
+          typeName: 'CDB',
+          amount: 500,
+          taxAmount: null,
+          date: '2025-05-10',
+          destination: 'reinvest',
+          notes: null,
+          tripId: null,
+        },
+      ],
+      new Map()
+    )
 
     expect(values(rows[1]).slice(2, 6)).toEqual([500, '', 500, 'Reinvestimento'])
+  })
+})
+
+describe('buildResgatesRows — viagem', () => {
+  it('exporta o NOME da viagem, não o UUID', () => {
+    const rows = buildResgatesRows(
+      [
+        {
+          id: 'w3',
+          investmentTypeId: 't1',
+          typeName: 'CDB',
+          amount: 100,
+          taxAmount: null,
+          date: '2025-06-10',
+          destination: 'income',
+          notes: null,
+          tripId: 'trip-uuid-1',
+        },
+      ],
+      new Map([['trip-uuid-1', 'Lisboa 2026']])
+    )
+    expect(values(rows[1])[RESGATES_HEADERS.indexOf('Viagem')]).toBe('Lisboa 2026')
   })
 })
 

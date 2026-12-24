@@ -136,7 +136,7 @@ beforeAll(async () => {
 })
 
 describe('collectFullExport', () => {
-  it('devolve as 12 planilhas na ordem declarada', async () => {
+  it('devolve as 13 planilhas na ordem declarada', async () => {
     const { collectFullExport } = await import('@/lib/export/full/collect')
     const sheets = await collectFullExport(userId)
 
@@ -153,6 +153,7 @@ describe('collectFullExport', () => {
       'Metas — Contribuições',
       'Devedores — Saldos',
       'Devedores — Lançamentos',
+      'Viagens',
     ])
   })
 

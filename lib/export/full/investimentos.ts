@@ -1,6 +1,7 @@
 // lib/export/full/investimentos.ts
 import type { Row, SheetData } from 'write-excel-file/node'
 import type { InvestmentEntryRow, WithdrawalRow } from '@/lib/queries/investments'
+import { tripCell } from './viagens'
 import { dateCell, headerRow, moneyCell, textCell } from '../xlsx'
 
 const DESTINO_LABELS: Record<string, string> = {
@@ -36,8 +37,9 @@ export const RESGATES_HEADERS = [
   'Valor bruto',
   'Destino',
   'Observações',
+  'Viagem',
 ]
-export const RESGATES_WIDTHS = [12, 24, 16, 14, 16, 18, 30]
+export const RESGATES_WIDTHS = [12, 24, 16, 14, 16, 18, 30, 22]
 
 function tipoRow(type: TypeRow): Row {
   return [
@@ -71,7 +73,7 @@ export function buildAportesRows(entries: InvestmentEntryRow[]): SheetData {
  * própria em vez de deixar o usuário somar: essa distinção já foi fonte de erro
  * dentro do próprio app (ver .claude/domain.md).
  */
-function resgateRow(withdrawal: WithdrawalRow): Row {
+function resgateRow(withdrawal: WithdrawalRow, tripNames: Map<string, string>): Row {
   const tax = withdrawal.taxAmount ?? 0
   return [
     dateCell(withdrawal.date),
@@ -81,9 +83,13 @@ function resgateRow(withdrawal: WithdrawalRow): Row {
     moneyCell(withdrawal.amount + tax),
     textCell(DESTINO_LABELS[withdrawal.destination] ?? withdrawal.destination),
     textCell(withdrawal.notes),
+    tripCell(withdrawal.tripId, tripNames),
   ]
 }
 
-export function buildResgatesRows(withdrawals: WithdrawalRow[]): SheetData {
-  return [headerRow(RESGATES_HEADERS), ...withdrawals.map(resgateRow)]
+export function buildResgatesRows(
+  withdrawals: WithdrawalRow[],
+  tripNames: Map<string, string>
+): SheetData {
+  return [headerRow(RESGATES_HEADERS), ...withdrawals.map((w) => resgateRow(w, tripNames))]
 }
