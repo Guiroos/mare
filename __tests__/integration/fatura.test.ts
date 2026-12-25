@@ -393,6 +393,53 @@ describe('syncFaturaPayment — ressincroniza o pagamento com o total atual do c
     const state = await getFaturaState(uid, creditId, '2025-06-01')
     expect(state?.payment?.id).toBe(paymentId)
     expect(state?.payment?.amount).toBeCloseTo(150, 2)
+
+    // (c) o caixa do mês do pagamento reflete o total novo
+    const { getDashboardData } = await import('@/lib/queries/dashboard')
+    const data = await getDashboardData(uid, '2025-06-01', {
+      creditMode: 'fatura',
+      faturaActiveFrom: '2025-05-01',
+      creditAccountIds: [creditId],
+    })
+    expect(data.summary.totalExpenses).toBeCloseTo(150, 2)
+  })
+
+  it('ciclo zerado: excluir pelo paymentId limpa paymentMismatches e overdueCycles', async () => {
+    const uid = (await createUser(db, `fatura-del-${Date.now()}`)).id
+    const { id: creditId } = await createAccount(db, uid, {
+      name: 'Cartão Del',
+      type: 'credit',
+      closingDay: 10,
+    })
+    const { id: debitId } = await createAccount(db, uid, { name: 'Conta Del', type: 'debit' })
+    await db.insert(schema.userSettings).values({
+      userId: uid,
+      creditMode: 'fatura',
+      faturaActiveFrom: '2025-05-01',
+      updatedAt: new Date(),
+    })
+    await createTransaction(db, uid, debitId, {
+      faturaAccountId: creditId,
+      faturaCycleMonth: '2025-05-01',
+      categoryId: null,
+      name: 'Pagamento fatura',
+      amount: '100.00',
+      date: '2025-05-15',
+      referenceMonth: '2025-05-01',
+    })
+
+    const { getOpenFaturas } = await import('@/lib/queries/fatura')
+    const [before] = await getOpenFaturas(uid, '2025-05-01')
+    expect(before.paymentMismatches).toHaveLength(1)
+
+    const { requireUserId } = await import('@/lib/auth/require-user')
+    vi.mocked(requireUserId).mockResolvedValue(uid)
+    const { deleteTransaction } = await import('@/lib/actions/transactions')
+    await deleteTransaction(before.paymentMismatches[0].paymentId)
+
+    const [after] = await getOpenFaturas(uid, '2025-05-01')
+    expect(after.paymentMismatches).toHaveLength(0)
+    expect(after.overdueCycles).toHaveLength(0)
   })
 
   it('ciclo sem pagamento devolve payment_not_found', async () => {

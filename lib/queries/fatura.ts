@@ -60,6 +60,8 @@ export type HistoricalUnpaidCycle = {
  * registro; este tipo expõe a divergência para a UI oferecer a ressincronização.
  */
 export type PaymentMismatchCycle = {
+  /** Id da `transaction` do pagamento — a UI o usa para excluir quando o ciclo zerou. */
+  paymentId: string
   cycleMonth: string
   cycleStart: string
   cycleEnd: string
@@ -437,8 +439,9 @@ export async function getOpenFaturas(
             (p) => p.faturaAccountId === account.id && p.faturaCycleMonth === refMonth
           )
           const paymentAmount = paid ? toAmount(decryptField(paid.amount, dek)) : 0
-          if (!paymentMatchesTotal(txTotal + fxTotal, paymentAmount)) {
+          if (paid && !paymentMatchesTotal(txTotal + fxTotal, paymentAmount)) {
             paymentMismatches.push({
+              paymentId: paid.id,
               cycleMonth: refMonth,
               cycleStart: range.start,
               cycleEnd: range.end,
@@ -464,6 +467,7 @@ export async function getOpenFaturas(
       const closedPaymentAmount = rawPayment ? toAmount(decryptField(rawPayment.amount, dek)) : 0
       if (rawPayment && !paymentMatchesTotal(closedTxTotal + closedFxTotal, closedPaymentAmount)) {
         paymentMismatches.push({
+          paymentId: rawPayment.id,
           cycleMonth: closedCycleMonth,
           cycleStart: closedRange.start,
           cycleEnd: closedRange.end,
