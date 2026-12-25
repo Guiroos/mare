@@ -34,7 +34,7 @@ import {
 } from '@/lib/validations/transactions'
 import { referenceMonthSchema } from '@/lib/validations/utils'
 import { getDekForUser } from '@/lib/crypto/keys'
-import { encryptField } from '@/lib/crypto/fields'
+import { encryptField, decryptField } from '@/lib/crypto/fields'
 import { splitIntoInstallmentCents } from '@/lib/utils/installments'
 
 export type TransactionSplit = {
@@ -380,13 +380,24 @@ export async function updateTransaction(data: UpdateTransactionInput) {
   const userId = await requireUserId()
   updateTransactionActionSchema.parse(data)
 
-  await Promise.all([
+  const [previousRows, dek] = await Promise.all([
+    db
+      .select({ name: transactions.name, date: transactions.date })
+      .from(transactions)
+      .where(and(eq(transactions.id, data.id), eq(transactions.userId, userId))),
+    getDekForUser(userId),
     assertOwnsCategory(userId, data.categoryId),
     assertOwnsPaymentAccount(userId, data.accountId),
     ...(data.tripId ? [assertOwnsTrip(userId, data.tripId)] : []),
   ])
 
-  const dek = await getDekForUser(userId)
+  const previous = previousRows[0]
+  if (!previous) throw new Error('Transação não encontrada')
+
+  // A cobrança do split é editável em /devedores/[id]: só regrava o campo cuja origem mudou,
+  // comparando com o valor anterior da transação (não com a cobrança, que pode estar customizada).
+  const nameChanged = decryptField(previous.name, dek) !== data.name
+  const dateChanged = previous.date !== data.date
 
   await db.transaction(async (tx) => {
     await tx
@@ -404,15 +415,20 @@ export async function updateTransaction(data: UpdateTransactionInput) {
 
     // Cobranças do split são cópia de nome/data da transação (ver createTransaction):
     // sem isto a cobrança fica com a descrição e o mês antigos. O valor não é tocado.
-    await tx
-      .update(debtorEntries)
-      .set({
-        description: encryptField(data.name, dek),
-        entryDate: data.date,
-        referenceMonth: dateToReferenceMonth(data.date),
-        updatedAt: new Date(),
-      })
-      .where(and(eq(debtorEntries.sourceTransactionId, data.id), eq(debtorEntries.userId, userId)))
+    if (nameChanged || dateChanged) {
+      await tx
+        .update(debtorEntries)
+        .set({
+          ...(nameChanged ? { description: encryptField(data.name, dek) } : {}),
+          ...(dateChanged
+            ? { entryDate: data.date, referenceMonth: dateToReferenceMonth(data.date) }
+            : {}),
+          updatedAt: new Date(),
+        })
+        .where(
+          and(eq(debtorEntries.sourceTransactionId, data.id), eq(debtorEntries.userId, userId))
+        )
+    }
   })
 
   revalidatePath('/dashboard')
@@ -440,6 +456,7 @@ export async function updateInstallmentGroup(data: UpdateInstallmentGroupInput) 
   const [rows, , accountRow] = await Promise.all([
     db
       .select({
+        name: installmentGroups.name,
         totalInstallments: installmentGroups.totalInstallments,
         startDate: installmentGroups.startDate,
         accountId: installmentGroups.accountId,
@@ -465,6 +482,8 @@ export async function updateInstallmentGroup(data: UpdateInstallmentGroupInput) 
   // O calendário (referenceMonth/date) deriva do closingDay da conta: ao trocar de conta,
   // re-deriva com o closingDay novo, como a criação faria. Mesma conta mantém o calendário.
   const accountChanged = group.accountId !== data.accountId
+  // A descrição da cobrança é editável pelo usuário: só regrava quando o nome do grupo mudou.
+  const nameChanged = decryptField(group.name, dek) !== data.name
   const closingDay = accountRow?.closingDay ?? null
   const baseReferenceMonth = accountChanged
     ? calcBaseReferenceMonth(parseDate(group.startDate), closingDay)
@@ -533,18 +552,20 @@ export async function updateInstallmentGroup(data: UpdateInstallmentGroupInput) 
             .where(and(eq(transactions.id, t.id), eq(transactions.userId, userId))),
           // Cobranças do split desta parcela: mesmo nome e, se a conta mudou, mesmo calendário.
           // O valor de cada cobrança não é tocado (decisão de produto, fora da #153).
-          tx
-            .update(debtorEntries)
-            .set({
-              description: encryptField(installmentName, dek),
-              ...(schedule.date && schedule.referenceMonth
-                ? { entryDate: schedule.date, referenceMonth: schedule.referenceMonth }
-                : {}),
-              updatedAt: new Date(),
-            })
-            .where(
-              and(eq(debtorEntries.sourceTransactionId, t.id), eq(debtorEntries.userId, userId))
-            ),
+          nameChanged || (schedule.date && schedule.referenceMonth)
+            ? tx
+                .update(debtorEntries)
+                .set({
+                  ...(nameChanged ? { description: encryptField(installmentName, dek) } : {}),
+                  ...(schedule.date && schedule.referenceMonth
+                    ? { entryDate: schedule.date, referenceMonth: schedule.referenceMonth }
+                    : {}),
+                  updatedAt: new Date(),
+                })
+                .where(
+                  and(eq(debtorEntries.sourceTransactionId, t.id), eq(debtorEntries.userId, userId))
+                )
+            : Promise.resolve(),
         ])
       })
     )

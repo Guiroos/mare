@@ -953,4 +953,88 @@ describe('edição de gasto dividido propaga para as cobranças', () => {
     }
     expect(txs[0].referenceMonth).toBe('2026-04-01')
   })
+
+  it('updateTransaction que só muda o valor preserva a cobrança customizada pelo usuário', async () => {
+    const { createTransaction, updateTransaction } = await import('@/lib/actions/transactions')
+    const { getDekForUser } = await import('@/lib/crypto/keys')
+    const { decryptField, encryptField } = await import('@/lib/crypto/fields')
+    const dek = await getDekForUser(userId)
+
+    await createTransaction({
+      name: 'Jantar custom',
+      amount: '200.00',
+      date: '2025-11-05',
+      categoryId,
+      accountId,
+      splits: [{ personId, amount: '100.00' }],
+    })
+    const tx = await db.query.transactions.findFirst({
+      where: (t, { and, eq: eqFn }) => and(eqFn(t.userId, userId), eqFn(t.date, '2025-11-05')),
+    })
+    // Usuário ajusta a cobrança em /devedores/[id]: descrição e data próprias
+    await db
+      .update(schema.debtorEntries)
+      .set({
+        description: encryptField('Jantar — sua parte', dek),
+        entryDate: '2025-12-05',
+        referenceMonth: '2025-12-01',
+      })
+      .where(eq(schema.debtorEntries.sourceTransactionId, tx!.id))
+
+    await updateTransaction({
+      id: tx!.id,
+      name: 'Jantar custom',
+      amount: '250.00',
+      date: '2025-11-05',
+      categoryId,
+      accountId,
+    })
+
+    const [charge] = await db.query.debtorEntries.findMany({
+      where: eq(schema.debtorEntries.sourceTransactionId, tx!.id),
+    })
+    expect(decryptField(charge.description, dek)).toBe('Jantar — sua parte')
+    expect(charge.entryDate).toBe('2025-12-05')
+    expect(charge.referenceMonth).toBe('2025-12-01')
+  })
+
+  it('updateInstallmentGroup que só muda a categoria preserva a descrição customizada', async () => {
+    const { createInstallmentPurchase, updateInstallmentGroup } =
+      await import('@/lib/actions/transactions')
+    const { getDekForUser } = await import('@/lib/crypto/keys')
+    const { decryptField, encryptField } = await import('@/lib/crypto/fields')
+    const dek = await getDekForUser(userId)
+
+    await createInstallmentPurchase({
+      name: 'Mesa',
+      totalAmount: '200.00',
+      totalInstallments: 2,
+      startDate: '2026-02-12',
+      categoryId,
+      accountId,
+      splits: [{ personId, amount: '100.00' }],
+    })
+    const group = await db.query.installmentGroups.findFirst({
+      where: (g, { and, eq: eqFn }) => and(eqFn(g.userId, userId), eqFn(g.startDate, '2026-02-12')),
+    })
+    const txs = await db.query.transactions.findMany({
+      where: eq(schema.transactions.installmentGroupId, group!.id),
+      orderBy: (t, { asc }) => asc(t.installmentNumber),
+    })
+    await db
+      .update(schema.debtorEntries)
+      .set({ description: encryptField('Mesa da sala — 1ª', dek) })
+      .where(eq(schema.debtorEntries.sourceTransactionId, txs[0].id))
+
+    await updateInstallmentGroup({ id: group!.id, name: 'Mesa', categoryId, accountId })
+
+    const [first] = await db.query.debtorEntries.findMany({
+      where: eq(schema.debtorEntries.sourceTransactionId, txs[0].id),
+    })
+    const [second] = await db.query.debtorEntries.findMany({
+      where: eq(schema.debtorEntries.sourceTransactionId, txs[1].id),
+    })
+    expect(decryptField(first.description, dek)).toBe('Mesa da sala — 1ª')
+    expect(decryptField(second.description, dek)).toBe('Mesa (2/2)')
+  })
 })
