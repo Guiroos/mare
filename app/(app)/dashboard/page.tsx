@@ -205,9 +205,10 @@ export default async function DashboardPage({
 
           <Section
             id="gastos-fixos"
+            tabIndex={-1}
             title="Gastos fixos"
             size="lg"
-            className="scroll-mt-6"
+            className="scroll-mt-6 focus:outline-none"
             badge={
               pendingFixed > 0 ? (
                 <Badge variant="muted" size="sm" className="tabular-nums">

@@ -32,16 +32,23 @@ export function MarketingButton({
   className?: string
   children: React.ReactNode
 }) {
+  const classes = cn(
+    'inline-flex items-center justify-center gap-2 rounded-md border border-transparent font-medium no-underline transition duration-fast',
+    variants[variant],
+    sizes[size],
+    className
+  )
+  // Fragmento da própria página: âncora nativa, que move o ponto de partida do
+  // Tab; o <Link> só rola e deixa o foco para trás (#226).
+  if (href.startsWith('#')) {
+    return (
+      <a href={href} className={classes}>
+        {children}
+      </a>
+    )
+  }
   return (
-    <Link
-      href={href}
-      className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md border border-transparent font-medium no-underline transition duration-fast',
-        variants[variant],
-        sizes[size],
-        className
-      )}
-    >
+    <Link href={href} className={classes}>
       {children}
     </Link>
   )
