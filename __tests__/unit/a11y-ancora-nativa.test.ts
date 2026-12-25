@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 // ─── Âncora de fragmento é <a> nativo, não <Link> (#226) ────────────────────
@@ -10,6 +10,14 @@ import { join } from 'node:path'
 // receber href que não comece por '#', e o alvo do banner precisa ser focável.
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf-8')
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) return walk(full)
+    return full.endsWith('.tsx') ? [full] : []
+  })
+}
 
 describe('âncora nativa para fragmento (#226)', () => {
   it('PendencyBanner renderiza <a> para o fragmento e <Link> só para rota', () => {
@@ -32,11 +40,13 @@ describe('âncora nativa para fragmento (#226)', () => {
     expect(page).toMatch(/id="gastos-fixos"[\s\S]*?focus:outline-none/)
   })
 
-  it('nenhum <Link>/MarketingButton recebe literal "#…" direto', () => {
-    const files = ['components/dashboard/PendencyBanner.tsx', 'app/(marketing)/page.tsx']
-    for (const f of files) {
-      const src = read(f)
-      expect(src).not.toMatch(/<Link[^>]*href=["']#/)
-    }
+  it('nenhum .tsx que importa next/link passa fragmento "#…" ao <Link>', () => {
+    const achados = ['app', 'components'].flatMap((root) =>
+      walk(join(process.cwd(), root)).filter((f) => {
+        const src = readFileSync(f, 'utf-8')
+        return /from ['"]next\/link['"]/.test(src) && /<Link[^>]*href=[{"'`]*['"`]#/.test(src)
+      })
+    )
+    expect(achados).toEqual([])
   })
 })
