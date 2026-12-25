@@ -335,6 +335,46 @@ describe('getOpenFaturas — paymentMismatches', () => {
   })
 })
 
+describe('getOpenFaturas — paymentMismatches.paymentId com ciclo zerado (#242)', () => {
+  it('ciclo histórico pago e zerado expõe o id do pagamento', async () => {
+    const { userId, creditId, debitId } = await setupUser('fq-mismatch-id-hist')
+    await enableFatura(userId, '2025-05-01')
+    const { id: paymentId } = await createTransaction(db, userId, debitId, {
+      faturaAccountId: creditId,
+      faturaCycleMonth: '2025-05-01',
+      categoryId: null,
+      name: 'Pagamento histórico mai',
+      amount: '100.00',
+      date: '2025-05-15',
+      referenceMonth: '2025-05-01',
+    })
+    const { getOpenFaturas } = await import('@/lib/queries/fatura')
+    const [fatura] = await getOpenFaturas(userId, '2025-05-01')
+    expect(fatura.paymentMismatches).toHaveLength(1)
+    expect(fatura.paymentMismatches[0].total).toBe(0)
+    expect(fatura.paymentMismatches[0].paymentId).toBe(paymentId)
+  })
+
+  it('ciclo fechado pago e zerado expõe o id do pagamento', async () => {
+    const { userId, creditId, debitId } = await setupUser('fq-mismatch-id-closed')
+    await enableFatura(userId, '2025-06-01')
+    const { id: paymentId } = await createTransaction(db, userId, debitId, {
+      faturaAccountId: creditId,
+      faturaCycleMonth: '2025-06-01',
+      categoryId: null,
+      name: 'Pagamento fatura jun',
+      amount: '100.00',
+      date: '2025-06-20',
+      referenceMonth: '2025-06-01',
+    })
+    const { getOpenFaturas } = await import('@/lib/queries/fatura')
+    const [fatura] = await getOpenFaturas(userId, '2025-06-01')
+    expect(fatura.paymentMismatches).toHaveLength(1)
+    expect(fatura.paymentMismatches[0].total).toBe(0)
+    expect(fatura.paymentMismatches[0].paymentId).toBe(paymentId)
+  })
+})
+
 // ─── Gastos fixos: alocação por dueDay vs closingDay ─────────────────────────
 // closingDay=10, referenceMonth=jun:
 //   dueDay=5  (< 10)  → ciclo fechado  (10/mai→09/jun, refMonth=jun AND dueDay<10)

@@ -4,7 +4,9 @@ import { useTransition } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { DeleteButton } from '@/components/ui/delete-button'
 import { syncFaturaPayment } from '@/lib/actions/fatura'
+import { deleteTransaction } from '@/lib/actions/transactions'
 import { SensitiveAmount } from '@/components/providers/PrivacyMode'
 import { formatCycleRange, formatMonthLabel } from '@/lib/utils/date'
 import type { OpenFatura, PaymentMismatchCycle } from '@/lib/queries/fatura'
@@ -66,10 +68,16 @@ export function PaymentMismatchCard({ account, cycle }: PaymentMismatchCardProps
         <span className="text-caption text-text-tertiary">
           Pago <SensitiveAmount value={cycle.paymentAmount} />
           {isEmpty
-            ? ', mas o ciclo não tem mais lançamentos — exclua o pagamento'
+            ? ', mas o ciclo não tem mais lançamentos'
             : ' · valor mudou depois do pagamento'}
         </span>
-        {!isEmpty && (
+        {isEmpty ? (
+          <DeleteButton
+            title="Excluir pagamento da fatura"
+            description="O ciclo não tem mais lançamentos. O pagamento será removido do caixa do mês em que foi registrado."
+            onDelete={() => deleteTransaction(cycle.paymentId)}
+          />
+        ) : (
           <Button
             size="sm"
             variant="warning"
