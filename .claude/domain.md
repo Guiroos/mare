@@ -57,6 +57,7 @@ Referenciado por `CLAUDE.md` via `@`. Para o domínio de fatura (regime de cart�
 
 - `GoalWithProgress` tem dois modos de saldo: vinculado a `investmentType` (total aportes + rendimentos − resgates brutos) vs manual (soma de `goalContributions`)
 - `projectedCompletionYearMonth`: soma dos lançamentos dos 3 meses-calendário que terminam no mês atual, dividida por 3 fixo (mês sem lançamento vale 0; `projectGoalCompletion` em `lib/utils/goal-projection.ts`); `null` se a média é <= 0 (sem lançamento na janela) ou a meta já foi atingida
+- "Meta atingida" é decidida em centavos por `goalProgress` (`lib/utils/goal-progress.ts`), que devolve `{ progress, remaining, isComplete }`; `getGoalsWithProgress` expõe `isComplete` e `MetasList` lê o campo — nunca comparar `progress >= 100` na UI: o saldo soma em float (199,90 + 299,90 = 499,7999…) e fica abaixo do alvo com centavos iguais (#262)
 - `goalContributions.source = 'manual'` — único valor atual; campo reservado para futuras integrações automáticas
 - Assimetria de FK: `investmentTypes.goalId` e `trips.goalId` são `ON DELETE SET NULL`; `goalContributions.goalId` é `ON DELETE CASCADE`
 

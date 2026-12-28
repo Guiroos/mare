@@ -21,6 +21,7 @@ function meta(overrides: Partial<GoalWithProgress> = {}): GoalWithProgress {
     investmentTypeName: null,
     currentBalance: 2500,
     progress: 25,
+    isComplete: false,
     projectedCompletionYearMonth: '2027-04',
     contributions: [],
     ...overrides,
