@@ -22,6 +22,7 @@ type Goal = {
   id: string
   name: string
   progress: number
+  isComplete: boolean
   currentBalance: number
   targetAmount: number
   targetDate: string | null
@@ -47,7 +48,7 @@ export function MetasList({
   return (
     <div className="space-y-3">
       {goals.map((goal) => {
-        const isComplete = goal.progress >= 100
+        const { isComplete } = goal
         return (
           <Card key={goal.id}>
             {/* Header */}

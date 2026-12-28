@@ -52,6 +52,13 @@ export default defineConfig({
           functions: 95,
           lines: 95,
         },
+        // lib/utils/goal-progress.ts — progresso/atingida da meta em centavos (#262); 100% atingido.
+        'lib/utils/goal-progress.ts': {
+          statements: 95,
+          branches: 95,
+          functions: 95,
+          lines: 95,
+        },
         // lib/utils/split.ts — divisão de gasto entre devedores; 100% atingido.
         'lib/utils/split.ts': {
           statements: 95,

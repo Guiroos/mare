@@ -4,6 +4,7 @@ import { eq, and, inArray } from 'drizzle-orm'
 import { currentYearMonth } from '@/lib/utils/date'
 import { projectGoalCompletion } from '@/lib/utils/goal-projection'
 import { toAmount } from '@/lib/utils/currency'
+import { goalProgress } from '@/lib/utils/goal-progress'
 import { getDekForUser } from '@/lib/crypto/keys'
 import { decryptField, decryptOptional } from '@/lib/crypto/fields'
 
@@ -16,6 +17,7 @@ export type GoalWithProgress = {
   investmentTypeName: string | null
   currentBalance: number
   progress: number
+  isComplete: boolean
   projectedCompletionYearMonth: string | null
   contributions: Array<{
     id: string
@@ -118,10 +120,10 @@ export async function getGoalsWithProgress(userId: string): Promise<GoalWithProg
         }))
       }
 
-      const progress = targetAmount > 0 ? Math.min(100, (currentBalance / targetAmount) * 100) : 0
+      const { progress, remaining, isComplete } = goalProgress(currentBalance, targetAmount)
 
       const projectedCompletionYearMonth = projectGoalCompletion(
-        targetAmount - currentBalance,
+        remaining,
         recentEntries,
         thisMonth
       )
@@ -137,6 +139,7 @@ export async function getGoalsWithProgress(userId: string): Promise<GoalWithProg
           : null,
         currentBalance,
         progress,
+        isComplete,
         projectedCompletionYearMonth,
         contributions: goal.contributions.map((c) => ({
           id: c.id,
