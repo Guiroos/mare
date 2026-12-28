@@ -157,4 +157,23 @@ describe('package.json dependencies', () => {
 
     expect(all['eslint-config-next']).toBe(all.next)
   })
+
+  // Cada pacote `@radix-ui/*` tem numeração própria, então não há lockstep no
+  // `package.json`. O que importa é o lockfile: um pacote direto subindo sozinho
+  // (PR #294, só `react-dropdown-menu`) traz uma árvore Radix inteira ao lado da
+  // antiga — 19 nomes duplicados, +46 KB de JS por página autenticada (#299).
+  it('package-lock.json has a single version of each runtime @radix-ui package', () => {
+    const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf-8'))
+    const byName = new Map<string, Set<string>>()
+    for (const [path, entry] of Object.entries<{ version: string; dev?: boolean }>(lock.packages)) {
+      const match = path.match(/node_modules\/@radix-ui\/([^/]+)$/)
+      if (!match || entry.dev) continue
+      byName.set(match[1], (byName.get(match[1]) ?? new Set()).add(entry.version))
+    }
+    const duplicated = [...byName]
+      .filter(([, versions]) => versions.size > 1)
+      .map(([name, versions]) => `${name}: ${[...versions].join(', ')}`)
+
+    expect(duplicated).toEqual([])
+  })
 })

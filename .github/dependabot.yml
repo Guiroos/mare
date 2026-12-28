@@ -21,6 +21,11 @@ updates:
       # __tests__/unit/dependencies.test.ts): PR que sobe só um fica vermelho.
       next:
         patterns: ['next', 'eslint-config-next']
+      # Cada pacote @radix-ui/* tem versão própria e dependências internas
+      # compartilhadas: um bump isolado duplica a árvore inteira (issue #299).
+      # `vaul` fica fora: declara ^1.1.1 e deduplica sozinho.
+      radix:
+        patterns: ['@radix-ui/*']
       # Sem `applies-to`, grupo vale só para version updates; os PRs que
       # motivaram a #211 (#162, #191) eram security updates. Identificador
       # distinto: uma dependência entra no primeiro grupo que casa.
@@ -33,6 +38,9 @@ updates:
       next-security:
         applies-to: security-updates
         patterns: ['next', 'eslint-config-next']
+      radix-security:
+        applies-to: security-updates
+        patterns: ['@radix-ui/*']
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
