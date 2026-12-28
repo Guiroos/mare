@@ -193,13 +193,22 @@ describe('HeroAmountCard — erro do valor é exibido e ligado ao input (item 1)
 })
 
 describe('keepOpenOnComboboxEscape — Esc na lista não fecha o dialog (item 4)', () => {
-  // closest() fiel ao seletor: só casa o combobox com a lista aberta
-  function target(kind: 'combobox-aberto' | 'combobox-fechado' | 'outro') {
+  // closest() fiel ao seletor: lê os atributos declarados e casa o seletor por atributo
+  type Attrs = Record<string, string | undefined>
+  const STATES: Record<string, Attrs | null> = {
+    'lista-com-opcoes': { role: 'combobox', 'aria-expanded': 'true', 'data-open': 'true' },
+    // painel "Nenhum resultado": aria-expanded é false de propósito (84a0c3a), o painel segue aberto
+    'painel-sem-resultado': { role: 'combobox', 'aria-expanded': 'false', 'data-open': 'true' },
+    fechado: { role: 'combobox', 'aria-expanded': 'false' },
+    outro: null,
+  }
+  function target(kind: keyof typeof STATES) {
+    const attrs = STATES[kind]
     return {
       closest: (sel: string) => {
-        if (kind === 'outro') return null
-        if (sel.includes('[aria-expanded="true"]') && kind !== 'combobox-aberto') return null
-        return sel.includes('[role="combobox"]') ? {} : null
+        if (!attrs) return null
+        const conds = [...sel.matchAll(/\[([\w-]+)="([^"]*)"\]/g)]
+        return conds.every(([, k, v]) => attrs[k] === v) ? {} : null
       },
     }
   }
@@ -209,14 +218,16 @@ describe('keepOpenOnComboboxEscape — Esc na lista não fecha o dialog (item 4)
     }
   }
 
-  it('Esc com a lista do combobox aberta mantém o dialog', () => {
-    const e = esc(target('combobox-aberto'))
-    keepOpenOnComboboxEscape(e)
-    expect(e.preventDefault).toHaveBeenCalledOnce()
+  it('Esc com o painel do combobox aberto (com opções ou "Nenhum resultado") mantém o dialog', () => {
+    for (const k of ['lista-com-opcoes', 'painel-sem-resultado']) {
+      const e = esc(target(k))
+      keepOpenOnComboboxEscape(e)
+      expect(e.preventDefault).toHaveBeenCalledOnce()
+    }
   })
 
   it('Esc com o combobox fechado ou fora dele fecha normalmente', () => {
-    for (const t of [target('combobox-fechado'), target('outro'), null]) {
+    for (const t of [target('fechado'), target('outro'), null]) {
       const e = esc(t)
       keepOpenOnComboboxEscape(e)
       expect(e.preventDefault).not.toHaveBeenCalled()
@@ -228,6 +239,17 @@ describe('keepOpenOnComboboxEscape — Esc na lista não fecha o dialog (item 4)
     const e = esc(target('outro'))
     keepOpenOnComboboxEscape(e, handler)
     expect(handler).toHaveBeenCalledWith(e)
+  })
+})
+
+describe('Combobox — Esc fecha só o painel e o foco fica no campo', () => {
+  const source = readFileSync(join(process.cwd(), 'components/ui/combobox.tsx'), 'utf-8')
+  it('aria-expanded segue condicionado à existência de opções (84a0c3a)', () => {
+    expect(source).toContain('aria-expanded={isOpen && visibleOptions.length > 0}')
+  })
+  it('expõe data-open do painel e o case Escape não faz blur()', () => {
+    expect(source).toContain("data-open={isOpen ? 'true' : undefined}")
+    expect(source).not.toMatch(/\.blur\(\)/)
   })
 })
 
