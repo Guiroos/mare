@@ -144,7 +144,6 @@ export function Combobox({
         break
       case 'Escape':
         setIsOpen(false)
-        e.currentTarget.blur()
         break
     }
   }
@@ -158,6 +157,7 @@ export function Combobox({
           id={id}
           role="combobox"
           aria-expanded={isOpen && visibleOptions.length > 0}
+          data-open={isOpen ? 'true' : undefined}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={

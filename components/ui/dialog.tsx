@@ -6,10 +6,12 @@ import { X } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 
 // O Radix ouve Esc em document (captura), antes do Combobox: o Esc que fecha a lista
-// de opções fecharia junto o formulário inteiro e perderia o que foi digitado
+// de opções fecharia junto o formulário inteiro e perderia o que foi digitado.
+// `data-open` (não `aria-expanded`): o Combobox desliga o aria-expanded sem opções, mas o painel
+// "Nenhum resultado" continua aberto e o Esc tem que fechar só ele
 export function keepOpenOnComboboxEscape(e: KeyboardEvent, handler?: (e: KeyboardEvent) => void) {
   handler?.(e)
-  if ((e.target as Element | null)?.closest?.('[role="combobox"][aria-expanded="true"]')) {
+  if ((e.target as Element | null)?.closest?.('[role="combobox"][data-open="true"]')) {
     e.preventDefault()
   }
 }
