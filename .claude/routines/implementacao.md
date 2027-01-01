@@ -85,7 +85,7 @@ npm run lint && npm run format:check && npm run typecheck && npm test
 npm run build
 ```
 
-O sandbox roda Node 22; o projeto e o CI pedem Node ≥ 24. Se algo falhar só por versão de Node/npm, registre no PR em vez de contornar.
+O projeto e o CI pedem Node ≥ 24; o sandbox já vem com 24, mas confira com `node -v` (até 2026-11-24 vinha com 22). Se algo falhar só por versão de Node/npm, registre no PR em vez de contornar.
 
 Testes de integração exigem credenciais do Neon e só rodam em push para `main` — não tente; registre no PR se a mudança afeta área coberta por eles.
 
